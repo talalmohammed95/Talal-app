@@ -3176,7 +3176,7 @@ function setRole(r){ROLE=r;document.body.dataset.role=r;document.body.classList.
 /* The unit page opens like the best portals: breadcrumb, a big photo with the count, thumbnails and the floor plan,
    a title that sells the view, the reference, four key facts, the description, amenities and the agent. */
 const lstTitle=o=>{const t=+o.beds===0?"studio":o.layout==="duplex"||o.layout==="loft"?(o.beds?o.beds+"-bedroom duplex":"duplex"):o.beds+"-bedroom";
-  const v=known(o.view)?shortView(o.view).replace(/\s*&\s*/g," and ").replace(/,\s*/g,", "):"";return v?(v.charAt(0).toUpperCase()+v.slice(1).toLowerCase().replace(/burj khalifa/g,"Burj Khalifa").replace(/dubai canal/g,"Dubai Canal").replace(/\bburj\b/g,"Burj"))+" "+t:(t.charAt(0).toUpperCase()+t.slice(1))+" in "+(BLD[o.b]||"the Peninsula")};
+  const v=known(o.view)?shortView(o.view).replace(/\s*&\s*/g," and ").replace(/,\s*/g,", "):"";return v?(w=>w.charAt(0).toUpperCase()+w.slice(1))(v.toLowerCase().replace(/burj khalifa/g,"Burj Khalifa").replace(/dubai canal/g,"Dubai Canal").replace(/\bburj\b/g,"Burj"))+" "+t:(t.charAt(0).toUpperCase()+t.slice(1))+" in "+(BLD[o.b]||"the Peninsula")};
 const lstRef=o=>{let h=0;for(const c of String(o.id))h=(h*31+c.charCodeAt(0))>>>0;return "P"+o.b+"-"+(o.deal==="rent"?"R":o.deal==="both"?"SR":"S")+"-"+(isTeam()&&o.unit?String(o.unit).replace(/[^A-Z0-9]/gi,""):String(1000+h%9000))};
 function lstHero(o,p){const m=mediaOf(o),ph=m.filter(x=>x.t!=="f"),pl=m.find(x=>x.t==="f"),a=agentOf(o),tour=o.tour&&tourEmbed(o.tour);
   const dealW=o.deal==="rent"||rentFirst(o)?"for rent":"for sale",crumb=`Apartments ${dealW} › Business Bay › ${BLD[o.b]||"Peninsula"}${o.tower&&isTeam()&&hasTowers(o.b)?" › Tower "+o.tower:""}`;
