@@ -1079,6 +1079,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 .mu-todo{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}.mu-todo h3{margin:0;display:flex;align-items:center;gap:6px}.mu-todo .lede{margin:0}
 .mu-card{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--raised);transition:box-shadow .4s}
 .mu-card:not(.op)>.mu-fields,.mu-card:not(.op)>.actions{display:none}.mu-card.op>.mu-open{display:none}.mu-open{align-self:flex-start}
+.phb summary{cursor:pointer;list-style:none}.phb summary h3{display:inline-flex;align-items:center;gap:6px;margin:0}.phb .umw span{display:block}.phb .umw .actions{margin-top:6px;flex-wrap:wrap}.mu-ph .mu-card{border-left-color:var(--warn)}
 .mu-card.new{border-left-color:var(--good)}.mu-card.flash{box-shadow:0 0 0 3px var(--accent)}.mu-miss{display:flex;flex-wrap:wrap;gap:5px}
 .mu-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mu-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.mu-f.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
 .mu-f input,.mu-f select{border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:9px 10px;font:inherit;font-size:16px}
@@ -1422,6 +1423,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
         </form>
       </div>
       <div class="panel stack">
+        <div id="mu-photos"></div>
         <div id="mu-todo"></div>
         <div><h2>Your units</h2><p class="lede" id="mine-lede">Saved on this device.</p></div>
         <div class="list" id="mine-list"></div>
@@ -2243,7 +2245,7 @@ function renderMine(){
   const tp=$("#team-listings-panel");tp.hidden=!(SRV&&isAdmin);
   if(SRV&&isAdmin){const g={};teamListings.forEach(m=>{const k=m._by?m._by.id:"?";(g[k]=g[k]||{by:m._by,l:[]}).l.push(m)});const groups=Object.values(g).sort((a,b)=>String(a.by&&a.by.name).localeCompare(String(b.by&&b.by.name)));
     $("#team-listings").innerHTML=groups.length?groups.map(x=>`<div><h4>${esc((x.by&&(x.by.name||x.by.email))||"Agent")} · ${x.l.length} unit${x.l.length===1?"":"s"}</h4><div class="list">${x.l.map(m=>cardHTML(enrich(mineToOffer(m)),false)).join("")}</div></div>`).join(""):'<div class="empty">No agent has added a unit yet.</div>'}
-  $("#mine-list").innerHTML=mineSections();$("#mu-todo").innerHTML=muTodoHTML();
+  $("#mine-list").innerHTML=mineSections();$("#mu-todo").innerHTML=muTodoHTML();$("#mu-photos").innerHTML=muPhotosHTML();
   {const t=muTodo().length;$("#mu-sub").textContent=`${mine.length+muOffers().length} unit${mine.length+muOffers().length===1?"":"s"}`+(t?` · ${t} need details`:" · all complete")}
   const head=["Unit No.","Type","Floor","View","Size (sq ft)","Sale / Rent","Price (AED)","AED per sq ft","Status","Furnishing","Owner / Client","Owner Phone","Date Listed","Notes"];
   const q=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -2992,7 +2994,7 @@ async function enterVisitor(){VISITOR=true;uid=null;profile=null;isAdmin=false;m
   await loadTop();try{await loadDealMkt()}catch(e){}
   $("#signout").hidden=true;startApp();unlock();regArm(90000);
   // A team link (e.g. a reminder's /app/#units) on a phone that isn't signed in: sign in first, then it opens.
-  if(/^#(units|fill|approvals|reminders|requests)$/.test(location.hash)){clearTimeout(regT);setAuthGate("signin");$("#gate-msg").textContent="Sign in to open your unit numbers."}}
+  if(/^#(units|fill|photos|approvals|reminders|requests)$/.test(location.hash)){clearTimeout(regT);setAuthGate("signin");$("#gate-msg").textContent="Sign in to open your unit numbers."}}
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 function regBusy(){return["#book","#wiz","#lightbox","#newu","#present"].some(k=>{const e=$(k);return e&&!e.hidden&&getComputedStyle(e).display!=="none"})||!$("#gate").hidden}
 function regArm(ms){clearTimeout(regT);if(!VISITOR)return;regT=setTimeout(()=>regAuto("time"),ms)}
@@ -3117,7 +3119,7 @@ async function enterServer(u){if(entering)return;entering=true;
     $("#signout").hidden=false;startApp();if(isAdmin)loadUsers();
     clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}},30000);
     if(!enterServer.vis){enterServer.vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}})}
-    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!/^#(units|fill|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
+    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!/^#(units|fill|photos|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
   }finally{entering=false}}
 async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("loading");
   try{emailOn=!!(await api("auth/config")).emailEnabled}catch(e){}
@@ -3585,7 +3587,7 @@ async function renderTeam(){const el=$("#team");if(!SRV){el.innerHTML='<div clas
   const offRow=o=>`<div class="ochk" data-off="${esc(o.id)}"><div><b>${isAdmin&&AGENTS[o.agent]?esc(AGENTS[o.agent].name.split(" ")[0])+" · ":""}${unitNameHTML(o)}${extraTitle(o)?" · "+esc(extraTitle(o)):""}</b><span class="s">${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${isOnline(o,g)?" · counts towards the goal":""}</span></div>${plats(o.online,"data-otog")}</div>`;
   const own=mine.filter(m=>m);
   if(isAdmin)setTimeout(umissLoad,0);
-  el.innerHTML=(isAdmin?'<div id="umiss"></div>':"")+starsBoard()+`<div class="gband"><div><p class="kick">Goal until ${esc(dl)}</p><h2>${g.target} listings each, live on ${esc(plist)}</h2><p>A listing counts once it's online on every platform. ${tp.daysLeft} days left.</p>
+  el.innerHTML=(isAdmin?'<div id="umiss"></div>'+phBoardHTML():"")+starsBoard()+`<div class="gband"><div><p class="kick">Goal until ${esc(dl)}</p><h2>${g.target} listings each, live on ${esc(plist)}</h2><p>A listing counts once it's online on every platform. ${tp.daysLeft} days left.</p>
       <div class="gbar" aria-label="Team progress"><i style="width:${Math.min(100,tot/goalT*100)}%"></i><em style="left:${tf*100}%" title="Where we should be today"></em></div><p style="margin-top:8px;font-size:13px">${tot} of ${goalT} for the team · the white line is where we should be today (${tp.expected})</p></div>
     <div class="gstats"><div><b class="num">${tot}</b><span>online on every platform</span></div><div><b class="num">${Math.max(0,goalT-tot)}</b><span>still to go</span></div><div><b class="num">${wk}</b><span>went live this week</span></div></div></div>
   <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h2>Ranking</h2><p class="lede">From ${esc(new Date(g.start).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"}))} to today. Units for sale or rent count in both columns.</p></div>
@@ -4116,6 +4118,32 @@ document.addEventListener("click",async e=>{const card=e.target.closest(".mu-car
   try{if(kind==="listing"){const m=mine.concat(teamListings).find(x=>x.id===id);if(!m)throw new Error("Unit not found");const data=Object.assign({},m,v);delete data._by;delete data._own;delete data.id;await api("data/listings",{id,data},"PUT");await loadListings()}
     else{const raw=OFFERS.find(x=>x.id===id);if(!raw)throw new Error("Unit not found");const w=Object.assign({},v);if(w.phone){w.ownerPhone=w.phone;delete w.phone}if(w.size)w.size=+w.size;const data=Object.assign({},raw,w);delete data.x;delete data.id;await api("team/offers",{id,data},"PUT");await loadAll()}
     MU_FOCUS=null;renderAll();toast("Saved")}catch(x){toast(x.message);sv.disabled=false}});
+/* Real photos and a video on every home: what each agent is missing, the link to send them, and a task to go and shoot it. */
+const phNeed=o=>{const n=[];if(!hasRealPhotos(o))n.push("real photos");if(!o.tour)n.push("a video");return n};
+function phUnits(k){let U=[];try{U=agentUnits(k)}catch(e){}return U.filter(x=>!isDone(x.o)&&!x.o.needsAgent).map(x=>({o:x.o,listing:x.listing,need:phNeed(x.o)})).filter(x=>x.need.length)}
+const phName=o=>[(BLD[o.b]||"Peninsula")+(o.tower&&hasTowers(o.b)?" Tower "+o.tower:""),typeOf(o)||"Home",o.unit?"Unit "+o.unit:known(o.floor)?o.floor+(/floor/i.test(o.floor)?"":" floor"):"",o.size?fmt(o.size)+" sq ft":""].filter(Boolean).join(" · ");
+function phMsg(k){const a=AGENTS[k]||{},U=phUnits(k);return `Hi ${firstName(a.name||"")}, ${U.length} of your home${U.length>1?"s need":" needs"} real photos and a video on the website. Buyers click 3 times more on real photos.\n\nFor each home: ask the owner (or tenant) for 8 to 10 real photos and one short video walkthrough, or go and shoot them yourself (daylight, every room, the view from the window, the balcony). Then add them in My units:\n\n${location.origin}/app/#photos\n\n${U.map((x,n)=>`${n+1}. ${phName(x.o)}\n   Missing: ${x.need.join(" and ")}`).join("\n")}\n\nThanks!`}
+function phBoardHTML(){const K=Object.keys(AGENTS).filter(k=>phUnits(k).length);if(!K.length)return"";const tot=K.reduce((t,k)=>t+phUnits(k).length,0);
+  return `<details class="panel phb" id="phb" open><summary><h3>${ic("eye")}Real photos & video · ${tot}</h3></summary><p class="lede">Homes without real photos or a video, by agent. Send each agent the link, or give them the task to visit and shoot the photos and the video themselves.</p>
+    <div class="umall"><span>${ic("bell")}<b>${tot} homes</b> · ${K.length} agents</span><div class="actions"><button class="btn primary" data-ph-all>${ic("check")}Give everyone the task</button></div></div>
+    <div class="umwho">${K.map(k=>{const a=AGENTS[k]||{},U=phUnits(k),np=U.filter(x=>x.need.includes("real photos")).length,nv=U.filter(x=>x.need.includes("a video")).length;
+      return `<div class="umw"><img src="${esc(agentPhotoOf(k,a.name))}" alt=""><div><b>${esc(firstName(a.name||k))}</b><span>${np} without real photos</span><span>${nv} without a video</span>
+        <div class="actions">${a.phone?`<a class="btn sm" href="${esc(waTo(a.phone,phMsg(k)))}" target="_blank" rel="noopener">${ic("chat")}Send the link</a>`:""}<button class="btn sm" data-ph-task="${esc(k)}">${ic("check")}Give a task</button></div></div></div>`}).join("")}</div></details>`}
+async function phTask(k){const U=phUnits(k);if(!U.length)return false;const d=new Date(Date.now()+4*3600e3+3*864e5).toISOString().slice(0,10);
+  await api("team/tasks",{agent:k,title:`Visit and shoot real photos and a video: ${U.length} home${U.length>1?"s":""}`,due:d,notes:U.map(x=>`${phName(x.o)}: ${x.need.join(" and ")}`).join("\n").slice(0,1900)+"\n\nAsk the owner first (8–10 real photos and one video). If they're not good, go and shoot them yourself: daylight, every room, the view and the balcony. Add them in My units."});
+  try{await api("team/reminders",{who:k,when:"now",link:"/app/#photos",text:`New task: real photos and a video for ${U.length} home${U.length>1?"s":""}. Tap to see which ones`})}catch(e){}
+  return true}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-ph-task]");const all=e.target.closest("[data-ph-all]");if(!t&&!all)return;const b=t||all;b.disabled=true;
+  try{let n=0;for(const k of t?[t.dataset.phTask]:Object.keys(AGENTS))if(await phTask(k))n++;toast(n?`Task given to ${n} agent${n>1?"s":""}, due in 3 days. They got a notification`:"Nothing to give");b.innerHTML=ic("check")+"Task given";try{await loadTasks()}catch(x){}}catch(x){toast(x.message);b.disabled=false}});
+// The agent's side, in My units.
+function muPhotosHTML(){const k=myKey();if(!k)return"";const U=phUnits(k);if(!U.length)return"";
+  return `<div class="mu-todo mu-ph"><h3>${ic("eye")}Real photos & video · ${U.length}</h3><p class="lede">Homes with real photos and a video get far more calls. Ask the owner for 8–10 real photos and one short video, or go and shoot them: daylight, every room, the view, the balcony.</p>
+    ${U.map(x=>{const o=x.o,id=x.listing?(o.listingId||o.id):o.id,ow=o.ownerPhone||(x.listing?(mine.find(m=>m.id===id)||{}).phone:"");
+      return `<div class="mu-card op" data-phu="${esc(id)}" data-kind="${x.listing?"listing":"offer"}"><div class="mu-ch"><b>${unitNameHTML(o)}</b></div><div class="mu-miss">${x.need.map(n=>`<span class="pill bad">No ${esc(n.replace(/^a /,""))}</span>`).join("")}</div>
+        <div class="actions"><button type="button" class="btn sm primary" data-ph-add="photos">${ic("plus")}Add photos</button><button type="button" class="btn sm" data-ph-add="video">${ic("play")}Add a video link</button>${ow?`<a class="btn sm" href="${esc(waTo(ow,`Hello${o.owner?" "+greetOf(o.owner):""}, this is ${firstName((meInfo&&meInfo.name)||"")} from Orla Properties. To present your ${(typeOf(o)||"home").toLowerCase()} in ${BLD[o.b]||"the Peninsula"} at its best, could you send me 8 to 10 real photos (daylight, every room, the view) and one short video walkthrough? If it's easier, I can come and shoot them myself. Thank you!`))}" target="_blank" rel="noopener">${ic("chat")}Ask the owner</a>`:""}</div></div>`}).join("")}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ph-add]");if(!b)return;const c=b.closest("[data-phu]"),id=c.dataset.phu,kind=c.dataset.kind,what=b.dataset.phAdd;
+  if(kind==="listing"){if(what==="photos")editPhotos(id,true);else{editListing(id);setTimeout(()=>{const f=$("#m-tour");if(f){f.scrollIntoView({block:"center"});f.focus()}},700)}}
+  else{editOfferAs(id);setTimeout(()=>{if(what==="photos"){const u=$("#o-up");if(u)u.click()}else{const f=$("#o-tour");if(f){f.scrollIntoView({block:"center"});f.focus()}}},500)}});
 function towerTodoHTML(){if(!isTeam())return"";const l=all().filter(o=>needsTower(o)&&canTower(o)&&!isDone(o));if(!l.length)return"";
   return `<div class="panel twtodo"><h2>Tower A or Tower B? <span class="count num">${l.length}</span></h2><p class="lede">${isAdmin?"Peninsula Four units in the system":"Your Peninsula Four units"} without a tower yet. Choose one for each, so every agent knows where the unit is.</p>
     <div class="stack">${l.map(o=>`<div class="twrow"><button class="lnk" data-id="${esc(o.id)}"><b>${esc(o.unit&&!String(o.title).includes(o.unit)?"Unit "+o.unit+" · ":"")}${esc(o.title)}</b><span>${esc([typeOf(o),o.size?fmt(o.size)+" sq ft":"",o.floor,isAdmin?agentOf(o).name.split(" ")[0]:""].filter(Boolean).join(" · "))}</span></button>
@@ -4940,7 +4968,7 @@ document.addEventListener("change",async e=>{const s=e.target.closest("[data-um-
 
 // Links inside the app: /app/#units (your unit numbers to fill), #approvals, #reminders, #requests.
 function goHash(h){h=String(h||"").replace(/^.*#/,"#");if(!h||h==="#")return;
-  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#approvals":[isAdmin||isCEO()?"dash":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
+  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#photos":isAdmin?["team","#phb"]:["mine","#mu-photos"],"#approvals":[isAdmin||isCEO()?"dash":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
   if(h==="#units"&&!isAdmin&&!UMY.length){loadMyMissing().then(()=>{renderDash();setTimeout(()=>{const el=$("#umy");if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash")}},300)});}
   show(T[0]);const go=n=>{const el=$(T[1]);if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}else if(n<8)setTimeout(()=>go(n+1),400)};setTimeout(()=>go(0),350)}
 addEventListener("hashchange",()=>{if(uid)goHash(location.hash)});
@@ -4999,7 +5027,7 @@ function newuCard(x){const nm=firstName(x.by.name||"")||"A teammate",typ=typeOf(
     <div class="actions">${o?`<button class="btn sm primary" data-nu-open="${esc(o.id)}">Open</button>`:""}${!x.mine&&a.phone?`<a class="btn sm" href="${esc(waTo(a.phone,`Hi ${nm}, I saw your new ${typ.toLowerCase()} in ${BLD[x.b]||"the Peninsula"} on the website. I may have a client for it.`))}" target="_blank" rel="noopener">${ic("chat")}Message ${esc(nm)}</a>`:""}</div></div></div>`}
 function newuStrip(){const l=NEWU.filter(x=>!x.mine).slice(0,6);if(!l.length)return"";
   return `<div class="panel nustrip"><h3>${ic("spark")}New on the team this week</h3><div class="nulist">${l.map(newuCard).join("")}</div></div>`}
-const teamLinkVisit=/^#(units|fill|approvals|reminders|requests)$/.test(location.hash);
+const teamLinkVisit=/^#(units|fill|photos|approvals|reminders|requests)$/.test(location.hash);
 function newuModal(){if(!isTeam()||!NEWU.length||teamLinkVisit){NEWU_PENDING=false;return}{const wz=$("#wiz"),so=$("#so"),bk=$("#book"),la=$("#leadal");if([wz,so,bk,la].some(x=>x&&!x.hidden)){setTimeout(newuModal,1200);return}}const k="orla.newSeen."+(uid||""),seen=Date.parse(store.get(k,""))||Date.now()-3*864e5;
   const fresh=NEWU.filter(x=>!x.mine&&Date.parse(x.at)>seen);NEWU_PENDING=false;if(!fresh.length)return;
   let el=$("#newu");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="newu" role="dialog" aria-modal="true" aria-label="New on the team"><div class="pccard"></div></div>');el=$("#newu");
