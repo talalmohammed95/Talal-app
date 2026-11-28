@@ -1074,6 +1074,15 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 .ovwhy ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
 .ovagent{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border-radius:18px;padding:14px 16px}.ovagent img{width:56px;height:56px;border-radius:50%;object-fit:cover}.ovagent>div{display:flex;flex-direction:column;flex:1;min-width:140px}.ovagent span{font-size:12px;color:var(--muted)}.ovagent em{font-style:normal;font-size:13px}
 .ovf{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted)}.ovf a{color:var(--accent-ink);font-weight:700}
+.mu-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.mu-head h1{margin:0;font-size:26px}.mu-head .lede{margin:2px 0 0}
+.mu-head #mu-new{font-size:16px;padding:12px 18px}.mu-grid:not(.open){grid-template-columns:1fr}.mu-fh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mu-todo{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}.mu-todo h3{margin:0;display:flex;align-items:center;gap:6px}.mu-todo .lede{margin:0}
+.mu-card{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--raised);transition:box-shadow .4s}
+.mu-card:not(.op)>.mu-fields,.mu-card:not(.op)>.actions{display:none}.mu-card.op>.mu-open{display:none}.mu-open{align-self:flex-start}
+.mu-card.new{border-left-color:var(--good)}.mu-card.flash{box-shadow:0 0 0 3px var(--accent)}.mu-miss{display:flex;flex-wrap:wrap;gap:5px}
+.mu-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mu-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.mu-f.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+.mu-f input,.mu-f select{border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:9px 10px;font:inherit;font-size:16px}
+.mu-more{margin-top:16px}.mu-more summary{cursor:pointer;display:flex;gap:10px;align-items:baseline}.mu-more summary span{font-size:13px;color:var(--muted)}.mu-more[open]>*:not(summary){margin-top:12px}
 .dsub{margin:4px 0 0;color:var(--muted);font-size:14px}.oc-loc svg{width:12px;height:12px;vertical-align:-1px}
 .oc-loc{margin:0;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oc-specs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--fg)}.oc-specs span{display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.oc-specs .ic{width:14px;height:14px;color:var(--primary);flex:none}
@@ -1363,9 +1372,10 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 
   <!-- MY LISTINGS -->
   <section class="view" id="view-mine" hidden>
-    <div class="grid2">
-      <div class="panel">
-        <h2>Add a unit</h2>
+    <div class="mu-head"><div><h1>My units</h1><p class="lede" id="mu-sub">Your units and what's missing on each.</p></div><button class="btn primary" type="button" id="mu-new"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>New unit</button></div>
+    <div class="grid2 mu-grid">
+      <div class="panel" id="mu-form" hidden>
+        <div class="mu-fh"><h2 id="mu-form-t">New unit</h2><button class="btn sm ghost" type="button" id="mu-close">Close</button></div>
         <p class="lede" id="mine-form-lede">Your own units, with the owner's details. Only you and the admin can see them. They show up in your Offers with a “Mine” tag.</p>
         <form id="mine-form" class="fgrid" autocomplete="off"><input type="hidden" id="m-id">
           <div class="field"><label for="m-unit">Unit no.</label><input id="m-unit" placeholder="e.g. 3305"></div><div class="field wide mguide" id="m-guide" hidden></div>
@@ -1398,13 +1408,15 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
         </form>
       </div>
       <div class="panel stack">
-        <div><h2>My units</h2><p class="lede" id="mine-lede">Saved on this device.</p></div>
+        <div id="mu-todo"></div>
+        <div><h2>Your units</h2><p class="lede" id="mine-lede">Saved on this device.</p></div>
         <div class="list" id="mine-list"></div>
+      </div>
+    </div>
+    <details class="panel mu-more"><summary><b>More</b><span>Export, backup, security</span></summary>
         <div><h4>Export</h4><p class="src">Copy as CSV and paste into your Peninsula 3 Listings sheet.</p></div>
         <div class="actions"><button class="btn" id="copy-csv">Copy as CSV</button></div>
         <textarea class="copybox" id="csv-text" readonly aria-label="CSV export"></textarea>
-      </div>
-    </div>
 <div class="panel" id="team-listings-panel" hidden style="margin-top:16px"><h2>Agents' listings</h2><p class="lede">Every unit your agents have added, with the owners' details. Each agent sees only their own; you see them all.</p><div class="stack" id="team-listings"></div></div>
 <div class="panel" style="margin-top:16px">
       <h2>Backup &amp; restore</h2>
@@ -1422,6 +1434,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
       </div>
       <div class="actions" style="margin-top:10px"><button class="btn primary" id="sec-save">Save PIN</button><button class="btn" id="sec-clear">Remove PIN</button><button class="btn" id="sec-lock">Lock now</button></div>
     </div>
+    </details>
   </section>
   <!-- ADMIN -->
   <section class="view" id="view-admin" hidden>
@@ -2218,7 +2231,8 @@ function renderMine(){
   const tp=$("#team-listings-panel");tp.hidden=!(SRV&&isAdmin);
   if(SRV&&isAdmin){const g={};teamListings.forEach(m=>{const k=m._by?m._by.id:"?";(g[k]=g[k]||{by:m._by,l:[]}).l.push(m)});const groups=Object.values(g).sort((a,b)=>String(a.by&&a.by.name).localeCompare(String(b.by&&b.by.name)));
     $("#team-listings").innerHTML=groups.length?groups.map(x=>`<div><h4>${esc((x.by&&(x.by.name||x.by.email))||"Agent")} · ${x.l.length} unit${x.l.length===1?"":"s"}</h4><div class="list">${x.l.map(m=>cardHTML(enrich(mineToOffer(m)),false)).join("")}</div></div>`).join(""):'<div class="empty">No agent has added a unit yet.</div>'}
-  $("#mine-list").innerHTML=towerTodoHTML().replace('class="panel twtodo"','class="twtodo inl"')+mineSections();
+  $("#mine-list").innerHTML=mineSections();$("#mu-todo").innerHTML=muTodoHTML();
+  {const t=muTodo().length;$("#mu-sub").textContent=`${mine.length+muOffers().length} unit${mine.length+muOffers().length===1?"":"s"}`+(t?` · ${t} need details`:" · all complete")}
   const head=["Unit No.","Type","Floor","View","Size (sq ft)","Sale / Rent","Price (AED)","AED per sq ft","Status","Furnishing","Owner / Client","Owner Phone","Date Listed","Notes"];
   const q=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   $("#csv-text").value=mine.length?[head.join(",")].concat(mine.map(m=>[m.unit,typeOf(m),m.floor,m.view,m.size,m.deal==="sale"?"Sale":"Rent",m.price,m.size&&m.price?Math.round(m.price/m.size):"",m.status,m.furn,m.owner,m.phone,m.date,m.notes].map(q).join(","))).join("\n"):"";
@@ -2267,7 +2281,7 @@ $("#mine-form").addEventListener("submit",async e=>{e.preventDefault();
   const wasOnline=(()=>{const pv=mine.concat(teamListings).find(x=>x.id===m.id);return !!(pv&&isOnline(pv,goalOf()))})(),nowOnline=!!isOnline(m,goalOf());
   if(SRV){const prev=mine.concat(teamListings).find(x=>x.id===m.id)||{};const{id,...data}=Object.assign({},prev,m);delete data._by;delete data._own;let r;try{r=await api("data/listings",{id,data},"PUT")}catch(x){toast(x.message);return}await loadListings();if(r&&r.warning){resetMineForm();renderAll();setTimeout(()=>toast(r.warning),50);return}}
   else{const i=mine.findIndex(x=>x.id===m.id);if(i>=0)mine[i]=m;else mine.push(m);persist()}
-  const was=!!g("#m-id");resetMineForm();renderAll();toast(m.priceReview&&!isAdmin&&!(m.priceReview.status==="approved")?"Sent to Talal for price approval. It goes online once he approves.":was?"Listing updated":"Listing saved");if(SRV&&m.phone)setTimeout(()=>ownerInvitePrompt(m.id),300);
+  const was=!!g("#m-id");resetMineForm();muClose();MU_FOCUS=m.id;renderAll();setTimeout(()=>{const t=document.querySelector(`[data-mu="${CSS.escape(m.id)}"]`)||$("#mu-todo");if(t&&$("#view-mine").offsetParent){t.scrollIntoView({block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),2500)}},400);toast(m.priceReview&&!isAdmin&&!(m.priceReview.status==="approved")?"Sent to Talal for price approval. It goes online once he approves.":was?"Listing updated":"Listing saved");if(SRV&&m.phone)setTimeout(()=>ownerInvitePrompt(m.id),300);
   if(nowOnline&&!wasOnline)motivate("online");else if(!was)motivate("saved");
 });
 function mTypeVal(){const v=String($("#m-type").value||"0|").split("|");return{beds:+v[0]||0,layout:v[1]||""}}
@@ -2284,8 +2298,12 @@ $("#m-up").addEventListener("change",async e=>{const f=[...e.target.files];e.tar
   for(const [n,x] of f.entries()){st.textContent=`Uploading ${n+1} of ${f.length}…`;try{const data=await shrink(x,1600),r=await api("admin/media",{mime:"image/jpeg",data});mPh.push({u:r.url,c:"",t:"p"});mPhDraw()}catch(err){toast(err.message||"A photo couldn't be uploaded")}}
   st.textContent=`${mPh.length} photo${mPh.length===1?"":"s"}. Tap Save listing to keep them.`});
 function resetMineForm(){mPh=[];setTimeout(mPhDraw,0);$("#mine-form").reset();mFillTypes(0,"");drawOnlineBoxes({});$("#m-id").value="";$("#m-save").textContent="Save listing";$("#m-cancel").hidden=true;try{$("#m-date").valueAsDate=new Date()}catch(e){}const k=myKey();if(k&&AGENTS[k])$("#m-agent").value=k}
-$("#m-cancel").onclick=resetMineForm;
-function editListing(id){const m=mine.concat(teamListings).find(x=>x.id===id);if(!m)return;show("mine");
+$("#m-cancel").onclick=()=>{resetMineForm();muClose()};
+function muOpen(edit){const f=$("#mu-form");f.hidden=false;$(".mu-grid").classList.add("open");$("#mu-form-t").textContent=edit?"Edit unit":"New unit";setTimeout(()=>{f.scrollIntoView({block:"start"});window.scrollBy(0,-70);if(!edit){const u=$("#m-unit");if(u)u.focus()}},60)}
+function muClose(){const f=$("#mu-form");if(f)f.hidden=true;const g=$(".mu-grid");if(g)g.classList.remove("open")}
+function newUnit(){show("mine");resetMineForm();muOpen(false)}
+$("#mu-new").onclick=newUnit;$("#mu-close").onclick=()=>{resetMineForm();muClose()};
+function editListing(id){const m=mine.concat(teamListings).find(x=>x.id===id);if(!m)return;show("mine");muOpen(true);
   const set=(k,v)=>{$(k).value=v??""};set("#m-id",m.id);set("#m-unit",m.unit);set("#m-bld",m.b);mFillTypes(m.beds,m.layout);set("#m-tower",m.tower);set("#m-deal",m.deal);set("#m-floor",m.floor);set("#m-view",m.view);set("#m-tour",m.tour);mPh=Array.isArray(m.photos)?m.photos.map(x=>({u:x.u||x.k,c:x.c||"",t:"p"})).filter(x=>x.u):[];mPhDraw();set("#m-size",m.size);set("#m-price",m.price?fmt(m.price):"");
   set("#m-status",m.status);set("#m-furn",m.furn);set("#m-owner",m.owner);set("#m-phone",m.phone);if(AGENTS[m.agent])set("#m-agent",m.agent);set("#m-date",m.date);set("#m-notes",m.notes);$("#m-future").checked=!!m.future;set("#m-avail",m.availableFrom);set("#m-remind",m.remindAt);set("#m-rnote",m.remindNote);set("#m-adtitle",m.adTitle);set("#m-adtext",m.adText);drawOnlineBoxes(m.online||{});
   $("#m-save").textContent="Save changes";$("#m-cancel").hidden=false;setTimeout(()=>{$("#mine-form").scrollIntoView({behavior:"smooth",block:"start"});$("#m-owner").focus({preventScroll:true})},60)}
@@ -2962,7 +2980,7 @@ async function enterVisitor(){VISITOR=true;uid=null;profile=null;isAdmin=false;m
   await loadTop();try{await loadDealMkt()}catch(e){}
   $("#signout").hidden=true;startApp();unlock();regArm(90000);
   // A team link (e.g. a reminder's /app/#units) on a phone that isn't signed in: sign in first, then it opens.
-  if(/^#(units|approvals|reminders|requests)$/.test(location.hash)){clearTimeout(regT);setAuthGate("signin");$("#gate-msg").textContent="Sign in to open your unit numbers."}}
+  if(/^#(units|fill|approvals|reminders|requests)$/.test(location.hash)){clearTimeout(regT);setAuthGate("signin");$("#gate-msg").textContent="Sign in to open your unit numbers."}}
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 function regBusy(){return["#book","#wiz","#lightbox","#newu","#present"].some(k=>{const e=$(k);return e&&!e.hidden&&getComputedStyle(e).display!=="none"})||!$("#gate").hidden}
 function regArm(ms){clearTimeout(regT);if(!VISITOR)return;regT=setTimeout(()=>regAuto("time"),ms)}
@@ -3087,7 +3105,7 @@ async function enterServer(u){if(entering)return;entering=true;
     $("#signout").hidden=false;startApp();if(isAdmin)loadUsers();
     clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}},30000);
     if(!enterServer.vis){enterServer.vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}})}
-    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!/^#(units|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
+    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!/^#(units|fill|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
   }finally{entering=false}}
 async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("loading");
   try{emailOn=!!(await api("auth/config")).emailEnabled}catch(e){}
@@ -4034,6 +4052,33 @@ async function setTower(id,t){const o=all().find(x=>x.id===id);if(!o)return;
   try{await api("data/offers/tower",{id,tower:t});const r=OFFERS.find(x=>x.id===id);if(r)r.tower=t;renderAll();toast("Saved: Tower "+t)}catch(x){toast(x.message)}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-tower-set]");if(!b)return;e.stopPropagation();e.preventDefault();const s=b.dataset.towerSet,i=s.lastIndexOf(":");b.disabled=true;setTower(s.slice(0,i),s.slice(i+1))},true);
 // Peninsula Four units with no tower yet: each agent sees their own; the admin sees the team's.
+/* My units: what's missing on each of my homes, to fill right here (the link the admin sends opens this). */
+let MU_FOCUS=null;
+const MU_FIELDS={"unit no.":["unit","Unit no.","e.g. 4003"],"size":["size","Size (sq ft)","e.g. 832"],"floor":["floor","Floor","e.g. 19th"],"view":["view","View","e.g. Burj Khalifa"],"owner":["owner","Owner's name",""],"owner phone":["phone","Owner's phone","+971 50…"],"furnishing":["furn","Furnishing",""],"status":["status","Status",""]};
+const muOffers=()=>{const k=myKey();return k?OFFERS.filter(o=>o.agent===k&&!o.fromListing&&!o.needsAgent&&!isDone(o)):[]};
+function muTodo(){const k=myKey();if(!k&&!mine.length)return[];return agentUnits(k||"-").concat(k?[]:mine.map(m=>({o:mineToOffer(m),listing:true,gaps:unitGaps(mineToOffer(m),true)}))).map(x=>({...x,need:x.gaps.filter(g=>g!=="not online")})).filter(x=>x.need.length&&!isDone(x.o)).sort((a,b)=>(b.o.id===MU_FOCUS)-(a.o.id===MU_FOCUS)||b.need.length-a.need.length)}
+function muTodoHTML(){const L=muTodo();if(!L.length)return"";
+  const sel=(id,opts)=>`<select data-f="${id}"><option value="">Choose…</option>${opts.map(v=>`<option>${esc(v)}</option>`).join("")}</select>`;
+  return `<div class="mu-todo"><h3>${ic("pen")}To complete · ${L.length}</h3><p class="lede">Fill what's missing on each unit. Only you and Talal see the unit number and the owner.</p>
+    ${L.map((x,i)=>{const o=x.o,id=o.listingId||o.id;return `<div class="mu-card${id===MU_FOCUS?" new":""}${i===0?" op":""}" data-mu="${esc(id)}" data-kind="${x.listing?"listing":"offer"}">
+      <div class="mu-ch">${id===MU_FOCUS?'<span class="pill ok">Just added</span>':""}<b>${unitNameHTML(o)}</b></div>
+      <div class="mu-miss">${x.need.map(g=>`<span class="pill bad">${esc(g==="tower"?"Tower A or B?":g)}</span>`).join("")}</div><button type="button" class="btn sm mu-open" data-mu-open>${ic("pen")}Fill these</button>
+      <div class="mu-fields">${x.need.map(g=>g==="tower"?`<div class="mu-f wide"><span>Tower</span><span class="twbtns"><button type="button" class="btn sm" data-mu-tw="A">Tower A</button><button type="button" class="btn sm" data-mu-tw="B">Tower B</button></span></div>`
+        :g==="price"?`<div class="mu-f wide"><span>Price</span><button type="button" class="btn sm" data-mu-full>Set the price in the full form</button></div>`
+        :g==="furnishing"?`<label class="mu-f"><span>Furnishing</span>${sel("furn",["Unfurnished","Fully fitted","Furnished","Fully furnished"])}</label>`
+        :g==="status"?`<label class="mu-f"><span>Status</span>${sel("status",x.listing?["Vacant","Tenanted","Ready","Off-plan"]:["Ready","Ready · vacant","Tenanted","Off-plan"])}</label>`
+        :MU_FIELDS[g]?`<label class="mu-f"><span>${esc(MU_FIELDS[g][1])}</span><input data-f="${MU_FIELDS[g][0]}" placeholder="${esc(MU_FIELDS[g][2])}" ${g==="owner phone"?'inputmode="tel"':""} autocomplete="off"></label>`:"").join("")}</div>
+      <div class="actions"><button type="button" class="btn primary sm" data-mu-save>${ic("check")}Save</button>${x.listing?`<button type="button" class="btn sm" data-mu-full>Open the full form</button>`:""}</div></div>`}).join("")}</div>`}
+document.addEventListener("click",async e=>{const card=e.target.closest(".mu-card");if(!card)return;const id=card.dataset.mu,kind=card.dataset.kind;
+  if(e.target.closest("[data-mu-open]")){card.classList.add("op");const f=card.querySelector("input,select");if(f)f.focus();return}
+  const tw=e.target.closest("[data-mu-tw]");if(tw){card.querySelectorAll("[data-mu-tw]").forEach(b=>b.classList.toggle("primary",b===tw));card.dataset.tower=tw.dataset.muTw;return}
+  if(e.target.closest("[data-mu-full]")){if(kind==="listing")editListing(id);else{state.sel=id;show("offers");renderDetail()}return}
+  const sv=e.target.closest("[data-mu-save]");if(!sv)return;const v={};card.querySelectorAll("[data-f]").forEach(f=>{const t=f.value.trim();if(t)v[f.dataset.f]=t});if(card.dataset.tower)v.tower=card.dataset.tower;
+  if(v.size)v.size=String(v.size).replace(/[^0-9.]/g,"");if(v.unit)v.unit=v.unit.toUpperCase().replace(/[^A-Z0-9-]/g,"");
+  if(!Object.keys(v).length){toast("Fill at least one detail");return}sv.disabled=true;
+  try{if(kind==="listing"){const m=mine.concat(teamListings).find(x=>x.id===id);if(!m)throw new Error("Unit not found");const data=Object.assign({},m,v);delete data._by;delete data._own;delete data.id;await api("data/listings",{id,data},"PUT");await loadListings()}
+    else{const raw=OFFERS.find(x=>x.id===id);if(!raw)throw new Error("Unit not found");const w=Object.assign({},v);if(w.phone){w.ownerPhone=w.phone;delete w.phone}if(w.size)w.size=+w.size;const data=Object.assign({},raw,w);delete data.x;delete data.id;await api("team/offers",{id,data},"PUT");await loadAll()}
+    MU_FOCUS=null;renderAll();toast("Saved")}catch(x){toast(x.message);sv.disabled=false}});
 function towerTodoHTML(){if(!isTeam())return"";const l=all().filter(o=>needsTower(o)&&canTower(o)&&!isDone(o));if(!l.length)return"";
   return `<div class="panel twtodo"><h2>Tower A or Tower B? <span class="count num">${l.length}</span></h2><p class="lede">${isAdmin?"Peninsula Four units in the system":"Your Peninsula Four units"} without a tower yet. Choose one for each, so every agent knows where the unit is.</p>
     <div class="stack">${l.map(o=>`<div class="twrow"><button class="lnk" data-id="${esc(o.id)}"><b>${esc(o.unit&&!String(o.title).includes(o.unit)?"Unit "+o.unit+" · ":"")}${esc(o.title)}</b><span>${esc([typeOf(o),o.size?fmt(o.size)+" sq ft":"",o.floor,isAdmin?agentOf(o).name.split(" ")[0]:""].filter(Boolean).join(" · "))}</span></button>
@@ -4388,7 +4433,7 @@ function motivate(kind){if(!isTeam()||isCEO()||!MOTIV[kind])return;
     const n=+store.get("orla.motiv."+kind,0)||0,[h,t]=MOTIV[kind][n%MOTIV[kind].length];store.set("orla.motiv."+kind,n+1);await loadCheers();const cw=CHEERS.find(c=>(c.userId===(meInfo&&meInfo.id)||c.agentKey===myKey())&&c.kind===(kind==="online"?"online":"added")&&Date.now()-Date.parse(c.at)<5*60e3);
     const first=hello();let el=$("#motiv");
     if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="motiv" role="dialog" aria-modal="false" aria-labelledby="motiv-t"><div class="mvcard"></div></div>');el=$("#motiv");
-      el.addEventListener("click",e=>{if(e.target.closest("[data-mv-x]")){el.hidden=true}if(e.target.closest("[data-mv-next]")){el.hidden=true;show("mine");try{resetMineForm()}catch(x){}setTimeout(()=>{const f=$("#m-unit");if(f){f.scrollIntoView({block:"center"});f.focus()}},200)}})}
+      el.addEventListener("click",e=>{if(e.target.closest("[data-mv-x]")){el.hidden=true}if(e.target.closest("[data-mv-next]")){el.hidden=true;newUnit()}})}
     const pct=pc?Math.min(100,Math.round(pc.online/Math.max(1,pc.target)*100)):0;
     el.querySelector(".mvcard").innerHTML=`<button class="pcx" data-mv-x aria-label="Close">${ic("x")}</button><p class="kick">${kind==="online"?"Listing online":"Unit added"}</p><p class="mvcongrats">Congratulations${first?", "+esc(first):""}!${cw?` That's your ${ordW(cw.n)} ${kind==="online"?"listing online":"unit"} this month.`:""}</p><h2 id="motiv-t">${esc(h)}</h2><p>${esc(t)}</p>
       ${pc?`<div class="mvbar" role="img" aria-label="${pc.online} of ${pc.target} listings online"><i style="width:${pct}%"></i></div><p class="mvnum"><b>${pc.online} of ${pc.target}</b> online${pc.left?` · <b>${pc.left}</b> to go${pc.perWeek?` · ${pc.perWeek} a week keeps you on track`:""}`:" · goal reached!"}</p>`:""}
@@ -4796,8 +4841,12 @@ async function umOwnerPdf(){const h=UMISS.noOwner||[],ag=UMISS.agents||{};if(!h.
       f("Unit no.:",x.unit||"",M,170);y+=20;f("Owner:",x.has&&x.has.owner?"(in the app)":"",M,250);f("Phone:",x.has&&x.has.phone?"(in the app)":"",M+270,W-2*M-270);y+=6})});
   pdf.setFontSize(8);pdf.setTextColor(140);pdf.text("Private: owners' names and phones are seen only by Talal, Mr Munir and the listing agent. Fill them in My units.",M,822);
   await shareFile(pdf.output("blob"),`Owner-details-to-fill-${todayISO()}.pdf`,"Owner details to fill")}
-function umMsg(k,l){const a=(UMISS.agents||{})[k]||{},o=(UMISS.noOwner||[]).filter(x=>!x.needsAgent&&x.agentKey===k),parts=[l.length?`${l.length} without a unit number`:"",o.length?`${o.length} without the owner's name and phone`:""].filter(Boolean).join(" and ");
-  return `Hi ${firstName(a.name||"")}, some of your homes on the website are missing details: ${parts}. Tap the link: it opens them on your Home page, type each one and save (1 minute):\n\n${unitsLink()}\n\n${l.length?"Unit numbers:\n"+l.map((x,n)=>`${n+1}. ${umLine(x)}`).join("\n")+"\n\n":""}${o.length?"Owner's name and phone:\n"+o.map((x,n)=>`${n+1}. ${umLine(x)}`).join("\n")+"\n\n":""}Only you and Talal see these details. Thanks!`}
+function umMsg(k,l){const a=(UMISS.agents||{})[k]||{};
+  // Everything missing on each of the agent's homes (unit no., tower, size, floor, view, owner…), from the same check as My units.
+  let U=[];try{U=agentUnits(k).map(x=>({o:x.o,need:x.gaps.filter(g=>g!=="not online")})).filter(x=>x.need.length&&!isDone(x.o))}catch(e){}
+  if(!U.length){U=l.map(x=>({o:x,need:["unit no."]})).concat((UMISS.noOwner||[]).filter(x=>!x.needsAgent&&x.agentKey===k).map(x=>({o:x,need:["owner","owner phone"]})))}
+  const nm=o=>[(BLD[o.b]||"Peninsula")+(o.tower&&hasTowers(o.b)?" Tower "+o.tower:""),typeOf(o)||"Home",o.unit?"Unit "+o.unit:known(o.floor)?o.floor+(/floor/i.test(o.floor)?"":" floor"):"",o.size?fmt(o.size)+" sq ft":""].filter(Boolean).join(" · ");
+  return `Hi ${firstName(a.name||"")}, ${U.length} of your home${U.length>1?"s are":" is"} missing details on the website. Tap the link: it opens My units with a box on each home, fill what's missing and save (2 minutes):\n\n${location.origin}/app/#fill\n\n${U.map((x,n)=>`${n+1}. ${nm(x.o)}\n   Missing: ${x.need.map(g=>g==="tower"?"Tower A or B?":g).join(", ")}`).join("\n")}\n\nOnly you and Talal see the unit numbers and owners. Thanks!`}
 // Sends the agent a reminder that opens their unit numbers: a notification on their phone now, the pop-up and the Reminders list in the app.
 async function umRemind(keys){let ok=0,bad=[];for(const k of keys){const n=(UMISS.homes||[]).filter(x=>!x.needsAgent&&x.agentKey===k).length,o=umOwnN(k);if(!n&&!o)continue;
     try{await api("team/reminders",{who:k,when:"now",link:"/app/#units",text:`Fill the missing details of your homes (${[n?n+" unit number"+(n>1?"s":""):"",o?o+" owner"+(o>1?"s'":"'s")+" details":""].filter(Boolean).join(", ")}): tap to open them`});ok++}catch(e){bad.push(firstName(((UMISS.agents||{})[k]||{}).name||k))}}
@@ -4834,7 +4883,7 @@ document.addEventListener("change",async e=>{const s=e.target.closest("[data-um-
 
 // Links inside the app: /app/#units (your unit numbers to fill), #approvals, #reminders, #requests.
 function goHash(h){h=String(h||"").replace(/^.*#/,"#");if(!h||h==="#")return;
-  const T={"#units":isAdmin?["team","#umiss"]:["dash","#umy"],"#approvals":[isAdmin||isCEO()?"dash":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
+  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#approvals":[isAdmin||isCEO()?"dash":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
   if(h==="#units"&&!isAdmin&&!UMY.length){loadMyMissing().then(()=>{renderDash();setTimeout(()=>{const el=$("#umy");if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash")}},300)});}
   show(T[0]);const go=n=>{const el=$(T[1]);if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}else if(n<8)setTimeout(()=>go(n+1),400)};setTimeout(()=>go(0),350)}
 addEventListener("hashchange",()=>{if(uid)goHash(location.hash)});
@@ -4893,7 +4942,7 @@ function newuCard(x){const nm=firstName(x.by.name||"")||"A teammate",typ=typeOf(
     <div class="actions">${o?`<button class="btn sm primary" data-nu-open="${esc(o.id)}">Open</button>`:""}${!x.mine&&a.phone?`<a class="btn sm" href="${esc(waTo(a.phone,`Hi ${nm}, I saw your new ${typ.toLowerCase()} in ${BLD[x.b]||"the Peninsula"} on the website. I may have a client for it.`))}" target="_blank" rel="noopener">${ic("chat")}Message ${esc(nm)}</a>`:""}</div></div></div>`}
 function newuStrip(){const l=NEWU.filter(x=>!x.mine).slice(0,6);if(!l.length)return"";
   return `<div class="panel nustrip"><h3>${ic("spark")}New on the team this week</h3><div class="nulist">${l.map(newuCard).join("")}</div></div>`}
-const teamLinkVisit=/^#(units|approvals|reminders|requests)$/.test(location.hash);
+const teamLinkVisit=/^#(units|fill|approvals|reminders|requests)$/.test(location.hash);
 function newuModal(){if(!isTeam()||!NEWU.length||teamLinkVisit){NEWU_PENDING=false;return}{const wz=$("#wiz"),so=$("#so"),bk=$("#book"),la=$("#leadal");if([wz,so,bk,la].some(x=>x&&!x.hidden)){setTimeout(newuModal,1200);return}}const k="orla.newSeen."+(uid||""),seen=Date.parse(store.get(k,""))||Date.now()-3*864e5;
   const fresh=NEWU.filter(x=>!x.mine&&Date.parse(x.at)>seen);NEWU_PENDING=false;if(!fresh.length)return;
   let el=$("#newu");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="newu" role="dialog" aria-modal="true" aria-label="New on the team"><div class="pccard"></div></div>');el=$("#newu");
