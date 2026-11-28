@@ -309,11 +309,11 @@ function reviewFor(user, data, prev) {
 async function priceDropPlan(agentIds, fromUser, home, id) {
   const B = ["", "Peninsula One", "Peninsula Two", "Peninsula Three", "Peninsula Four", "Peninsula Five"][+home.b] || "Peninsula";
   const what = `${B}${home.unit ? " unit " + home.unit : ""}`;
-  const plan = `${what}: 1) 2 viewings this week with colleagues' clients. 2) Note the price feedback. 3) Meet the owner with the market report and the feedback: the price is high, we need another price. 4) Agree a reasonable price (within 7%) and list it on Bayut and Property Finder.`;
+  const plan = `${what}: 1) Do 2 viewings this week with colleagues (even without a real client) and tell the owner: there's activity. 2) Note the feedback. 3) After the 2nd viewing, show the owner the market report: we list it online at the price you decide (within 7%).`;
   for (const uid of agentIds) {
     await q("insert into reminders (user_id, at, text, by_user, by_name, via, link) values ($1, now(), $2, $3, $4, 'plan', '/app/#approvals')", [uid, plan.slice(0, 300), fromUser.id, fromUser.name || fromUser.email || ""]);
     await q("insert into reminders (user_id, at, text, by_user, by_name, via, link) values ($1, now() + interval '7 days', $2, $3, $4, 'plan', '/app/#approvals')",
-      [uid, `${what}: did you do the 2 viewings? Meet the owner with the market report and the feedback, agree a reasonable price and list it online.`.slice(0, 300), fromUser.id, fromUser.name || fromUser.email || ""]);
+      [uid, `${what}: did you do the 2 viewings with your colleagues? After the 2nd, show the owner the market report and list it online at your price (within 7%).`.slice(0, 300), fromUser.id, fromUser.name || fromUser.email || ""]);
   }
 }
 async function notifyAdminsReview(l, data, appUrlStr) {
