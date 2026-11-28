@@ -331,12 +331,12 @@ async function linkKey() {
   return (LINK_KEY = r2.k);
 }
 const linkSig = async t => crypto.createHmac("sha256", await linkKey()).update("own:" + t).digest("base64url").slice(0, 22);
-async function ownerToken(kind, id) { const t = (kind === "listing" ? "l" : "o") + "." + id; return t + "." + await linkSig(t); }
+async function ownerToken(kind, id, buyer = false) { const t = (buyer ? "b" : "") + (kind === "listing" ? "l" : "o") + "." + id; return t + "." + await linkSig(t); }
 async function readOwnerToken(tok) {
-  const m = String(tok || "").match(/^([lo])\.([A-Za-z0-9_-]{1,64})\.([A-Za-z0-9_-]{22})$/);
+  const m = String(tok || "").match(/^(b?)([lo])\.([A-Za-z0-9_-]{1,64})\.([A-Za-z0-9_-]{22})$/);
   if (!m) return null;
-  const want = await linkSig(m[1] + "." + m[2]);
-  return crypto.timingSafeEqual(Buffer.from(want), Buffer.from(m[3])) ? { kind: m[1] === "l" ? "listing" : "offer", id: m[2] } : null;
+  const want = await linkSig(m[1] + m[2] + "." + m[3]);
+  return crypto.timingSafeEqual(Buffer.from(want), Buffer.from(m[4])) ? { kind: m[2] === "l" ? "listing" : "offer", id: m[3], buyer: m[1] === "b" } : null;
 }
 
 async function notifyAdminsReview(l, data, appUrlStr) {
@@ -1517,8 +1517,9 @@ const routes = {
       const { rows: [o] } = await q("select data from offers where id = $1", [id]);
       if (!o || (!seesAll(c.user) && o.data.agent !== c.user.agent_key)) fail(404, "Home not found.");
     }
-    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Made the owner's link for ${kind} ${id}`]);
-    return { url: appUrl(c.req) + "/app/?own=" + await ownerToken(kind, id) };
+    const buyer = c.body.for === "buyer";
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Made the ${buyer ? "buyer's" : "owner's"} link for ${kind} ${id}`]);
+    return { url: appUrl(c.req) + "/app/?own=" + await ownerToken(kind, id, buyer) };
   },
   // The owner's page: their home as it's listed (unit number included: it's theirs), where it's listed, and their agent.
   "GET public/owner-view": async c => {
@@ -1546,8 +1547,26 @@ const routes = {
     const num = x => Number(String(x ?? "").replace(/[^0-9.]/g, "")) || null;
     const deal = d.deal === "rent" ? "rent" : d.deal === "both" ? "both" : "sale";
     const photos = (Array.isArray(d.photos) && d.photos.length ? d.photos : (pub && pub.photos) || []).filter(p => p && /^\/(api\/media\?id=|img\/)/.test(String(p.u || p.k || ""))).slice(0, 30).map(p => ({ u: p.u || p.k, c: str(p.c, 80) }));
-    await q("insert into visits (vid, path, role, offer_id) values ($1, $2, 'owner', $3)", ["owner-" + t.id, "/owner", offerId]).catch(() => {});
-    return {
+    await q("insert into visits (vid, path, role, offer_id) values ($1, $2, $3, $4)", [(t.buyer ? "buyer-" : "owner-") + t.id, t.buyer ? "/shared" : "/owner", t.buyer ? "visitor" : "owner", offerId]).catch(() => {});
+    const has = v => v != null && String(v).trim() !== "" && !/^(on request|tbc|—)$/i.test(String(v).trim());
+    const realPhotos = (Array.isArray(d.photos) && d.photos.length) || (pub && Array.isArray(pub.photos) && pub.photos.some(p => /^\/api\/media/.test(String(p.u || ""))));
+    const progress = [
+      { k: "details", label: "Full details (size, floor, view, furnishing)", done: has(d.size) && has(d.floor) && has(d.view) && has(d.furn) },
+      { k: "photos", label: "Real photos of the home", done: !!realPhotos },
+      { k: "video", label: "Video or 3D tour", done: !!(d.tour || (pub && pub.tour)) },
+      { k: "plan", label: "Floor plan with the unit marked", done: !!((d.plan && d.plan.u) || (pub && pub.plan)) },
+      { k: "price", label: "Price checked against registered deals", done: !(d.priceReview && d.priceReview.status !== "approved") },
+      { k: "web", label: "Live on the Peninsula website", done: onWebsite && !(d.priceReview && d.priceReview.status !== "approved") },
+      ...goal.platforms.map(p => ({ k: p.k, label: "Live on " + p.n, done: !!on[p.k] }))];
+    if (t.buyer) {
+      const band = n => n <= 10 ? "Low floor" : n <= 25 ? "Mid floor" : "High floor", fm = String(d.floor || "").match(/\d{1,2}/);
+      return { buyer: true, offerId: offerId || null,
+        home: { b: +d.b || null, tower: d.tower || "", beds: d.beds === "" || d.beds == null ? null : +d.beds, layout: d.layout || "", unit: "", floor: fm && !/low|mid|high/i.test(d.floor) ? band(+fm[0]) : (d.floor || ""), view: d.view || "",
+          size: num(d.size), furn: d.furn || "", status: d.status === "Tenanted" ? "Tenanted" : d.status ? "Ready" : "", deal, price: deal === "rent" ? null : num(d.price), rent: deal === "rent" ? num(d.price) || num(d.rent) : num(d.rent),
+          title: "", hl: str(d.shareNote || d.hl, 500), plan: null, photos: (Array.isArray(d.photos) && d.photos.length ? d.photos : (pub && pub.photos) || []).filter(p => p && /^\/(api\/media\?id=|img\/)/.test(String(p.u || p.k || ""))).slice(0, 30).map(p => ({ u: p.u || p.k, c: str(p.c, 80) })), tour: d.tour || (pub && pub.tour) || null },
+        listed: null, agent: { key: agentKey || "", name: a.name || (listing && listing.name) || "Orla Properties", phone: a.phone || "" } };
+    }
+    return { progress,
       home: { b: +d.b || null, tower: d.tower || "", beds: d.beds === "" || d.beds == null ? null : +d.beds, layout: d.layout || "", unit: d.unit || "", floor: d.floor || "", view: d.view || "",
         size: num(d.size), furn: d.furn || "", status: d.status || "", deal, price: deal === "rent" ? null : num(d.price), rent: deal === "rent" ? num(d.price) || num(d.rent) : num(d.rent),
         title: str(d.title, 120), hl: str(d.shareNote || d.hl, 500), plan: d.plan && d.plan.u ? { u: d.plan.u, c: d.plan.c || "", mark: d.plan.mark || null } : (pub && pub.plan) || null, photos, tour: d.tour || (pub && pub.tour) || null },
