@@ -1733,7 +1733,7 @@ function pills(o){
 // "Peninsula Five · 2 Bedroom · Canal & skyline view · Mid floor".
 const unitName=(o,withUnit=true)=>[BLD[o.b]||"Peninsula",isTeam()&&o.tower&&hasTowers(o.b)?"Tower "+o.tower:"",typeOf(o)||"Home",known(o.view)?shortView(o.view)+" view":"",withUnit&&o.unit?"Unit "+o.unit:floorTxt(o)||(!isTeam()&&known(o.floor)&&/floor/i.test(o.floor)?o.floor:"")].filter(Boolean).join(" · ");
 // The headline only when it says more than the name (not just "2 bed, 14th floor").
-const extraTitle=o=>{const t=String(o.title||"").trim();return !t||/^(studio|\d\s*bed(room)?s?)(\s+\w+)?\s*(,\s*[^,]*floor)?$/i.test(t)||/^(studio|\d\s*bed)[^,]*,\s*[\w\s/]*floor$/i.test(t)?"":t.replace(/^(studio|\d\s*bed(room)?s?)\s*,\s*/i,"").replace(/^\w/,c=>c.toUpperCase())};
+const extraTitle=o=>{const t=String(o.title||"").trim();if(t&&known(o.view)&&t.toLowerCase().includes(shortView(o.view).toLowerCase()))return"";return !t||/^(studio|\d\s*bed(room)?s?)(\s+\w+)?\s*(,\s*[^,]*floor)?$/i.test(t)||/^(studio|\d\s*bed)[^,]*,\s*[\w\s/]*floor$/i.test(t)?"":t.replace(/^(studio|\d\s*bed(room)?s?)\s*,\s*/i,"").replace(/^\w/,c=>c.toUpperCase())};
 const homeName=o=>{const t=typeOf(o);if(!t)return o.title||"Home";return o.layout&&LAYOUT[o.layout]?t:+o.beds===0?"Studio Apartment":t+" Apartment"};
 const floorTxt=o=>{if(!isTeam())return o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]||"":"";if(!known(o.floor))return"";const f=String(o.floor);return /floor|podium/i.test(f)?f:f+" floor"};
 const shortView=v=>{v=String(v||"").replace(/\s*view$/i,"");return v.length>34?v.slice(0,32).replace(/[ ,&]+\w*$/,"")+"…":v};
@@ -2298,7 +2298,7 @@ function teamHero(){const h=new Date().getHours(),first=hello(),k=myKey();
 function renderMyListings(){const k=myKey();const l=OFFERS.filter(o=>k&&AGENTS[k]&&o.agent===k&&(o.teamUnit||o.fromListing)).concat(SRV?mine.map(mineToOffer):[]).map(enrich).sort((a,b)=>a.b-b.b||a.beds-b.beds);if(!l.length)return"";
   const withOwner=l.filter(o=>o.ownerPhone).length;
   return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h2>Listed under you</h2><p class="lede">${l.length} offer${l.length===1?"":"s"} in your name${withOwner<l.length?` · ${l.length-withOwner} without an owner's number yet`:""}. Only you can see these owners' contacts.</p></div><button class="btn" data-mine-all>See them in Offers${ic("arrowr")}</button></div>
-    <div class="mylist">${l.map(o=>`<div class="myrow"><img src="${esc(imgSrc(photosOf(o)[0].k,true))}" alt=""><div class="t"><b>${o.unit?"Unit "+esc(o.unit)+" · ":""}${esc(BLD[o.b])} · ${esc(typeOf(o))}</b><span>${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${o.owner?" · Owner: "+esc(o.owner):""}${o.ownerPhone?" · "+esc(o.ownerPhone):" · No owner number yet"}</span></div>
+    <div class="mylist">${l.map(o=>`<div class="myrow"><img src="${esc(imgSrc(photosOf(o)[0].k,true))}" alt=""><div class="t"><b>${esc(unitName(o))}</b><span>${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${o.owner?" · Owner: "+esc(o.owner):""}${o.ownerPhone?" · "+esc(o.ownerPhone):" · No owner number yet"}</span></div>
       <div class="actions">${o.ownerPhone?`<a class="btn sm" href="tel:${esc(telOf(o.ownerPhone))}">${ic("phone")}Call</a><a class="btn sm" href="${esc(ownerWa(o))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a>`:""}<button class="btn sm" data-id="${esc(o.id)}">Open</button></div></div>`).join("")}</div></div>`}
 function renderTeamDash(){setTimeout(()=>{const dp=$("#dash-pending");if(dp)dp.onclick=()=>{show("admin");setTimeout(()=>$("#ad-users-panel").scrollIntoView({behavior:"smooth"}),300)}});
   const A=all(),act=A.filter(o=>!isDone(o)),sale=act.filter(o=>o.deal!=="rent"&&o.price),rent=act.filter(o=>o.deal!=="sale"&&o.rent);
@@ -2888,7 +2888,7 @@ function ofMode(agent){const pn=$("#ad-form-panel");if(!ofHome.p){ofHome.p=pn.pa
   if(agent){let v=$("#view-oedit");if(!v){$("#view-admin").insertAdjacentHTML("afterend",'<section class="view" id="view-oedit" hidden><div class="stack" id="oedit"></div></section>');v=$("#view-oedit")}$("#oedit").appendChild(pn)}
   else if(pn.parentNode!==ofHome.p)ofHome.p.insertBefore(pn,ofHome.n);
   ofAgent=agent;["#o-agent","#o-teamunit","#o-check"].forEach(k=>{const f=$(k)&&$(k).closest(".field");if(f)f.hidden=agent&&!isAdmin})}
-function editOfferAs(id){ofMode(true);show("oedit");openOfferForm(id,true);{const o=OFFERS.find(x=>x.id===id);$("#ad-form-title").textContent=o?typeOf(o)+" · "+BLD[o.b]:"Edit this home"}if(!isAdmin)$("#o-del").hidden=true;window.scrollTo(0,0)}
+function editOfferAs(id){ofMode(true);show("oedit");openOfferForm(id,true);{const o=OFFERS.find(x=>x.id===id);$("#ad-form-title").textContent=o?unitName(o):"Edit this home"}if(!isAdmin)$("#o-del").hidden=true;window.scrollTo(0,0)}
 function ofDone(){if(!ofAgent)return;const id=$("#o-id").value;ofMode(false);if(id){state.sel=id;store.set("orla.sel",id)}show("offers");try{renderDetail()}catch(e){}}
 function openOfferForm(id,agent){if(!agent)ofMode(false);const o=id?OFFERS.find(x=>x.id===id):null;$("#ad-form").reset();$("#ad-form-panel").hidden=false;$("#ad-form-title").textContent=o?"Edit offer":"Add offer";$("#o-id").value=o?o.id:"";
   const set=(k,v)=>{$(k).value=v??""};
@@ -3152,7 +3152,7 @@ const isAvail=o=>!o.avail||o.avail==="Available";
 function homeCard(o,label){const c=photosOf(o)[0],p=o.deal==="rent"?short(o.rent)+" / yr":short(o.price);
   return `<button class="hcard" data-id="${esc(o.id)}">
     <div class="hph"><img loading="lazy" src="${esc(imgSrc(c.k,true))}" alt="${esc(c.c)}"><span class="hbadge ${o.deal==="rent"?"rent":""}">${dealWord(o)}</span>${hasRealPhotos(o)?'<span class="hreal">Real photos</span>':""}${planOf(o)?'<span class="hplan">Floor plan</span>':""}${label?`<span class="hlabel">${esc(label)}</span>`:""}</div>
-    <div class="hb"><div class="hp num">${fromW(o)?'<i class="from">From</i> ':""}AED ${esc(p)}</div><h3>${esc(o.layout?typeOf(o):bedsWord(o.beds))} · ${esc(BLD[o.b])}</h3><p>${esc([o.size?fmt(o.size)+" sq ft":"",known(o.view)?o.view:""].filter(Boolean).join(" · "))}</p></div>
+    <div class="hb"><div class="hp num">${fromW(o)?'<i class="from">From</i> ':""}AED ${esc(p)}</div><h3>${esc(unitName(o))}</h3><p>${esc([o.size?fmt(o.size)+" sq ft":""].filter(Boolean).join(" · "))}</p></div>
   </button>`}
 
 /* ---------------- Welcome page for clients and external agents ---------------- */
@@ -3289,7 +3289,7 @@ function drawResults(c){const a=wz.a,R=pick3(a);wz.r=R.list;const r=R.list;
     ${r.length>1?`<div class="spread" aria-label="Price spread"><div class="sline"></div>${r.map(x=>`<div class="sdot" style="left:${pos(x.p)}%"><i></i><span class="num">${esc(short(x.p))}</span><small>${esc(x.label)}</small></div>`).join("")}</div>`:""}
     <div class="wres">${r.map(x=>{const o=x.o,cv=photosOf(o)[0];return `<article class="wcard">
       <div class="wph"><img src="${esc(imgSrc(cv.k,true))}" alt="${esc(cv.c)}"><span class="wlab ${x.label==="Premium"?"prem":x.label==="Best value"?"val":"bal"}">${esc(x.label)}</span>${planOf(o)?'<span class="hplan">Floor plan</span>':""}</div>
-      <div class="wb"><div class="hp num">AED ${esc(a.deal==="rent"?fmt(o.rent)+" / yr":fmt(o.price))}</div><h3>${esc(o.layout?typeOf(o):bedsWord(o.beds))} · ${esc(BLD[o.b])}</h3>
+      <div class="wb"><div class="hp num">AED ${esc(a.deal==="rent"?fmt(o.rent)+" / yr":fmt(o.price))}</div><h3>${esc(unitName(o))}</h3>
         <p class="wmeta">${esc([o.size?fmt(o.size)+" sq ft":"",known(o.floor)?o.floor:"",known(o.furn)?o.furn:""].filter(Boolean).join(" · "))}</p>
         <div class="wm">${metric(x)}</div><p class="why">${esc(whyLine(x,r,a))}</p>
         <button class="btn" data-view-id="${esc(o.id)}">See photos and details${ic("arrowr")}</button></div></article>`}).join("")}</div>
@@ -3495,7 +3495,7 @@ async function renderTeam(){const el=$("#team");if(!SRV){el.innerHTML='<div clas
       <small style="color:var(--muted)">${p.left?`Needs ${p.left} more · about ${Math.ceil(p.perWeek)} a week`:"Done. Keep going!"}</small></div>`};
   const myOffers=OFFERS.filter(o=>o.teamUnit&&!o.fromListing&&(isAdmin||(mk&&o.agent===mk))).sort((a,b)=>(a.agent||"").localeCompare(b.agent||"")||a.b-b.b||a.beds-b.beds);
   const plats=(on,attr)=>`<div class="plats">${platBoxes(on,attr)}</div>`;
-  const offRow=o=>`<div class="ochk" data-off="${esc(o.id)}"><div><b>${isAdmin&&AGENTS[o.agent]?esc(AGENTS[o.agent].name.split(" ")[0])+" · ":""}${o.unit?"Unit "+esc(o.unit)+" · ":""}${esc(BLD[o.b])} · ${esc(typeOf(o))} · ${esc(o.title)}</b><span class="s">${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${isOnline(o,g)?" · counts towards the goal":""}</span></div>${plats(o.online,"data-otog")}</div>`;
+  const offRow=o=>`<div class="ochk" data-off="${esc(o.id)}"><div><b>${isAdmin&&AGENTS[o.agent]?esc(AGENTS[o.agent].name.split(" ")[0])+" · ":""}${esc(unitName(o))}${extraTitle(o)?" · "+esc(extraTitle(o)):""}</b><span class="s">${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${isOnline(o,g)?" · counts towards the goal":""}</span></div>${plats(o.online,"data-otog")}</div>`;
   const own=mine.filter(m=>m);
   if(isAdmin)setTimeout(umissLoad,0);
   el.innerHTML=(isAdmin?'<div id="umiss"></div>':"")+starsBoard()+`<div class="gband"><div><p class="kick">Goal until ${esc(dl)}</p><h2>${g.target} listings each, live on ${esc(plist)}</h2><p>A listing counts once it's online on every platform. ${tp.daysLeft} days left.</p>
@@ -3558,7 +3558,7 @@ function bookOpen(id){const o=all().find(x=>x.id===id);if(!o)return;const a=agen
       if(t.closest("[data-bk-send]"))bookSend()})}
   const ph=(profile&&profile.phone)||"";
   el.querySelector(".pccard").innerHTML=`<button class="pcx" data-bk-close aria-label="Close">${ic("x")}</button>
-    <h2>Book a viewing</h2><p class="lede">${esc(typeOf(o)+" · "+BLD[o.b])} · ${esc(priceTxt(o))}</p>
+    <h2>Book a viewing</h2><p class="lede">${esc(unitName(o))} · ${esc(priceTxt(o))}</p>
     <div class="bkagent"><img src="${esc(agentPhotoOf(o.agent,a.name))}" alt=""><span>With <b>${esc(a.name)}</b>, Orla Properties</span></div>
     <h4 class="mh">Which day?</h4><div class="bkrow">${days.map((d,i)=>`<button type="button" class="bkchip" data-bk-day="${d.v}" aria-pressed="${i===1}"><b>${d.t}</b><span>${d.n}</span></button>`).join("")}</div>
     <h4 class="mh">What time suits you?</h4><div class="bkrow slots">${BOOK_SLOTS.map(([k,t])=>`<button type="button" class="bkchip" data-bk-slot="${k}" aria-pressed="false"><b>${k}</b><span>${t}</span></button>`).join("")}</div>
@@ -3592,7 +3592,7 @@ function leadsHTML(){if(!leads.length)return"";const open=leads.filter(l=>!l.don
     <div class="stack">${shown.map(l=>{const o=OFFERS.find(x=>x.id===l.offer_id),ph=String(l.phone||"").replace(/[^0-9]/g,""),who=l.name||l.email||"Someone";
       const msg=`Hello ${String(who).split(" ")[0]}, this is ${(meInfo&&meInfo.name)||"Orla Properties"} from Orla Properties about the ${o?bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]:"home"} you asked about.`+(l.kind==="viewing"&&(l.day||l.slot)?` I've got your viewing request for ${[l.day,l.slot&&l.slot.toLowerCase()].filter(Boolean).join(", ")}. Shall we confirm a time?`:"");
       return `<div class="lead${l.done?" done":""}"><div class="lw"><span class="lk ${l.kind}">${l.kind==="viewing"?"Viewing":"Full details"}</span><b>${esc(who)}</b><span>${l.role==="broker"?"External agent"+(l.company?" · "+esc(l.company):""):"Client"}${l.email&&!/@mobile\.peninsula$/.test(l.email)?" · "+esc(l.email):""}${l.phone?" · "+esc(l.phone):""}</span>${l.day||l.slot?`<span class="lwhen">${ic("calendar")}${esc([l.day,l.slot].filter(Boolean).join(", "))}</span>`:""}${l.note?`<span class="lnote">“${esc(l.note)}”</span>`:""}
-        <span>${o?`<button class="lnk" data-id="${esc(o.id)}">${esc(BLD[o.b]+" · "+typeOf(o)+" · "+o.title)}</button>`:esc(l.title||l.offer_id)}${isAdmin&&AGENTS[l.agent_key]?" · for "+esc(AGENTS[l.agent_key].name.split(" ")[0]):""} · ${ago(l.at)}</span></div>
+        <span>${o?`<button class="lnk" data-id="${esc(o.id)}">${esc(unitName(o))}</button>`:esc(l.title||l.offer_id)}${isAdmin&&AGENTS[l.agent_key]?" · for "+esc(AGENTS[l.agent_key].name.split(" ")[0]):""} · ${ago(l.at)}</span></div>
         <div class="actions">${ph?`<a class="btn sm primary" href="${esc(waTo(ph,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn sm" href="tel:+${esc(ph)}">${ic("phone")}Call</a>`:l.email?`<a class="btn sm" href="mailto:${esc(l.email)}">Email</a>`:""}<button class="btn sm" data-lead-done="${l.id}" data-v="${l.done?0:1}">${l.done?"Reopen":"Done"}</button></div></div>`}).join("")}</div></div>`}
 $("#dash").addEventListener("click",async e=>{const b=e.target.closest("[data-lead-done]");if(!b)return;b.disabled=true;try{await api("team/leads/done",{id:+b.dataset.leadDone,done:b.dataset.v==="1"});await loadLeads();renderDash()}catch(x){toast(x.message);b.disabled=false}});
 
@@ -3602,7 +3602,7 @@ const dShort=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"s
 const isDueR=m=>m.remindAt&&m.remindAt<=todayISO();
 function reminderRow(m){const o=mineToOffer(m),due=isDueR(m),late=due&&m.remindAt<todayISO();
   return `<div class="rem${due?" due":""}" data-rem="${esc(m.id)}"><div class="rw"><span class="rk">${late?"Overdue":due?"Today":dShort(m.remindAt)}</span>
-    <b>${o.unit?"Unit "+esc(o.unit)+" · ":""}${esc(BLD[o.b])} · ${esc(typeOf(o))}${m.future?' <span class="pill pending">Coming soon</span>':""}</b>
+    <b>${esc(unitName(o))}${m.future?' <span class="pill pending">Coming soon</span>':""}</b>
     <span>${esc(m.remindNote||"Follow up on this unit")}${m.availableFrom?" · available from "+esc(dShort(m.availableFrom)):""}${m.owner?" · owner: "+esc(m.owner):""}</span></div>
     <div class="actions">${m.phone?`<a class="btn sm primary" href="tel:${esc(telOf(m.phone))}">${ic("phone")}Call owner</a>`:""}<button class="btn sm" data-ics="${esc(m.id)}">${ic("calendar")}Add to calendar</button><button class="btn sm" data-snooze="${esc(m.id)}">+1 week</button>${m.future?`<button class="btn sm" data-golive="${esc(m.id)}">It's live now</button>`:""}<button class="btn sm" data-rdone="${esc(m.id)}">Done</button><button class="btn sm" data-id="${esc(m.id)}">Open</button></div></div>`}
 function mineSections(){if(!mine.length)return'<div class="empty">Listings you add appear here and in Offers. Add future listings too, with a reminder.</div>';
@@ -4217,7 +4217,7 @@ function approvalsHTML(){if(!(isAdmin||isCEO()))return"";const P=mine.concat(tea
   // Built-in offers the admin moved to approvals (not from an agent's My units).
   const OP=OFFERS.filter(o=>!o.fromListing&&o.priceReview&&o.priceReview.status==="pending").map(o=>all().find(x=>x.id===o.id)||enrich(o));
   if(!P.length&&!OP.length)return"";const opRow=o=>{const r=o.priceReview,pct=r.pct!=null?r.pct:o.x&&o.x.ref!=null?Math.round(o.x.ref*1000)/10:null,mk=r.market||(o.x&&o.x.market)||0,pl=photosOf(o);
-    return `<div class="aprow"><button class="aprh" data-review-open="${esc(o.id)}"><img src="${esc(imgSrc(pl[0].k,true))}" alt=""><div><b>${esc((AGENTS[o.agent]&&firstName(AGENTS[o.agent].name))||r.by||"")} · ${esc(BLD[o.b])} · ${esc(typeOf(o))}${known(o.floor)?" · "+esc(o.floor)+" floor":""}</b>
+    return `<div class="aprow"><button class="aprh" data-review-open="${esc(o.id)}"><img src="${esc(imgSrc(pl[0].k,true))}" alt=""><div><b>${esc(unitName(o))} · ${esc((AGENTS[o.agent]&&firstName(AGENTS[o.agent].name))||r.by||"")}</b>
       <span>${aed(o.deal==="rent"?o.rent:o.price)}${o.deal==="rent"?" a year":""}${pct!=null?` · <b class="aprpct">${pct>0?"+":""}${pct}%</b>`:""}${mk?" vs market "+aed(mk):""}${o.size?" · "+fmt(o.size)+" sq ft":""}</span></div></button>
       <p><b>${esc(catName(r.cat))}:</b> ${esc(r.reason)}</p><p class="src">Hidden from the website until you approve.</p><button class="btn" data-review-open="${esc(o.id)}">${ic("eye")}Open the full listing to review</button>${prActions(o.id)}</div>`};return `<div class="panel apprp" id="approvals"><h3>${ic("shield")}Price approvals <span class="pill check">${P.length+OP.length}</span></h3><p class="lede">Listings more than 7% above the market. They go online only once you approve.</p>
     ${P.map(m=>{const o=enrich(mineToOffer(m)),r=m.priceReview,ph=Array.isArray(m.photos)?m.photos.length:0,pl=photosOf(o);return `<div class="aprow"><button class="aprh" data-review-open="${esc(m.id)}"><img src="${esc(imgSrc(photosOf(o)[0].k,true))}" alt=""><div><b>${esc(unitName(Object.assign({},o,{unit:m.unit})))} · ${esc((m._by&&firstName(m._by.name))||"You")}</b>
@@ -4415,7 +4415,7 @@ function visitorsRender(){const V=visitors,t=V.totals,tile=(v,l,sub)=>`<div clas
     ${visTable?`<div class="tablewrap"><table><tr><th>Day</th><th>Visitors</th><th>New</th><th>Signed in</th><th>Pages</th></tr>${[...V.daily].reverse().map(d=>`<tr><td>${esc(new Date(d.day+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))}</td><td>${d.visitors}</td><td>${d.new}</td><td>${d.signed_in}</td><td>${d.views}</td></tr>`).join("")||'<tr><td colspan="5">No visits yet.</td></tr>'}</table></div>`:visChart(V.daily,V.days)}</div>
   <div class="grid2">${visList("Where they come from",V.refs,REF_NAME)}${visList("What they open",V.pages,k=>PAGE_NAME[k]||k)}</div>
   <div class="grid2">${visList("Countries",V.countries,regionName)}${visList("Devices",V.devices,k=>k)}</div>
-  ${visList("Most viewed homes",V.offers,k=>{const o=all().find(x=>x.id===k);return o?BLD[o.b]+" · "+typeOf(o)+(o.deal==="rent"?" · rent":"")+" · "+(o.deal==="rent"?"AED "+fmt(o.rent||0)+"/yr":"AED "+fmt(o.price||0)):k})}`}
+  ${visList("Most viewed homes",V.offers,k=>{const o=all().find(x=>x.id===k);return o?unitName(o)+(o.deal==="rent"?" · rent":"")+" · "+(o.deal==="rent"?"AED "+fmt(o.rent||0)+"/yr":"AED "+fmt(o.price||0)):k})}`}
 $("#visitors").addEventListener("click",e=>{const d=e.target.closest("[data-vdays]");if(d){visDays=+d.dataset.vdays;visitorsOpen();return}if(e.target.closest("[data-vtable]")){visTable=!visTable;visitorsRender()}});
 $("#visitors").addEventListener("mousemove",e=>{const g=e.target.closest(".vb"),tip=$("#vz-tip");if(!tip)return;if(!g){tip.hidden=true;return}const d=window._visList[+g.dataset.vi],r=$("#vz-chart").getBoundingClientRect(),w=tip.parentElement.getBoundingClientRect();
   tip.innerHTML=`<b>${esc(new Date(d.day+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"}))}</b><span>${fmt(d.visitors)} visitor${d.visitors===1?"":"s"}</span><span>${fmt(d.new)} new · ${fmt(d.signed_in)} signed in</span><span>${fmt(d.views)} pages viewed</span>`;
@@ -4489,7 +4489,7 @@ function propertyHTML(){if(!myProps.length)return"";
     const plat=(k,n)=>`<span class="pill ${on[k]?"ok":""}">${on[k]?"✓ ":""}${esc(n)}</span>`,status=p.future?"Coming soon"+(p.availableFrom?" · available from "+new Date(p.availableFrom+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"}):""):on.off?"Shared privately with selected buyers":both?"Live on Bayut and Property Finder":on.bayut||on.pf?"Live on "+(on.bayut?"Bayut":"Property Finder")+", the other one is on its way":"Your agent is preparing the advert";
     const tile=(v,l)=>`<div class="cmt"><span>${esc(l)}</span><b>${v}</b></div>`;
     return `<section class="panel myprop"><div class="mpimg"><img src="${esc(imgSrc(ph.k))}" alt=""><span>Your property</span></div><div class="mpbody">
-      <h2>${esc((typeOf(p)||"Home")+" · "+(BLD[p.b]||"Peninsula")+(p.tower?" · Tower "+p.tower:""))}</h2><p class="lede" style="margin:0">${esc([p.unit?"Unit "+p.unit:"",p.size?fmt(p.size)+" sq ft":"",known(p.floor)?p.floor+(/floor/i.test(p.floor)?"":" floor"):"",known(p.view)?p.view+" view":""].filter(Boolean).join(" · "))}</p>
+      <h2>${esc([BLD[p.b]||"Peninsula",p.tower?"Tower "+p.tower:"",typeOf(p)||"Home",known(p.view)?shortView(p.view)+" view":"",p.unit?"Unit "+p.unit:""].filter(Boolean).join(" · "))}</h2><p class="lede" style="margin:0">${esc([p.size?fmt(p.size)+" sq ft":"",known(p.floor)?p.floor+(/floor/i.test(p.floor)?"":" floor"):"",known(p.view)?p.view+" view":""].filter(Boolean).join(" · "))}</p>
       <p class="mpprice">${esc(price)}<small>${p.deal==="rent"?"for rent":"for sale"}</small></p>
       <div class="mpst"><b>${esc(status)}</b><div class="pills">${plat("bayut","Bayut")}${plat("pf","Property Finder")}</div></div>
       <div class="cmtiles">${tile(fmt(p.views),"people viewed it")}${tile(fmt(p.viewsWeek),"this week")}${tile(fmt(p.viewings),"viewing requests")}${tile(fmt(p.requests),"all requests")}</div>
@@ -4611,7 +4611,7 @@ function leadAlert(list){let el=$("#leadal");if(!el){document.body.insertAdjacen
   const l=list[0],o=OFFERS.find(x=>x.id===l.offer_id),who=l.name||l.email||"Someone",ph=String(l.phone||"").replace(/[^0-9]/g,"");
   const msg=`Hello ${String(who).split(" ")[0]}, this is ${(meInfo&&meInfo.name)||"Orla Properties"} from Orla Properties about the ${o?bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]:"home"} you asked about.`+(l.day||l.slot?` I've got your viewing request for ${[l.day,l.slot&&l.slot.toLowerCase()].filter(Boolean).join(", ")}. Shall we confirm a time?`:"");
   el.querySelector(".pccard").innerHTML=`<button class="pcx" data-la-close aria-label="Close">${ic("x")}</button><span class="lk ${l.kind}">${l.kind==="viewing"?"New viewing request":"New details request"}</span>
-    <h2>${esc(who)}</h2><div class="laf">${[["Who",l.role==="broker"?"External agent"+(l.company?" · "+l.company:""):"Client"],["Mobile",l.phone||"Not given"],["Email",l.email&&!/@mobile\.peninsula$/.test(l.email)?l.email:""],["Home",o?typeOf(o)+" · "+BLD[o.b]+(o.unit&&isTeam()?" · unit "+o.unit:"")+" · "+priceTxt(o):(l.title||"")],["When",[l.day,l.slot].filter(Boolean).join(", ")],["Message",l.note||""],["For",AGENTS[l.agent_key]?AGENTS[l.agent_key].name:""]].filter(r=>r[1]).map(r=>`<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}</div>
+    <h2>${esc(who)}</h2><div class="laf">${[["Who",l.role==="broker"?"External agent"+(l.company?" · "+l.company:""):"Client"],["Mobile",l.phone||"Not given"],["Email",l.email&&!/@mobile\.peninsula$/.test(l.email)?l.email:""],["Home",o?unitName(o)+" · "+priceTxt(o):(l.title||"")],["When",[l.day,l.slot].filter(Boolean).join(", ")],["Message",l.note||""],["For",AGENTS[l.agent_key]?AGENTS[l.agent_key].name:""]].filter(r=>r[1]).map(r=>`<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}</div>
     ${list.length>1?`<p class="src">And ${list.length-1} more new request${list.length>2?"s":""}.</p>`:""}
     <div class="actions">${ph?`<a class="btn primary" href="${esc(waTo(ph,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn" href="tel:+${esc(ph)}">${ic("phone")}Call</a>`:""}<button class="btn" data-la-open>See all requests</button></div>`;
   el.hidden=false;document.body.classList.add("lbopen")}
@@ -4640,10 +4640,10 @@ function bestWhy(o,deal){const x=o.x,ref=deal==="rent"?x.vsR:x.vs,m=deal==="rent
   if(!w.length)w.push(o.size?fmt(o.size)+" sq ft":"Ready to move in");return w.slice(0,2)}
 function bestCard(o,i,deal){const ph=photosOf(o)[0],a=agentOf(o),team=isTeam(),price=fromW(o)+(deal==="rent"?aed(o.rent)+" a year":aed(o.price));
   const floor=team?(known(o.floor)?o.floor+(/floor/i.test(o.floor)?"":" floor"):""):(o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]||"":"");
-  return `<button class="bestc" data-best="${esc(o.id)}" aria-label="${esc((i+1)+". "+typeOf(o)+" in "+BLD[o.b]+", "+price)}">
+  return `<button class="bestc" data-best="${esc(o.id)}" aria-label="${esc((i+1)+". "+unitName(o)+", "+price)}">
     <div class="bestimg">${ph?`<img loading="lazy" src="${esc(imgSrc(ph.k,true))}" alt="">`:""}<span class="bestn">${i+1}</span></div>
-    <div class="bestb"><b class="bestp num">${esc(price)}</b><span class="bestt">${esc(typeOf(o)+" · "+BLD[o.b]+(o.tower&&+o.b===4?" · Tower "+o.tower:""))}</span>
-      <span class="bests">${esc([team&&o.unit?"Unit "+o.unit:"",o.size?fmt(o.size)+" sq ft":"",floor].filter(Boolean).join(" · "))}</span>
+    <div class="bestb"><b class="bestp num">${esc(price)}</b><span class="bestt">${esc(unitName(o))}</span>
+      <span class="bests">${esc([o.size?fmt(o.size)+" sq ft":"",team&&o.unit?floor:""].filter(Boolean).join(" · "))}</span>
       <span class="bestw">${bestWhy(o,deal).map(t=>`<em>${esc(t)}</em>`).join("")}</span>${team?`<span class="besta">${esc(firstName(a.name))}</span>`:""}</div></button>`}
 function bestHTML(){const S=best3("sale"),R=best3("rent");if(!S.length&&!R.length)return"";
   const row=(l,deal,t)=>l.length?`<div class="bestrow"><h3>${t}</h3><div class="bestgrid">${l.map((o,i)=>bestCard(o,i,deal)).join("")}</div></div>`:"";
@@ -4798,8 +4798,8 @@ const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));ret
 function newuCard(x){const nm=firstName(x.by.name||"")||"A teammate",typ=typeOf(x)||"Home",pr=x.deal==="rent"?(x.rent?aed(x.rent)+" a year":""):[x.price?aed(x.price):"",x.rent?"or "+aed(x.rent)+" a year":""].filter(Boolean).join(" ");
   const o=x.offerId&&all().find(z=>z.id===x.offerId),a=AGENTS[x.by.agentKey]||{phone:""};
   return `<div class="nucard"><img src="${esc(agentPhotoOf(x.by.agentKey,x.by.name))}" alt=""><div class="nub"><span class="nuw"><b>${esc(x.mine?"You":nm)}</b> added ${x.future?"a coming-soon unit":"a unit"} · ${esc(ago(x.at))}</span>
-    <b class="nut">${esc(typ+" · "+(BLD[x.b]||"Peninsula")+(x.tower?" · Tower "+x.tower:""))}${x.unit?` <span class="nuu">unit ${esc(x.unit)}</span>`:""}</b>
-    <span class="nud">${esc([known(x.floor)?x.floor+(/floor/i.test(x.floor)?"":" floor"):"",x.size?fmt(x.size)+" sq ft":"",known(x.view)?x.view+" view":"",pr,x.deal==="rent"?"for rent":x.deal==="both"?"sale or rent":"for sale"].filter(Boolean).join(" · "))}</span>
+    <b class="nut">${esc(unitName(x))}</b>
+    <span class="nud">${esc([x.unit&&known(x.floor)?x.floor+(/floor/i.test(x.floor)?"":" floor"):"",x.size?fmt(x.size)+" sq ft":"",pr,x.deal==="rent"?"for rent":x.deal==="both"?"sale or rent":"for sale"].filter(Boolean).join(" · "))}</span>
     <div class="actions">${o?`<button class="btn sm primary" data-nu-open="${esc(o.id)}">Open</button>`:""}${!x.mine&&a.phone?`<a class="btn sm" href="${esc(waTo(a.phone,`Hi ${nm}, I saw your new ${typ.toLowerCase()} in ${BLD[x.b]||"the Peninsula"} on the website. I may have a client for it.`))}" target="_blank" rel="noopener">${ic("chat")}Message ${esc(nm)}</a>`:""}</div></div></div>`}
 function newuStrip(){const l=NEWU.filter(x=>!x.mine).slice(0,6);if(!l.length)return"";
   return `<div class="panel nustrip"><h3>${ic("spark")}New on the team this week</h3><div class="nulist">${l.map(newuCard).join("")}</div></div>`}
