@@ -317,6 +317,28 @@ async function priceDropPlan(agentIds, fromUser, home, id) {
       [uid, `${what}: did you do the 2 viewings with your colleagues? After the 2nd, show the owner the market report and list it online at your price (within 7%).`.slice(0, 300), fromUser.id, fromUser.name || fromUser.email || ""]);
   }
 }
+// The owner's link: a private page of their own home as it's listed, with no account and no sign-in.
+// The link carries a signature, so only the homes an agent chose to share can be opened.
+let LINK_KEY = null;
+async function linkKey() {
+  if (LINK_KEY) return LINK_KEY;
+  if (process.env.SESSION_SECRET) return (LINK_KEY = process.env.SESSION_SECRET);
+  const { rows: [r] } = await q("select data->>'ownerLinkKey' as k from settings where id = 'app'");
+  if (r && r.k) return (LINK_KEY = r.k);
+  const k = crypto.randomBytes(24).toString("hex");
+  await q(`update settings set data = data || jsonb_build_object('ownerLinkKey', $1::text) where id = 'app' and not (data ? 'ownerLinkKey')`, [k]);
+  const { rows: [r2] } = await q("select data->>'ownerLinkKey' as k from settings where id = 'app'");
+  return (LINK_KEY = r2.k);
+}
+const linkSig = async t => crypto.createHmac("sha256", await linkKey()).update("own:" + t).digest("base64url").slice(0, 22);
+async function ownerToken(kind, id) { const t = (kind === "listing" ? "l" : "o") + "." + id; return t + "." + await linkSig(t); }
+async function readOwnerToken(tok) {
+  const m = String(tok || "").match(/^([lo])\.([A-Za-z0-9_-]{1,64})\.([A-Za-z0-9_-]{22})$/);
+  if (!m) return null;
+  const want = await linkSig(m[1] + "." + m[2]);
+  return crypto.timingSafeEqual(Buffer.from(want), Buffer.from(m[3])) ? { kind: m[1] === "l" ? "listing" : "offer", id: m[2] } : null;
+}
+
 async function notifyAdminsReview(l, data, appUrlStr) {
   const { rows } = await q("select id from users where status = 'active' and role in ('admin','ceo')");
   const r = data.priceReview, B = ["", "Peninsula One", "Peninsula Two", "Peninsula Three", "Peninsula Four", "Peninsula Five"][+data.b] || "Peninsula";
@@ -1479,6 +1501,56 @@ const routes = {
   },
 
   // The agents' names and phones and the purchase fees, for visitors browsing without an account.
+  // The agent makes the owner's link for a home under their name (or the admin for any home).
+  "POST team/owner-link": async c => {
+    requireStaff(c);
+    const kind = c.body.kind === "listing" ? "listing" : "offer", id = str(c.body.id, 64);
+    if (kind === "listing") {
+      const { rows: [l] } = await q("select user_id from listings where id = $1", [id]);
+      if (!l || (l.user_id !== c.user.id && !seesAll(c.user))) fail(404, "Home not found.");
+    } else {
+      const { rows: [o] } = await q("select data from offers where id = $1", [id]);
+      if (!o || (!seesAll(c.user) && o.data.agent !== c.user.agent_key)) fail(404, "Home not found.");
+    }
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Made the owner's link for ${kind} ${id}`]);
+    return { url: appUrl(c.req) + "/app/?own=" + await ownerToken(kind, id) };
+  },
+  // The owner's page: their home as it's listed (unit number included: it's theirs), where it's listed, and their agent.
+  "GET public/owner-view": async c => {
+    const t = await readOwnerToken(new URL(c.req.url, "http://localhost").searchParams.get("t"));
+    if (!t) fail(404, "This link isn't valid. Ask your agent for a new one.");
+    let d, created, agentKey, offerId, listing = null;
+    if (t.kind === "listing") {
+      const { rows: [l] } = await q("select l.data, l.created_at, u.agent_key, u.name from listings l join users u on u.id = l.user_id where l.id = $1", [t.id]);
+      if (!l) fail(404, "This home is no longer listed.");
+      listing = l; d = l.data; created = l.created_at; agentKey = d.agent || l.agent_key; offerId = d.sharedOffer || null;
+    } else {
+      const { rows: [o] } = await q("select data, created_at from offers where id = $1", [t.id]);
+      if (!o) fail(404, "This home is no longer listed.");
+      d = o.data; created = o.created_at; agentKey = d.agent; offerId = t.id;
+    }
+    let pub = null;
+    if (offerId) { const { rows: [o] } = await q("select data from offers where id = $1", [offerId]); pub = o ? o.data : null; }
+    const onWebsite = !!(pub && !pub.teamOnly && !["Sold", "Rented"].includes(pub.avail));
+    const goal = await teamGoal(), on = (d.online && typeof d.online === "object" ? d.online : (pub && pub.online) || {});
+    const [{ rows: [v] }, { rows: [ld] }, { rows: [st] }] = await Promise.all([
+      offerId ? q("select count(*)::int as n, count(distinct vid)::int as people from visits where offer_id = $1", [offerId]) : Promise.resolve({ rows: [{ n: 0, people: 0 }] }),
+      offerId ? q("select count(*)::int as n from leads where offer_id = $1", [offerId]) : Promise.resolve({ rows: [{ n: 0 }] }),
+      q("select data from settings where id = 'app'")]);
+    const agents = (st && st.data && st.data.agents) || {}, a = agents[agentKey] || {};
+    const num = x => Number(String(x ?? "").replace(/[^0-9.]/g, "")) || null;
+    const deal = d.deal === "rent" ? "rent" : d.deal === "both" ? "both" : "sale";
+    const photos = (Array.isArray(d.photos) && d.photos.length ? d.photos : (pub && pub.photos) || []).filter(p => p && /^\/(api\/media\?id=|img\/)/.test(String(p.u || p.k || ""))).slice(0, 30).map(p => ({ u: p.u || p.k, c: str(p.c, 80) }));
+    await q("insert into visits (vid, path, role, offer_id) values ($1, $2, 'owner', $3)", ["owner-" + t.id, "/owner", offerId]).catch(() => {});
+    return {
+      home: { b: +d.b || null, tower: d.tower || "", beds: d.beds === "" || d.beds == null ? null : +d.beds, layout: d.layout || "", unit: d.unit || "", floor: d.floor || "", view: d.view || "",
+        size: num(d.size), furn: d.furn || "", status: d.status || "", deal, price: deal === "rent" ? null : num(d.price), rent: deal === "rent" ? num(d.price) || num(d.rent) : num(d.rent),
+        title: str(d.title, 120), hl: str(d.shareNote || d.hl, 500), plan: d.plan && d.plan.u ? { u: d.plan.u, c: d.plan.c || "", mark: d.plan.mark || null } : (pub && pub.plan) || null, photos, tour: d.tour || (pub && pub.tour) || null },
+      owner: str(d.owner, 60), offerId: offerId || null,
+      listed: { since: created, onWebsite, pending: !!(d.priceReview && d.priceReview.status !== "approved"), platforms: goal.platforms.map(p => ({ name: p.n, on: !!on[p.k] })), views: v.n, people: v.people, enquiries: ld.n },
+      agent: { key: agentKey || "", name: a.name || (listing && listing.name) || "Orla Properties", phone: a.phone || "" }
+    };
+  },
   "GET public/settings": async c => {
     const { rows: [s] } = await q("select data from settings where id = 'app'");
     const d = s?.data || {}, agents = {};
