@@ -2199,7 +2199,7 @@ function renderShort(){
   $("#short-lede").textContent=me?"The homes you've saved. Compare them full screen, or send the list to your agent to ask about viewings.":"Star offers in the Offers tab to collect them here, then present them full screen or copy one WhatsApp-ready message for your client.";
   $("#present-short").textContent=me?"View full screen":"Present to client";$("#copy-short").hidden=me;$("#short-text").hidden=me;
   const ask=$("#short-ask");if(ask){const a=l.length?agentOf(l[0]):null;ask.hidden=!me||!l.length||!a||!a.phone;
-    if(a&&a.phone)ask.href=waTo(a.phone,`Hello ${firstName(a.name)}, I'm ${hello()||"interested"} and I'd like to know more about these homes on the Peninsula website:\n\n`+l.map(o=>"• "+typeOf(o)+" in "+BLD[o.b]+" ("+priceTxt(o)+")").join("\n")+"\n\nCan we arrange viewings?")}
+    if(a&&a.phone)ask.href=waTo(a.phone,`Hello ${firstName(a.name)}, I'm ${hello()||"interested"} and I'd like to know more about these homes on the Peninsula website:\n\n`+l.map(o=>"• "+typeOf(o)+" in "+BLD[o.b]+" ("+priceTxt(o)+")\n  "+homeLink(o)).join("\n")+"\n\nCan we arrange viewings?")}
 }
 
 /* ---------------- Calculator ---------------- */
@@ -3195,7 +3195,7 @@ function lstHero(o,p){const m=mediaOf(o),ph=m.filter(x=>x.t!=="f"),pl=m.find(x=>
   const f=m[0],thumbs=ph.slice(1,4).map(x=>[x,m.indexOf(x)]).concat(pl?[[pl,m.indexOf(pl)]]:[]);
   const tiles=[[o.deal==="rent"||rentFirst(o)?"Rent":"Price",p.big,p.sub],["Size",o.size?fmt(o.size)+" sq ft":"On request",o.size?(o.size*0.092903).toFixed(0)+" m²":""],["Bedrooms",+o.beds===0?"Studio":String(o.beds??"—"),o.baths&&/\d/.test(o.baths)?String(o.baths).replace(/\s*\+.*/,"")+" bathroom"+(parseInt(o.baths)>1?"s":""):""],["Furnishing",o.furn&&o.furn!=="—"?o.furn:"On request",o.status||""]];
   const am=[["Pool","water"],["Gym","star"],["Parking","home"]].concat(o.balcony||/balcon/i.test(o.hl||"")?[["Balcony","eye"]]:[]).concat(known(o.view)?[[shortView(o.view)+" view","eye"]]:[]);
-  const msg=`Hello ${firstName(a.name||"")}, I'm interested in ${unitName(o,false)} (ref ${lstRef(o)}) on the Peninsula website.`;
+  const msg=`Hello ${firstName(a.name||"")}, I'm interested in ${unitName(o,false)} (ref ${lstRef(o)}) on the Peninsula website.\n\n${homeLink(o)}`;
   return `<div class="lst">
     <p class="lst-cr">${esc(crumb)}</p>
     ${f?`<div class="lst-hero"><button class="lst-main" data-lst-open="0" aria-label="Open the photos full screen"><img src="${esc(imgSrc(f.k))}"${mkAttr(f.mark)} alt="${esc(f.c||"Photo")}" ${f.t==="f"?'class="plan"':""}></button>
@@ -3631,7 +3631,10 @@ $("#team").addEventListener("change",async e=>{const oc=e.target.closest("[data-
   try{const was=isOnline(m,goalOf());await api("data/listings",{id,data},"PUT");await loadListings();perf=null;await renderTeam();toast(isOnline(data,goalOf())?"Online everywhere: it counts towards the goal":"Saved");if(!was&&isOnline(data,goalOf()))motivate("online")}catch(x){toast(x.message);c.checked=!c.checked;c.disabled=false}});
 
 /* ---------------- Viewings and full details go through the listing agent ---------------- */
-function leadMsg(o,kind){const a=agentOf(o),f=String(a.name||"").split(" ")[0],what=bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+" ("+dealWord(o).toLowerCase()+", AED "+(o.deal==="rent"?fmt(o.rent)+" a year":fmt(o.price))+")",ref="Ref "+o.id.toUpperCase();
+// The home's own link goes with every message about it, so the agent opens exactly that home (with its unit number, for them).
+const homeLink=o=>location.origin+"/app/?home="+encodeURIComponent(o.id);
+function leadMsg(o,kind){return leadMsg0(o,kind)+"\n\n"+homeLink(o)}
+function leadMsg0(o,kind){const a=agentOf(o),f=String(a.name||"").split(" ")[0],what=bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+" ("+dealWord(o).toLowerCase()+", AED "+(o.deal==="rent"?fmt(o.rent)+" a year":fmt(o.price))+")",ref="Ref "+lstRef(o);
   if(ROLE==="broker")return kind==="viewing"?`Hello ${f}, I'm ${(meInfo&&meInfo.name)||"an agent"}${profile&&profile.company?" from "+profile.company:""}. I have a client for the ${what}. Can we book a viewing? ${ref}`:`Hello ${f}, I'm ${(meInfo&&meInfo.name)||"an agent"}${profile&&profile.company?" from "+profile.company:""}. Could you send me the floor plan, exact floor and availability of the ${what}? ${ref}`;
   if(kind==="more"){const many=o.beds===0?"studios":o.layout?typeOf(o).toLowerCase()+"s":o.beds+" bedroom homes";return `Hello ${f}, I saw your ${many} ${o.deal==="rent"?"for rent":"for sale"} in ${BLD[o.b]} starting from AED ${fmt(o.deal==="rent"?o.rent:o.price)}${o.deal==="rent"?" a year":""}. Could you send me all ${(+o.moreCount||0)+1} options with their floors, views and prices? ${ref}`}
   return kind==="viewing"?`Hello ${f}, I'd like to book a viewing of the ${what}. When is a good time? ${ref}`:`Hello ${f}, could you send me the floor plan, exact floor and full details of the ${what}? ${ref}`}
@@ -5046,7 +5049,7 @@ async function ownerPage(tok){let R;try{R=await (await fetch("/api/public/owner-
     ${R.buyer?`<section class="ovsec ovwhy"><h2>Why buy or rent with Orla</h2><ul><li>Peninsula specialists: we know every building, floor plan and recent deal.</li><li>Prices checked against the latest registered deals (DXB Interact / DLD).</li><li>Viewings arranged quickly, and help with the paperwork until the keys.</li></ul></section>`:""}
     ${R.buyer?"":`<section class="ovsec ovwhy"><h2>How we market your home</h2><ul><li>Professional presentation: photos, floor plan with your unit marked, and the view.</li><li>Priced with real data: the latest registered deals (DXB Interact / DLD) in your building.</li><li>Listed on the Peninsula website and the main portals, and shared with our team of Peninsula specialists and their buyers.</li></ul></section>`}
     <section class="ovagent"><img src="${esc(agentPhotoOf(a.key,a.name))}" alt=""><div><span>Your agent</span><b>${esc(a.name)}</b>${a.phone?`<em>${esc(a.phone)}</em>`:""}</div>
-      ${a.phone?`<div class="actions"><a class="btn primary" href="${esc(waTo(a.phone,R.buyer?"Hello "+firstName(a.name)+", I've seen the "+(typeOf(h)||"home").toLowerCase()+" in "+(BLD[h.b]||"the Peninsula")+" you shared. Can we arrange a viewing?":"Hello "+firstName(a.name)+", I've seen my home on the Peninsula website."))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn" href="tel:${esc(String(a.phone).replace(/[^0-9+]/g,""))}">${ic("phone")}Call</a></div>`:""}</section>
+      ${a.phone?`<div class="actions"><a class="btn primary" href="${esc(waTo(a.phone,R.buyer?"Hello "+firstName(a.name)+", I've seen the "+(typeOf(h)||"home").toLowerCase()+" in "+(BLD[h.b]||"the Peninsula")+" you shared. Can we arrange a viewing?\n\n"+location.href:"Hello "+firstName(a.name)+", I've seen my home on the Peninsula website."))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn" href="tel:${esc(String(a.phone).replace(/[^0-9+]/g,""))}">${ic("phone")}Call</a></div>`:""}</section>
     <footer class="ovf"><a href="/">See all Peninsula homes</a><span>Orla Properties · Business Bay, Dubai</span></footer></div>`;
   document.title=name.slice(0,2).join(" · ")+" · Orla Properties"}
 // Share a home: the owner's page (how we list it, with the progress) or the home's page for a buyer or tenant.
