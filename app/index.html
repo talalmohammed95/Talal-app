@@ -1716,9 +1716,10 @@ const keyPrice=o=>o.deal==="rent"?o.rent:o.price;
 // A client sees one home per agent and type at its lowest price ("From AED X"); the agent shares the others.
 const fromW=o=>o&&o.startingPrice&&!isTeam()?"From ":"";
 const moreTxt=o=>{const n=+o.moreCount||0;return n?`${n} more ${o.beds===0?"studio"+(n>1?"s":""):(o.layout?typeOf(o).toLowerCase():o.beds+" bedroom"+(n>1?" homes":" home"))}`:""};
+const rentFirst=o=>o.deal==="both"&&!!o.rent&&state.deal==="rent";
 function priceLine(o){
   if(o.deal==="rent")return{big:fromW(o)+aed(o.rent),sub:"per year"};
-  if(o.deal==="both")return{big:fromW(o)+aed(o.price),sub:"or rent "+aed(o.rent)+" / yr"};
+  if(o.deal==="both")return rentFirst(o)?{big:fromW(o)+aed(o.rent),sub:"per year · or buy "+aed(o.price)}:{big:fromW(o)+aed(o.price),sub:"or rent "+aed(o.rent)+" / yr"};
   return{big:fromW(o)+aed(o.price),sub:o.size?"AED "+fmt(o.price/o.size)+" / sq ft":"for sale"};
 }
 const PR_PILL={pending:["pending","Waiting for price approval"],rejected:["st done","Price not approved"],approved:["ok","Price approved"]};
@@ -1762,8 +1763,8 @@ function ocTags(o){const t=[],x=o.x||{};
   if(fromW(o)&&o.moreCount)t.push(["more","+"+moreTxt(o)+", ask "+(firstName(agentOf(o).name)||"the agent")]);
   return t.slice(0,3).map(([c,l])=>`<span class="pill ${c}">${esc(l)}</span>`).join("")}
 function cardHTML(o,cur){const ph=photosOf(o)[0],x=o.x||{},a=agentOf(o),team=isTeam(),rent=o.deal==="rent",fl=floorTxt(o);
-  const deal=o.deal==="rent"?["rent","For rent"]:o.deal==="both"?["both","Sale or rent"]:["sale","For sale"];
-  const price=rent?o.rent:o.price,sub=rent?"/ year":o.deal==="both"&&o.rent?"or "+aed(o.rent)+" / yr":x.psf?aed(x.psf)+" / sq ft":"";
+  const rf=rentFirst(o),deal=o.deal==="rent"?["rent","For rent"]:o.deal==="both"?(rf?["rent","For rent · also for sale"]:state.deal==="sale"?["sale","For sale · also for rent"]:["both","Sale or rent"]):["sale","For sale"];
+  const price=rent||rf?o.rent:o.price,sub=rent?"/ year":rf?"/ year · or buy "+aed(o.price):o.deal==="both"&&o.rent?"or "+aed(o.rent)+" / yr":x.psf?aed(x.psf)+" / sq ft":"";
   const fu=String(o.furn||""),ba=String(o.baths||"");
   const specs=[o.size?[ic("calc"),fmt(o.size)+" sq ft"]:null,known(o.view)?[ic("eye"),shortView(o.view)]:null,/furnish|fitted|upgraded/i.test(fu)?[ic("home"),fu.replace(/^(\w)/,c=>c.toUpperCase()).slice(0,26)]:null,/\d/.test(ba)?[ic("water"),ba.replace(/\s*\+.*/,"")+" bath"+(parseInt(ba)>1?"s":"")]:null].filter(Boolean).slice(0,3);
   const own=team&&offerGroup(o)===0,who=own?"Your listing":"Listed by "+firstName(a.name||"");
@@ -2076,7 +2077,7 @@ function renderDetail(){
   const check=o.check?`<div class="notes"><b>Figures to confirm</b><ul>${o.check.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul></div>`:"";
   const wa="https://wa.me/?text="+encodeURIComponent(offerText(o));
   el.innerHTML=`<article class="detail">
-    <div class="dhead"><div><div class="eyebrow">${o.deal==="rent"?"FOR RENT":o.deal==="both"?"FOR SALE OR RENT":"FOR SALE"}</div><h2>${unitNameHTML(o)}</h2>${o.title?`<p class="dsub">${esc(o.title)}</p>`:""}</div>
+    <div class="dhead"><div><div class="eyebrow">${o.deal==="rent"?"FOR RENT":o.deal==="both"?(rentFirst(o)?"FOR RENT · ALSO FOR SALE":state.deal==="sale"?"FOR SALE · ALSO FOR RENT":"FOR SALE OR RENT"):"FOR SALE"}</div><h2>${unitNameHTML(o)}</h2>${o.title?`<p class="dsub">${esc(o.title)}</p>`:""}</div>
       <div class="big num"><b>${esc(p.big)}</b><span>${esc(p.sub)}</span></div></div>
     <div class="dbody">
       ${isTeam()?towerBar(o):""}
