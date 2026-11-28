@@ -7,7 +7,7 @@ import { hashPassword, checkPassword, newToken, sha256 } from "../lib/auth.js";
 import { mailEnabled, sendMail, trySendMail } from "../lib/mail.js";
 import { SETTINGS } from "../lib/seed.js";
 import Anthropic from "@anthropic-ai/sdk";
-import { assist, assistOffline, aiEnabled } from "../lib/assistant.js";
+import { assist, assistOffline, aiEnabled, clientReport } from "../lib/assistant.js";
 import { importContacts, contactStats, searchContacts, claimWarning, phoneKey } from "../lib/contacts.js";
 import { importDeals, dealStats, marketReport } from "../lib/deals.js";
 import { readBrochure, guideRows } from "../lib/guide.js";
@@ -1272,6 +1272,8 @@ const routes = {
   "GET admin/owner-report": async c => { requireStaff(c); if (!seesAll(c.user)) fail(403, "Only the admin sees this report."); return await ownerReport(); },
   // The market report behind a price approval (or any home): the last 3 DXB Interact deals like it and the
   // lowest / average / highest asking prices in the same building. For the admin, the CEO and the home's own agent.
+  // The client report from the Offers page: N homes of one type, lowest to highest, against the community's registered deals.
+  "POST team/client-report": async c => { requireStaff(c); return await clientReport(c.user, { deal: c.body.deal, beds: c.body.beds, count: c.body.count, buildings: c.body.buildings }); },
   "POST team/market-report": async c => {
     requireStaff(c);
     const id = str(c.body.id, 64);

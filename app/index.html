@@ -1087,6 +1087,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 .tmag{border-top:1px solid var(--line);padding:8px 0}.tmrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:4px 0;text-align:left;color:inherit;cursor:pointer;font:inherit}.tmrow img{width:40px;height:40px;border-radius:50%;object-fit:cover}.tmrow>div{flex:1;display:flex;flex-direction:column;min-width:0}.tmrow span{font-size:12.5px;color:var(--muted)}.tmrow em{font-style:normal;font-weight:700;color:var(--fg)}.tmrow>svg{transition:transform .2s}
 .tmag.op .tmrow>svg{transform:rotate(90deg)}.tmag:not(.op) .tmbody{display:none}.tmbody{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px 50px}.tmu{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px dashed var(--line)}.tmu b{font-size:13.5px}.tmag .actions{margin-left:50px;flex-wrap:wrap}
 @media(max-width:560px){.tmbody,.tmag .actions{margin-left:0}}
+.repbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.aicard.rep table{font-size:12.5px}.aicard.rep td.ok{color:var(--good);font-weight:700}.aicard.rep td.bad{color:var(--bad);font-weight:700}
 .mu-card.new{border-left-color:var(--good)}.mu-card.flash{box-shadow:0 0 0 3px var(--accent)}.mu-miss{display:flex;flex-wrap:wrap;gap:5px}
 .mu-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mu-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.mu-f.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
 .mu-f input,.mu-f select{border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:9px 10px;font:inherit;font-size:16px}
@@ -1257,7 +1258,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
           </details>
           <div class="fchips" id="f-chips"></div>
         </div>
-        <p class="summary num" id="summary"></p>
+        <div class="repbar"><p class="summary num" id="summary"></p><button class="btn sm" type="button" id="rep-btn" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Client report (PDF)</button></div>
         <div class="list" id="list"></div>
       </div>
       <div id="detail"></div>
@@ -1877,7 +1878,7 @@ function focusHeroHTML(){if(!isTeam())return"";const f=myFocus();if(!f.length)re
 document.addEventListener("click",e=>{if(e.target.closest("[data-fhadd]")){e.preventDefault();show("mine");try{resetMineForm();const v=String(state.bld||"");if(v)$("#m-bld").value=v;mFillTypes()}catch(x){}return}const b=e.target.closest("[data-fh]");if(!b)return;const v=b.dataset.fh;
   if(v==="all"){state.bld="";if(state.type==="duplex")state.type=""}else if(v==="duplex"){state.bld="";state.type="duplex"}else{state.bld=v;if(state.type==="duplex")state.type=""}
   syncFilters();renderList();const fh=$("#focushero");if(fh)fh.scrollIntoView({block:"start"})});
-function renderList(){
+function renderList(){repBtnSync();
   {const fh=$("#focushero");if(fh)fh.innerHTML=focusHeroHTML()}
   renderChips();saveFilters();
   const l=filtered();
@@ -3959,7 +3960,7 @@ function aiCompareCard(r){const k=r.kind==="rent",i=CMP.push(r)-1,pos=r.vsAverag
     <p class="src" style="margin:0">${esc(r.source)}. Compared with ${esc(r.type||"the same type")} in ${esc(r.buildingName)}.</p>
     <div class="actions"><button class="btn sm primary" data-cmp-copy="${i}:c">${ic("copy")}Copy for the client</button><button class="btn sm" data-cmp-copy="${i}:f">${ic("copy")}Copy full (internal)</button></div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cmp-copy]");if(!b)return;const[i,m]=b.dataset.cmpCopy.split(":");const r=CMP[+i];if(r)copy(cmpText(r,m==="f"))});
-function aiCardHTML(c,i,j){if(c.type==="compare")return aiCompareCard(c.r);if(c.type==="offers")return aiOffersCard(c,i,j);if(c.type==="salesoffer")return aiSalesCard(c);if(c.type==="contact")return aiContactCard(c.contact,i,j);if(c.type==="unit")return aiUnitCard(c.unit,i,j);if(c.type==="draft")return aiDraftCard(c.draft,i,j);
+function aiCardHTML(c,i,j){if(c.type==="report")return repCard(c);if(c.type==="compare")return aiCompareCard(c.r);if(c.type==="offers")return aiOffersCard(c,i,j);if(c.type==="salesoffer")return aiSalesCard(c);if(c.type==="contact")return aiContactCard(c.contact,i,j);if(c.type==="unit")return aiUnitCard(c.unit,i,j);if(c.type==="draft")return aiDraftCard(c.draft,i,j);
   if(c.type==="notfound")return `<div class="aicard"><div class="aic-h">${ic("building")}<b>Unit ${esc(c.query||"")}</b></div><p>${c.teammates&&c.teammates.length?`It's listed by a teammate (${esc(c.teammates.join(", "))}). Only they and the admin can see the owner.`:"It isn't in your units yet."}</p><div class="actions"><button class="btn sm" data-ai-new="${esc(c.query||"")}">${ic("list")}Add it as a new listing</button></div></div>`;return""}
 function aiRender(){const th=$("#ai-thread");if(!th)return;CMP=[];const first=hello();
   let h=`<div class="aimsg bot"><div class="aiav">${ic("spark")}</div><div class="aib"><p><b>Hi${first?" "+esc(first):""}! I'm your listing assistant.</b></p><p>Type a client's phone number or a unit number and I'll find them, with the unit details. Tell me what a client wants and I'll pick three homes (premium, middle, value) and make the sales offer. I know our homes, the brochures, the market figures and Talal's decks, and I can write your Bayut and Property Finder listings.</p><p>You can also send me a photo or a PDF (a title deed, a floor plan, a screenshot of an ad or a WhatsApp chat), ask me to search the web for Dubai market news and rules, or ask me to write a message to a client or an owner.</p></div></div>`;
@@ -5062,6 +5063,45 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-shar
   el.querySelector(".mvcard").onclick=async ev=>{const g=ev.target.closest("[data-sh-go],[data-sh-copy],[data-sh-open]");if(!g)return;const f=g.dataset.shGo||g.dataset.shCopy||g.dataset.shOpen;g.disabled=true;
     try{const u=await link(f);if(g.dataset.shOpen){window.open(u,"_blank","noopener")}else if(g.dataset.shCopy){try{await navigator.clipboard.writeText(u);toast("Link copied")}catch(x){prompt("Copy the link:",u)}}
       else{window.open(f==="owner"&&phone?waTo(phone,msg(f,u)):"https://wa.me/?text="+encodeURIComponent(msg(f,u)),"_blank","noopener")}}catch(x){toast(x.message)}finally{g.disabled=false}}});
+/* ---------------- The client report: N homes, lowest to highest, against the community's registered deals ---------------- */
+const REPS=[];
+function repCard(c){const r=c.r,k=REPS.push({r,client:c.client||""})-1,rent=r.deal==="rent",A=v=>v?aed(Math.round(v))+(rent?" / yr":""):"—";
+  return `<div class="aicard rep"><div class="aic-h">${ic("calc")}<b>Client report · ${r.count} ${esc(r.type)} for ${rent?"rent":"sale"}</b><span class="pill ok">Ready</span></div>
+    ${r.community?`<p class="src">Community average ${A(r.community.average)} · median ${A(r.community.median)} · ${r.community.deals} registered ${rent?"leases":"sales"} in ${r.months} months</p>`:'<p class="src">No registered deals of this type imported yet: the report lists the homes only.</p>'}
+    <div class="tablewrap"><table><tr><th>#</th><th>Home</th><th class="r">${rent?"Rent":"Price"}</th><th class="r">vs community</th></tr>${r.homes.map(h=>`<tr><td>${h.rank}</td><td>${esc([h.building,h.type,h.size?fmt(h.size)+" sq ft":"",h.floor].filter(Boolean).join(" · "))}</td><td class="r num">${A(h.price)}</td><td class="r ${h.vsCommunity==null?"":h.vsCommunity<=0?"ok":"bad"}">${h.vsCommunity==null?"—":(h.vsCommunity>0?"+":"")+h.vsCommunity+"%"}</td></tr>`).join("")}</table></div>
+    ${r.note?`<p class="src">${esc(r.note)}</p>`:""}<div class="actions"><button class="btn primary sm" data-rep="${k}">${ic("download")}Download the PDF</button></div></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rep]");if(!b)return;const R=REPS[+b.dataset.rep];if(R){b.disabled=true;repPdf(R.r,R.client).catch(x=>toast(x.message)).finally(()=>b.disabled=false)}});
+// From the Offers page: the current filters (sale or rent, type, building) make the report.
+function repBtnSync(){const b=$("#rep-btn");if(b)b.hidden=!(SRV&&isTeam())}
+document.addEventListener("click",async e=>{if(!e.target.closest("#rep-btn"))return;const b=$("#rep-btn");b.disabled=true;
+  try{const beds=/^\d$/.test(state.type||"")?+state.type:null,deal=state.deal==="sale"?"sale":"rent";
+    const r=await api("team/client-report",{deal,beds,count:10,buildings:state.bld?[+state.bld]:[]});if(!r.count){toast("No homes match these filters");return}await repPdf(r,"")}catch(x){toast(x.message)}finally{b.disabled=false}});
+async function repPdf(r,client){await soLibs();const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"}),W=595,M=36;let y=56;const rent=r.deal==="rent",per=rent?" / yr":"";
+  const nl=n=>{if(y+n>800){pdf.addPage();y=50}};const T=(t,x,sz,b,c,w)=>{pdf.setFont("helvetica",b?"bold":"normal");pdf.setFontSize(sz);pdf.setTextColor(...(Array.isArray(c)?c:[c==null?25:c]));const l=pdf.splitTextToSize(String(t),w||W-x-M);nl(l.length*(sz+4));pdf.text(l,x,y);y+=l.length*(sz+4)};
+  const A=v=>v?"AED "+fmt(Math.round(v)):"—",ty=r.type.charAt(0).toUpperCase()+r.type.slice(1),me=(meInfo&&meInfo.name)||"Orla Properties",ag=AGENTS[myKey()]||{};
+  pdf.setFillColor(20,40,48);pdf.rect(0,0,W,8,"F");
+  T(`${ty} for ${rent?"rent":"sale"} · Peninsula, Business Bay`,M,19,1);T(`${r.count} homes from the lowest to the highest ${rent?"rent":"price"}, compared with the registered ${rent?"leases":"sales"} in the community`,M,10,0,100);
+  T(`${client?"Prepared for "+client+" · ":""}${me}, Orla Properties${ag.phone?" · "+ag.phone:""} · ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}`,M,9,0,130);y+=8;
+  // the market
+  if(r.community){nl(80);pdf.setFillColor(236,244,240);pdf.roundedRect(M,y,W-2*M,58,8,8,"F");y+=20;
+    T(`Community market (DXB Interact): average ${A(r.community.average)}${per} · median ${A(r.community.median)}${per}`,M+12,11,1);
+    T(`Range ${A(r.community.low)} – ${A(r.community.high)}${per} · ${r.community.deals} registered ${rent?"leases":"sales"} of ${r.type} in the last ${r.months} months${r.community.psf?" · about AED "+fmt(r.community.psf)+" / sq ft":""}`,M+12,9,0,80);y+=16;
+    const bb=Object.entries(r.byBuilding||{});if(bb.length){T("Average by building",M,10,1,60);bb.forEach(([b,s])=>{T(`${BLD[b]}: ${A(s.average)}${per} · ${s.deals} deal${s.deals>1?"s":""} · ${A(s.low)} – ${A(s.high)}`,M+10,9,0,90)});y+=6}}
+  // the homes
+  T(`The ${r.count} homes`,M,13,1);y+=2;
+  const th=await Promise.all(r.homes.map(h=>{const o=all().find(x=>x.id===h.id);return pdfImg(o?imgSrc(photosOf(o)[0].k,true):null,64,46)}));
+  r.homes.forEach((h,k)=>{nl(58);pdf.setDrawColor(225);pdf.roundedRect(M,y-4,W-2*M,54,6,6);if(th[k])pdf.addImage(th[k],"JPEG",M+6,y+1,62,44);const x=M+(th[k]?76:10);y+=12;
+    T(`${h.rank}. ${[h.building+(h.tower?" "+h.tower:""),h.type,known(h.view)?h.view+" view":""].filter(Boolean).join(" · ")}`,x,10.5,1,25,300);y-=14;
+    T(A(h.price)+per,W-M-150,11,1,25,140);
+    T([h.size?fmt(h.size)+" sq ft":"",h.psf&&!rent?"AED "+fmt(h.psf)+"/sq ft":h.psf?"AED "+fmt(h.psf)+"/sq ft/yr":"",known(h.floor)?h.floor+(/floor/i.test(h.floor)?"":" floor"):"",known(h.furnishing)?h.furnishing:"",h.cheques?h.cheques+" cheque"+(h.cheques==="1"?"":"s"):""].filter(Boolean).join(" · "),x,8.5,0,100,300);
+    if(h.vsCommunity!=null){y-=12;T(`${h.vsCommunity<=0?Math.abs(h.vsCommunity)+"% below":h.vsCommunity+"% above"} the community average${h.vsBuilding!=null?" · "+(h.vsBuilding<=0?Math.abs(h.vsBuilding)+"% below":h.vsBuilding+"% above")+" its building":""}`,W-M-150,8,1,h.vsCommunity<=0?[26,115,70]:[180,35,24],145)}
+    y+=14});
+  // recent registered deals
+  if(r.recent&&r.recent.length){y+=8;T(`Recent registered ${rent?"leases":"sales"} of ${r.type} in the community`,M,12,1);y+=2;
+    const cx=[M,M+80,M+190,M+260,M+360,M+420];["Date","Building","Size","Price","Floor","Furnished"].forEach((t,i)=>{pdf.setFont("helvetica","bold");pdf.setFontSize(8.5);pdf.setTextColor(110);pdf.text(t,cx[i],y)});y+=12;
+    r.recent.forEach(d=>{nl(14);[d.date?new Date(d.date+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—",d.building||"—",d.size?fmt(d.size)+" sq ft":"—",A(d.price)+per,d.floor||"—",d.furnished||"Not stated"].forEach((t,i)=>{pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.setTextColor(40);pdf.text(String(t),cx[i],y)});y+=13})}
+  pdf.setFontSize(8);pdf.setTextColor(140);pdf.text(pdf.splitTextToSize("Sources: DXB Interact (DLD registered deals) imported by Orla Properties; homes from the Orla offers. Prices are asking prices; figures are a guide, not a valuation.",W-2*M),M,815);
+  await shareFile(pdf.output("blob"),`${ty.replace(/\s+/g,"-")}-for-${rent?"rent":"sale"}-report.pdf`,"Client report")}
 /* ---------------- New on the team ---------------- */
 let NEWU=[],NEWU_PENDING=true;
 async function loadNewUnits(){if(!SRV||!isTeam())return;try{NEWU=(await api("team/new-units?days=7")).items||[]}catch(e){NEWU=[]}}
