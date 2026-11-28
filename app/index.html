@@ -1729,8 +1729,9 @@ function pills(o){
   return h;
 }
 // A home in the list, presented properly: photo, full name of the type, building and floor, key facts, full price, who listed it.
-// Clients and visitors also get the view: "Peninsula Five · 2 Bedroom · Mid floor · Canal & skyline view".
-const unitName=(o,withUnit=true)=>[BLD[o.b]||"Peninsula",isTeam()&&o.tower&&hasTowers(o.b)?"Tower "+o.tower:"",typeOf(o)||"Home",withUnit&&o.unit?"Unit "+o.unit:floorTxt(o)||(!isTeam()&&known(o.floor)&&/floor/i.test(o.floor)?o.floor:""),(!isTeam()||!withUnit)&&known(o.view)?shortView(o.view)+" view":""].filter(Boolean).join(" · ");
+// Everyone sees the view, then the unit number (for those allowed) or the floor:
+// "Peninsula Five · 2 Bedroom · Canal & skyline view · Mid floor".
+const unitName=(o,withUnit=true)=>[BLD[o.b]||"Peninsula",isTeam()&&o.tower&&hasTowers(o.b)?"Tower "+o.tower:"",typeOf(o)||"Home",known(o.view)?shortView(o.view)+" view":"",withUnit&&o.unit?"Unit "+o.unit:floorTxt(o)||(!isTeam()&&known(o.floor)&&/floor/i.test(o.floor)?o.floor:"")].filter(Boolean).join(" · ");
 // The headline only when it says more than the name (not just "2 bed, 14th floor").
 const extraTitle=o=>{const t=String(o.title||"").trim();return !t||/^(studio|\d\s*bed(room)?s?)(\s+\w+)?\s*(,\s*[^,]*floor)?$/i.test(t)||/^(studio|\d\s*bed)[^,]*,\s*[\w\s/]*floor$/i.test(t)?"":t.replace(/^(studio|\d\s*bed(room)?s?)\s*,\s*/i,"").replace(/^\w/,c=>c.toUpperCase())};
 const homeName=o=>{const t=typeOf(o);if(!t)return o.title||"Home";return o.layout&&LAYOUT[o.layout]?t:+o.beds===0?"Studio Apartment":t+" Apartment"};
