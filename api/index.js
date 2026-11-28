@@ -16,6 +16,7 @@ import { runWeekly, buildWeekly, weeklyText, runDaily, greet } from "../lib/week
 import { addReminder, listReminders, setDone, snooze, removeReminder, deliverDue, morningBriefing } from "../lib/reminders.js";
 import { cheer, recentCheers } from "../lib/cheers.js";
 import { matchOwners, ownerReport } from "../lib/ownermatch.js";
+import { autoFill, autoFillReport } from "../lib/autofill.js";
 
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 const COOKIE = "orla_session";
@@ -547,6 +548,7 @@ const routes = {
     } else await q("update listings set data = $2, updated_at = now() where id = $1", [id, data]);
     if (data.sharedOffer) await shareListing(id, c.user.email);
     if (newlyPending) await notifyAdminsReview(id, data, appUrl(c.req));
+    if (data.unit) { try { await autoFill(); } catch (e) { console.error("auto-fill", e.message); } }
     // Congratulations: a new unit, or a unit that just went online on every platform.
     if (!prev) await cheer(c.user, data, "added");
     else if (data.onlineAt && !prev.data.onlineAt) await cheer(c.user, data, "online");
@@ -1244,6 +1246,7 @@ const routes = {
     return { ok: true };
   },
   // The admin's private report: owners filled from the contacts database, units to check, and what's still missing.
+  "GET admin/autofill-report": async c => { requireStaff(c); if (!seesAll(c.user)) fail(403, "Only the admin sees this report."); await autoFill(); return { runs: await autoFillReport() }; },
   "GET admin/owner-report": async c => { requireStaff(c); if (!seesAll(c.user)) fail(403, "Only the admin sees this report."); return await ownerReport(); },
   // The market report behind a price approval (or any home): the last 3 DXB Interact deals like it and the
   // lowest / average / highest asking prices in the same building. For the admin, the CEO and the home's own agent.
@@ -1277,7 +1280,7 @@ const routes = {
     const { rows: [r] } = await q(`update ${kind} set data = jsonb_set(data, '{unit}', to_jsonb($2::text)) where id = $1 returning data->>'title' as title`, [id, unit]);
     if (!r) fail(404, "Home not found.");
     await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Set unit ${unit} on ${str(r.title, 100)}`]);
-    try { await matchOwners(); } catch (e) {}
+    try { await autoFill(); await matchOwners(); } catch (e) {}
     return { ok: true };
   },
 
