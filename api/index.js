@@ -1392,6 +1392,11 @@ const routes = {
     await q(`insert into offers (id, data, updated_at, updated_by) values ($1, $2, now(), $3)
              on conflict (id) do update set data = excluded.data, updated_at = now(), updated_by = excluded.updated_by`, [id, data, c.user.id]);
     await recordHistory(id, prev && prev.data, data, c.user.email);
+    // A new home the admin adds under an agent's name: congratulations and motivation for that agent too.
+    if (!prev && data.agent) {
+      const { rows: [u] } = await q("select id, name, email, role, agent_key from users where status = 'active' and agent_key = $1 limit 1", [str(data.agent, 40)]);
+      if (u && u.id !== c.user.id) { try { await cheer({ ...u, role: u.role === "admin" ? "admin" : "agent" }, data, "added"); } catch (e) { console.error("cheer", e); } }
+    }
     return { ok: true };
   },
 
