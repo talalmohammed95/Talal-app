@@ -1048,6 +1048,15 @@ body.visitor #a2hs{display:none}@media(max-width:480px){body.visitor #theme-togg
 .oc-deal.sale{background:#E8F1FB;color:#1D5FA8}.oc-deal.rent{background:#E7F5EC;color:#1E7A3A}.oc-deal.both{background:var(--accent-soft);color:var(--accent-ink)}
 .oc-unit{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:11.5px;color:var(--muted)}.oc-unit .ic{width:12px;height:12px}.oc-star{color:#E8B53A;margin-left:auto}
 .ocard h3{margin:0;font:700 16.5px/1.25 var(--display,inherit);letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+span.un,span.un>span{display:inline!important;font-size:inherit!important;margin:0!important;padding:0;background:none;width:auto!important;color:inherit;line-height:1.35}
+span.un>span.un-b{color:var(--accent-ink)!important}span.un>span.un-v{color:var(--muted)!important;font-weight:500}
+span.un>span.un-u,span.un>span.un-f{display:inline-flex!important;font-size:.78em!important;padding:1px 8px!important;border-radius:999px!important;vertical-align:.12em}
+span.un>span.un-u{background:var(--accent-soft)!important;color:var(--accent-ink)!important}span.un>span.un-f{background:var(--sunk)!important;color:var(--fg)!important}
+.un{display:inline;line-height:1.35}.un>span+span::before{content:"·";margin:0 .4em;color:var(--muted);font-weight:400}
+.un-b{color:var(--accent-ink);font-weight:700}.un-t{font-weight:800}.un-v{font-weight:500;color:inherit;opacity:.85}
+.un-u,.un-f{display:inline-flex;align-items:center;gap:3px;font-size:.78em;font-weight:700;padding:1px 8px;border-radius:999px;vertical-align:.12em;white-space:nowrap}
+.un-u{background:var(--accent-soft);color:var(--accent-ink)}.un-f{background:var(--sunk);color:var(--fg)}
+.un>span.un-u::before,.un>span.un-f::before{content:"";margin:0 0 0 .1em}.un-u svg{width:.95em;height:.95em}
 .dsub{margin:4px 0 0;color:var(--muted);font-size:14px}.oc-loc svg{width:12px;height:12px;vertical-align:-1px}
 .oc-loc{margin:0;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oc-specs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--fg)}.oc-specs span{display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.oc-specs .ic{width:14px;height:14px;color:var(--primary);flex:none}
@@ -1732,6 +1741,10 @@ function pills(o){
 // Everyone sees the view, then the unit number (for those allowed) or the floor:
 // "Peninsula Five · 2 Bedroom · Canal & skyline view · Mid floor".
 const unitName=(o,withUnit=true)=>[BLD[o.b]||"Peninsula",isTeam()&&o.tower&&hasTowers(o.b)?"Tower "+o.tower:"",typeOf(o)||"Home",known(o.view)?shortView(o.view)+" view":"",withUnit&&o.unit?"Unit "+o.unit:floorTxt(o)||(!isTeam()&&known(o.floor)&&/floor/i.test(o.floor)?o.floor:"")].filter(Boolean).join(" · ");
+// The same name, styled: building in the brand colour, the type in bold, the view, then a badge with the unit
+// number (for those allowed: locked) or the floor.
+function unitNameHTML(o,withUnit=true){const bl=(BLD[o.b]||"Peninsula")+(isTeam()&&o.tower&&hasTowers(o.b)?" · Tower "+o.tower:""),fl=floorTxt(o)||(!isTeam()&&known(o.floor)&&/floor/i.test(o.floor)?o.floor:""),u=withUnit&&o.unit;
+  return `<span class="un"><span class="un-b">${esc(bl)}</span><span class="un-t">${esc(typeOf(o)||"Home")}</span>${known(o.view)?`<span class="un-v">${esc(shortView(o.view))} view</span>`:""}${u?`<span class="un-u">${ic("lock")}Unit ${esc(o.unit)}</span>`:fl?`<span class="un-f">${esc(fl)}</span>`:""}</span>`}
 // The headline only when it says more than the name (not just "2 bed, 14th floor").
 const extraTitle=o=>{const t=String(o.title||"").trim();if(t&&known(o.view)&&t.toLowerCase().includes(shortView(o.view).toLowerCase()))return"";return !t||/^(studio|\d\s*bed(room)?s?)(\s+\w+)?\s*(,\s*[^,]*floor)?$/i.test(t)||/^(studio|\d\s*bed)[^,]*,\s*[\w\s/]*floor$/i.test(t)?"":t.replace(/^(studio|\d\s*bed(room)?s?)\s*,\s*/i,"").replace(/^\w/,c=>c.toUpperCase())};
 const homeName=o=>{const t=typeOf(o);if(!t)return o.title||"Home";return o.layout&&LAYOUT[o.layout]?t:+o.beds===0?"Studio Apartment":t+" Apartment"};
@@ -1758,7 +1771,7 @@ function cardHTML(o,cur){const ph=photosOf(o)[0],x=o.x||{},a=agentOf(o),team=isT
     <div class="oc-ph"><img loading="lazy" src="${esc(imgSrc(ph.k,true))}" alt=""><span class="oc-b">P${o.b}${team&&o.tower&&hasTowers(o.b)?esc(o.tower):""}</span>${hasRealPhotos(o)?'<span class="oc-real">Real photos</span>':""}</div>
     <div class="oc-main">
       <div class="oc-top"><span class="oc-deal ${deal[0]}">${deal[1]}</span>${starred.has(o.id)?'<span class="oc-star" aria-label="Shortlisted">★</span>':""}</div>
-      <h3>${esc(unitName(o))}</h3>
+      <h3>${unitNameHTML(o)}</h3>
       <p class="oc-loc">${esc([team&&o.unit&&fl?fl:"",extraTitle(o)].filter(Boolean).join(" · "))}</p>
       <div class="oc-specs">${specs.map(([i,t])=>`<span>${i}${esc(t)}</span>`).join("")}</div>
       <div class="oc-price"><b class="num">${fromW(o)?'<i>From</i> ':""}${price?aed(price):"Price on request"}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>
@@ -2063,7 +2076,7 @@ function renderDetail(){
   const check=o.check?`<div class="notes"><b>Figures to confirm</b><ul>${o.check.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul></div>`:"";
   const wa="https://wa.me/?text="+encodeURIComponent(offerText(o));
   el.innerHTML=`<article class="detail">
-    <div class="dhead"><div><div class="eyebrow">${o.deal==="rent"?"FOR RENT":o.deal==="both"?"FOR SALE OR RENT":"FOR SALE"}</div><h2>${esc(unitName(o))}</h2>${o.title?`<p class="dsub">${esc(o.title)}</p>`:""}</div>
+    <div class="dhead"><div><div class="eyebrow">${o.deal==="rent"?"FOR RENT":o.deal==="both"?"FOR SALE OR RENT":"FOR SALE"}</div><h2>${unitNameHTML(o)}</h2>${o.title?`<p class="dsub">${esc(o.title)}</p>`:""}</div>
       <div class="big num"><b>${esc(p.big)}</b><span>${esc(p.sub)}</span></div></div>
     <div class="dbody">
       ${isTeam()?towerBar(o):""}
@@ -2298,7 +2311,7 @@ function teamHero(){const h=new Date().getHours(),first=hello(),k=myKey();
 function renderMyListings(){const k=myKey();const l=OFFERS.filter(o=>k&&AGENTS[k]&&o.agent===k&&(o.teamUnit||o.fromListing)).concat(SRV?mine.map(mineToOffer):[]).map(enrich).sort((a,b)=>a.b-b.b||a.beds-b.beds);if(!l.length)return"";
   const withOwner=l.filter(o=>o.ownerPhone).length;
   return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h2>Listed under you</h2><p class="lede">${l.length} offer${l.length===1?"":"s"} in your name${withOwner<l.length?` · ${l.length-withOwner} without an owner's number yet`:""}. Only you can see these owners' contacts.</p></div><button class="btn" data-mine-all>See them in Offers${ic("arrowr")}</button></div>
-    <div class="mylist">${l.map(o=>`<div class="myrow"><img src="${esc(imgSrc(photosOf(o)[0].k,true))}" alt=""><div class="t"><b>${esc(unitName(o))}</b><span>${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${o.owner?" · Owner: "+esc(o.owner):""}${o.ownerPhone?" · "+esc(o.ownerPhone):" · No owner number yet"}</span></div>
+    <div class="mylist">${l.map(o=>`<div class="myrow"><img src="${esc(imgSrc(photosOf(o)[0].k,true))}" alt=""><div class="t"><b>${unitNameHTML(o)}</b><span>${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${o.owner?" · Owner: "+esc(o.owner):""}${o.ownerPhone?" · "+esc(o.ownerPhone):" · No owner number yet"}</span></div>
       <div class="actions">${o.ownerPhone?`<a class="btn sm" href="tel:${esc(telOf(o.ownerPhone))}">${ic("phone")}Call</a><a class="btn sm" href="${esc(ownerWa(o))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a>`:""}<button class="btn sm" data-id="${esc(o.id)}">Open</button></div></div>`).join("")}</div></div>`}
 function renderTeamDash(){setTimeout(()=>{const dp=$("#dash-pending");if(dp)dp.onclick=()=>{show("admin");setTimeout(()=>$("#ad-users-panel").scrollIntoView({behavior:"smooth"}),300)}});
   const A=all(),act=A.filter(o=>!isDone(o)),sale=act.filter(o=>o.deal!=="rent"&&o.price),rent=act.filter(o=>o.deal!=="sale"&&o.rent);
@@ -2394,7 +2407,7 @@ function renderPresent(){
   if(o.deal!=="sale"){const dep=parseFloat(o.deposit||"5")/100;money+=`<div class="panel"><h4>Rent</h4>${kv("Annual rent",aed(o.rent))}${kv("Monthly equivalent",aed(o.rent/12))}${kv("Security deposit ("+(dep*100)+"%)",aed(o.rent*dep))}${kv("Cheques",o.cheques||"To agree")}</div>`}
   $("#present").innerHTML=`<div class="pbar"><button class="btn" id="p-close">Close</button><span class="num" style="font-size:13px;color:#CFC8BF">${pres.i+1} of ${pres.ids.length}</span><div style="display:flex;gap:8px">${CLOUD?"":'<button class="btn" id="p-print">Print</button>'}<button class="btn" id="p-prev" ${pres.i===0?"disabled":""}>‹ Previous</button><button class="btn" id="p-next" ${pres.i===pres.ids.length-1?"disabled":""}>Next ›</button></div></div>
    <div class="pwrap">
-    <div class="phero"><div><div class="eyebrow">${esc(BLD[o.b].toUpperCase())} · BUSINESS BAY · ${o.deal==="rent"?"FOR RENT":o.deal==="both"?"FOR SALE OR RENT":"FOR SALE"}</div><h1>${esc(unitName(o,false))}</h1>${o.title?`<p class="dsub">${esc(o.title)}</p>`:""}</div><div class="big num"><b>${esc(p.big)}</b><span>${esc(p.sub)}</span></div></div>
+    <div class="phero"><div><div class="eyebrow">${esc(BLD[o.b].toUpperCase())} · BUSINESS BAY · ${o.deal==="rent"?"FOR RENT":o.deal==="both"?"FOR SALE OR RENT":"FOR SALE"}</div><h1>${unitNameHTML(o,false)}</h1>${o.title?`<p class="dsub">${esc(o.title)}</p>`:""}</div><div class="big num"><b>${esc(p.big)}</b><span>${esc(p.sub)}</span></div></div>
     ${presentPhotos(o)}
     ${o.hl?`<p class="hl" style="font-size:17px">${esc(o.hl)}</p>`:""}
     <div class="pfacts">${f.map(x=>`<div class="pfact"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join("")}</div>
@@ -3152,7 +3165,7 @@ const isAvail=o=>!o.avail||o.avail==="Available";
 function homeCard(o,label){const c=photosOf(o)[0],p=o.deal==="rent"?short(o.rent)+" / yr":short(o.price);
   return `<button class="hcard" data-id="${esc(o.id)}">
     <div class="hph"><img loading="lazy" src="${esc(imgSrc(c.k,true))}" alt="${esc(c.c)}"><span class="hbadge ${o.deal==="rent"?"rent":""}">${dealWord(o)}</span>${hasRealPhotos(o)?'<span class="hreal">Real photos</span>':""}${planOf(o)?'<span class="hplan">Floor plan</span>':""}${label?`<span class="hlabel">${esc(label)}</span>`:""}</div>
-    <div class="hb"><div class="hp num">${fromW(o)?'<i class="from">From</i> ':""}AED ${esc(p)}</div><h3>${esc(unitName(o))}</h3><p>${esc([o.size?fmt(o.size)+" sq ft":""].filter(Boolean).join(" · "))}</p></div>
+    <div class="hb"><div class="hp num">${fromW(o)?'<i class="from">From</i> ':""}AED ${esc(p)}</div><h3>${unitNameHTML(o)}</h3><p>${esc([o.size?fmt(o.size)+" sq ft":""].filter(Boolean).join(" · "))}</p></div>
   </button>`}
 
 /* ---------------- Welcome page for clients and external agents ---------------- */
@@ -3289,7 +3302,7 @@ function drawResults(c){const a=wz.a,R=pick3(a);wz.r=R.list;const r=R.list;
     ${r.length>1?`<div class="spread" aria-label="Price spread"><div class="sline"></div>${r.map(x=>`<div class="sdot" style="left:${pos(x.p)}%"><i></i><span class="num">${esc(short(x.p))}</span><small>${esc(x.label)}</small></div>`).join("")}</div>`:""}
     <div class="wres">${r.map(x=>{const o=x.o,cv=photosOf(o)[0];return `<article class="wcard">
       <div class="wph"><img src="${esc(imgSrc(cv.k,true))}" alt="${esc(cv.c)}"><span class="wlab ${x.label==="Premium"?"prem":x.label==="Best value"?"val":"bal"}">${esc(x.label)}</span>${planOf(o)?'<span class="hplan">Floor plan</span>':""}</div>
-      <div class="wb"><div class="hp num">AED ${esc(a.deal==="rent"?fmt(o.rent)+" / yr":fmt(o.price))}</div><h3>${esc(unitName(o))}</h3>
+      <div class="wb"><div class="hp num">AED ${esc(a.deal==="rent"?fmt(o.rent)+" / yr":fmt(o.price))}</div><h3>${unitNameHTML(o)}</h3>
         <p class="wmeta">${esc([o.size?fmt(o.size)+" sq ft":"",known(o.floor)?o.floor:"",known(o.furn)?o.furn:""].filter(Boolean).join(" · "))}</p>
         <div class="wm">${metric(x)}</div><p class="why">${esc(whyLine(x,r,a))}</p>
         <button class="btn" data-view-id="${esc(o.id)}">See photos and details${ic("arrowr")}</button></div></article>`}).join("")}</div>
@@ -3495,7 +3508,7 @@ async function renderTeam(){const el=$("#team");if(!SRV){el.innerHTML='<div clas
       <small style="color:var(--muted)">${p.left?`Needs ${p.left} more · about ${Math.ceil(p.perWeek)} a week`:"Done. Keep going!"}</small></div>`};
   const myOffers=OFFERS.filter(o=>o.teamUnit&&!o.fromListing&&(isAdmin||(mk&&o.agent===mk))).sort((a,b)=>(a.agent||"").localeCompare(b.agent||"")||a.b-b.b||a.beds-b.beds);
   const plats=(on,attr)=>`<div class="plats">${platBoxes(on,attr)}</div>`;
-  const offRow=o=>`<div class="ochk" data-off="${esc(o.id)}"><div><b>${isAdmin&&AGENTS[o.agent]?esc(AGENTS[o.agent].name.split(" ")[0])+" · ":""}${esc(unitName(o))}${extraTitle(o)?" · "+esc(extraTitle(o)):""}</b><span class="s">${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${isOnline(o,g)?" · counts towards the goal":""}</span></div>${plats(o.online,"data-otog")}</div>`;
+  const offRow=o=>`<div class="ochk" data-off="${esc(o.id)}"><div><b>${isAdmin&&AGENTS[o.agent]?esc(AGENTS[o.agent].name.split(" ")[0])+" · ":""}${unitNameHTML(o)}${extraTitle(o)?" · "+esc(extraTitle(o)):""}</b><span class="s">${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${isOnline(o,g)?" · counts towards the goal":""}</span></div>${plats(o.online,"data-otog")}</div>`;
   const own=mine.filter(m=>m);
   if(isAdmin)setTimeout(umissLoad,0);
   el.innerHTML=(isAdmin?'<div id="umiss"></div>':"")+starsBoard()+`<div class="gband"><div><p class="kick">Goal until ${esc(dl)}</p><h2>${g.target} listings each, live on ${esc(plist)}</h2><p>A listing counts once it's online on every platform. ${tp.daysLeft} days left.</p>
@@ -3558,7 +3571,7 @@ function bookOpen(id){const o=all().find(x=>x.id===id);if(!o)return;const a=agen
       if(t.closest("[data-bk-send]"))bookSend()})}
   const ph=(profile&&profile.phone)||"";
   el.querySelector(".pccard").innerHTML=`<button class="pcx" data-bk-close aria-label="Close">${ic("x")}</button>
-    <h2>Book a viewing</h2><p class="lede">${esc(unitName(o))} · ${esc(priceTxt(o))}</p>
+    <h2>Book a viewing</h2><p class="lede">${unitNameHTML(o)} · ${esc(priceTxt(o))}</p>
     <div class="bkagent"><img src="${esc(agentPhotoOf(o.agent,a.name))}" alt=""><span>With <b>${esc(a.name)}</b>, Orla Properties</span></div>
     <h4 class="mh">Which day?</h4><div class="bkrow">${days.map((d,i)=>`<button type="button" class="bkchip" data-bk-day="${d.v}" aria-pressed="${i===1}"><b>${d.t}</b><span>${d.n}</span></button>`).join("")}</div>
     <h4 class="mh">What time suits you?</h4><div class="bkrow slots">${BOOK_SLOTS.map(([k,t])=>`<button type="button" class="bkchip" data-bk-slot="${k}" aria-pressed="false"><b>${k}</b><span>${t}</span></button>`).join("")}</div>
@@ -3592,7 +3605,7 @@ function leadsHTML(){if(!leads.length)return"";const open=leads.filter(l=>!l.don
     <div class="stack">${shown.map(l=>{const o=OFFERS.find(x=>x.id===l.offer_id),ph=String(l.phone||"").replace(/[^0-9]/g,""),who=l.name||l.email||"Someone";
       const msg=`Hello ${String(who).split(" ")[0]}, this is ${(meInfo&&meInfo.name)||"Orla Properties"} from Orla Properties about the ${o?bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]:"home"} you asked about.`+(l.kind==="viewing"&&(l.day||l.slot)?` I've got your viewing request for ${[l.day,l.slot&&l.slot.toLowerCase()].filter(Boolean).join(", ")}. Shall we confirm a time?`:"");
       return `<div class="lead${l.done?" done":""}"><div class="lw"><span class="lk ${l.kind}">${l.kind==="viewing"?"Viewing":"Full details"}</span><b>${esc(who)}</b><span>${l.role==="broker"?"External agent"+(l.company?" · "+esc(l.company):""):"Client"}${l.email&&!/@mobile\.peninsula$/.test(l.email)?" · "+esc(l.email):""}${l.phone?" · "+esc(l.phone):""}</span>${l.day||l.slot?`<span class="lwhen">${ic("calendar")}${esc([l.day,l.slot].filter(Boolean).join(", "))}</span>`:""}${l.note?`<span class="lnote">“${esc(l.note)}”</span>`:""}
-        <span>${o?`<button class="lnk" data-id="${esc(o.id)}">${esc(unitName(o))}</button>`:esc(l.title||l.offer_id)}${isAdmin&&AGENTS[l.agent_key]?" · for "+esc(AGENTS[l.agent_key].name.split(" ")[0]):""} · ${ago(l.at)}</span></div>
+        <span>${o?`<button class="lnk" data-id="${esc(o.id)}">${unitNameHTML(o)}</button>`:esc(l.title||l.offer_id)}${isAdmin&&AGENTS[l.agent_key]?" · for "+esc(AGENTS[l.agent_key].name.split(" ")[0]):""} · ${ago(l.at)}</span></div>
         <div class="actions">${ph?`<a class="btn sm primary" href="${esc(waTo(ph,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn sm" href="tel:+${esc(ph)}">${ic("phone")}Call</a>`:l.email?`<a class="btn sm" href="mailto:${esc(l.email)}">Email</a>`:""}<button class="btn sm" data-lead-done="${l.id}" data-v="${l.done?0:1}">${l.done?"Reopen":"Done"}</button></div></div>`}).join("")}</div></div>`}
 $("#dash").addEventListener("click",async e=>{const b=e.target.closest("[data-lead-done]");if(!b)return;b.disabled=true;try{await api("team/leads/done",{id:+b.dataset.leadDone,done:b.dataset.v==="1"});await loadLeads();renderDash()}catch(x){toast(x.message);b.disabled=false}});
 
@@ -3602,7 +3615,7 @@ const dShort=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"s
 const isDueR=m=>m.remindAt&&m.remindAt<=todayISO();
 function reminderRow(m){const o=mineToOffer(m),due=isDueR(m),late=due&&m.remindAt<todayISO();
   return `<div class="rem${due?" due":""}" data-rem="${esc(m.id)}"><div class="rw"><span class="rk">${late?"Overdue":due?"Today":dShort(m.remindAt)}</span>
-    <b>${esc(unitName(o))}${m.future?' <span class="pill pending">Coming soon</span>':""}</b>
+    <b>${unitNameHTML(o)}${m.future?' <span class="pill pending">Coming soon</span>':""}</b>
     <span>${esc(m.remindNote||"Follow up on this unit")}${m.availableFrom?" · available from "+esc(dShort(m.availableFrom)):""}${m.owner?" · owner: "+esc(m.owner):""}</span></div>
     <div class="actions">${m.phone?`<a class="btn sm primary" href="tel:${esc(telOf(m.phone))}">${ic("phone")}Call owner</a>`:""}<button class="btn sm" data-ics="${esc(m.id)}">${ic("calendar")}Add to calendar</button><button class="btn sm" data-snooze="${esc(m.id)}">+1 week</button>${m.future?`<button class="btn sm" data-golive="${esc(m.id)}">It's live now</button>`:""}<button class="btn sm" data-rdone="${esc(m.id)}">Done</button><button class="btn sm" data-id="${esc(m.id)}">Open</button></div></div>`}
 function mineSections(){if(!mine.length)return'<div class="empty">Listings you add appear here and in Offers. Add future listings too, with a reminder.</div>';
@@ -3748,7 +3761,7 @@ function soPage(o,opt){const x=o.x||{},a=AGENTS[opt.agent]||agentOf(o),photos=ph
     ${opt.client?`<div class="so-for"><span class="pf">Prepared for <b>${esc(opt.client)}</b></span><span>${esc(date)} · Ref ${esc(o.id.toUpperCase())}</span></div>`:`<div class="so-for"><span>${esc(date)} · Ref ${esc(o.id.toUpperCase())}</span></div>`}
     <img class="so-hero" src="${esc(imgSrc(photos[0].k))}" crossorigin="anonymous" alt="">
     <div class="so-body">
-      <div class="so-title"><div><span class="so-k">${esc(o.hlTitle||"SPECIAL "+(o.deal==="rent"?"RENTAL":"SALE")+" OFFER")}</span><h1>${esc(unitName(o,false))}</h1><p>${esc(o.title)}</p></div>
+      <div class="so-title"><div><span class="so-k">${esc(o.hlTitle||"SPECIAL "+(o.deal==="rent"?"RENTAL":"SALE")+" OFFER")}</span><h1>${unitNameHTML(o,false)}</h1><p>${esc(o.title)}</p></div>
         <div class="so-price"><b>${esc(sale?aed(o.price):aed(o.rent))}</b><span>${sale?(o.size?"AED "+fmt(o.price/o.size)+" / sq ft":""):"per year"}${o.deal==="both"?" · or rent "+esc(aed(o.rent))+" / yr":""}</span></div></div>
       ${o.hl&&opt.hl?`<p class="so-hl">${esc(o.hl)}</p>`:""}
       <div class="so-cols"><div><h3>UNIT DETAILS</h3>${details}</div><div class="so-money">${money}</div></div>
@@ -4217,10 +4230,10 @@ function approvalsHTML(){if(!(isAdmin||isCEO()))return"";const P=mine.concat(tea
   // Built-in offers the admin moved to approvals (not from an agent's My units).
   const OP=OFFERS.filter(o=>!o.fromListing&&o.priceReview&&o.priceReview.status==="pending").map(o=>all().find(x=>x.id===o.id)||enrich(o));
   if(!P.length&&!OP.length)return"";const opRow=o=>{const r=o.priceReview,pct=r.pct!=null?r.pct:o.x&&o.x.ref!=null?Math.round(o.x.ref*1000)/10:null,mk=r.market||(o.x&&o.x.market)||0,pl=photosOf(o);
-    return `<div class="aprow"><button class="aprh" data-review-open="${esc(o.id)}"><img src="${esc(imgSrc(pl[0].k,true))}" alt=""><div><b>${esc(unitName(o))} · ${esc((AGENTS[o.agent]&&firstName(AGENTS[o.agent].name))||r.by||"")}</b>
+    return `<div class="aprow"><button class="aprh" data-review-open="${esc(o.id)}"><img src="${esc(imgSrc(pl[0].k,true))}" alt=""><div><b>${unitNameHTML(o)} · ${esc((AGENTS[o.agent]&&firstName(AGENTS[o.agent].name))||r.by||"")}</b>
       <span>${aed(o.deal==="rent"?o.rent:o.price)}${o.deal==="rent"?" a year":""}${pct!=null?` · <b class="aprpct">${pct>0?"+":""}${pct}%</b>`:""}${mk?" vs market "+aed(mk):""}${o.size?" · "+fmt(o.size)+" sq ft":""}</span></div></button>
       <p><b>${esc(catName(r.cat))}:</b> ${esc(r.reason)}</p><p class="src">Hidden from the website until you approve.</p><button class="btn" data-review-open="${esc(o.id)}">${ic("eye")}Open the full listing to review</button>${prActions(o.id)}</div>`};return `<div class="panel apprp" id="approvals"><h3>${ic("shield")}Price approvals <span class="pill check">${P.length+OP.length}</span></h3><p class="lede">Listings more than 7% above the market. They go online only once you approve.</p>
-    ${P.map(m=>{const o=enrich(mineToOffer(m)),r=m.priceReview,ph=Array.isArray(m.photos)?m.photos.length:0,pl=photosOf(o);return `<div class="aprow"><button class="aprh" data-review-open="${esc(m.id)}"><img src="${esc(imgSrc(photosOf(o)[0].k,true))}" alt=""><div><b>${esc(unitName(Object.assign({},o,{unit:m.unit})))} · ${esc((m._by&&firstName(m._by.name))||"You")}</b>
+    ${P.map(m=>{const o=enrich(mineToOffer(m)),r=m.priceReview,ph=Array.isArray(m.photos)?m.photos.length:0,pl=photosOf(o);return `<div class="aprow"><button class="aprh" data-review-open="${esc(m.id)}"><img src="${esc(imgSrc(photosOf(o)[0].k,true))}" alt=""><div><b>${unitNameHTML(Object.assign({},o,{unit:m.unit}))} · ${esc((m._by&&firstName(m._by.name))||"You")}</b>
       <span>${aed(o.deal==="rent"?o.rent:o.price)}${o.deal==="rent"?" a year":""} · <b class="aprpct">+${r.pct}%</b>${r.market?" vs market "+aed(r.market):""}${ph?" · "+ph+" photo"+(ph>1?"s":""):""}</span></div></button>
       ${ph?`<div class="aprph">${pl.slice(0,6).map((x,i)=>`<button type="button" data-review-ph="${esc(m.id)}" data-i="${i}" aria-label="Photo ${i+1}"><img loading="lazy" src="${esc(imgSrc(x.k,true))}" alt=""></button>`).join("")}</div>`:`<p class="src">No photos of the home yet: ask for photos of the works.</p>`}
       <p><b>${esc(catName(r.cat))}:</b> ${esc(r.reason)}</p><button class="btn" data-review-open="${esc(m.id)}">${ic("eye")}Open the full listing to review</button>${prActions(m.id)}</div>`}).join("")}${OP.map(opRow).join("")}</div>`}
@@ -4642,7 +4655,7 @@ function bestCard(o,i,deal){const ph=photosOf(o)[0],a=agentOf(o),team=isTeam(),p
   const floor=team?(known(o.floor)?o.floor+(/floor/i.test(o.floor)?"":" floor"):""):(o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]||"":"");
   return `<button class="bestc" data-best="${esc(o.id)}" aria-label="${esc((i+1)+". "+unitName(o)+", "+price)}">
     <div class="bestimg">${ph?`<img loading="lazy" src="${esc(imgSrc(ph.k,true))}" alt="">`:""}<span class="bestn">${i+1}</span></div>
-    <div class="bestb"><b class="bestp num">${esc(price)}</b><span class="bestt">${esc(unitName(o))}</span>
+    <div class="bestb"><b class="bestp num">${esc(price)}</b><span class="bestt">${unitNameHTML(o)}</span>
       <span class="bests">${esc([o.size?fmt(o.size)+" sq ft":"",team&&o.unit?floor:""].filter(Boolean).join(" · "))}</span>
       <span class="bestw">${bestWhy(o,deal).map(t=>`<em>${esc(t)}</em>`).join("")}</span>${team?`<span class="besta">${esc(firstName(a.name))}</span>`:""}</div></button>`}
 function bestHTML(){const S=best3("sale"),R=best3("rent");if(!S.length&&!R.length)return"";
@@ -4798,7 +4811,7 @@ const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));ret
 function newuCard(x){const nm=firstName(x.by.name||"")||"A teammate",typ=typeOf(x)||"Home",pr=x.deal==="rent"?(x.rent?aed(x.rent)+" a year":""):[x.price?aed(x.price):"",x.rent?"or "+aed(x.rent)+" a year":""].filter(Boolean).join(" ");
   const o=x.offerId&&all().find(z=>z.id===x.offerId),a=AGENTS[x.by.agentKey]||{phone:""};
   return `<div class="nucard"><img src="${esc(agentPhotoOf(x.by.agentKey,x.by.name))}" alt=""><div class="nub"><span class="nuw"><b>${esc(x.mine?"You":nm)}</b> added ${x.future?"a coming-soon unit":"a unit"} · ${esc(ago(x.at))}</span>
-    <b class="nut">${esc(unitName(x))}</b>
+    <b class="nut">${unitNameHTML(x)}</b>
     <span class="nud">${esc([x.unit&&known(x.floor)?x.floor+(/floor/i.test(x.floor)?"":" floor"):"",x.size?fmt(x.size)+" sq ft":"",pr,x.deal==="rent"?"for rent":x.deal==="both"?"sale or rent":"for sale"].filter(Boolean).join(" · "))}</span>
     <div class="actions">${o?`<button class="btn sm primary" data-nu-open="${esc(o.id)}">Open</button>`:""}${!x.mine&&a.phone?`<a class="btn sm" href="${esc(waTo(a.phone,`Hi ${nm}, I saw your new ${typ.toLowerCase()} in ${BLD[x.b]||"the Peninsula"} on the website. I may have a client for it.`))}" target="_blank" rel="noopener">${ic("chat")}Message ${esc(nm)}</a>`:""}</div></div></div>`}
 function newuStrip(){const l=NEWU.filter(x=>!x.mine).slice(0,6);if(!l.length)return"";
