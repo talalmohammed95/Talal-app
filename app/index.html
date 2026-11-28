@@ -1080,6 +1080,10 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 .mu-card{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--raised);transition:box-shadow .4s}
 .mu-card:not(.op)>.mu-fields,.mu-card:not(.op)>.actions{display:none}.mu-card.op>.mu-open{display:none}.mu-open{align-self:flex-start}
 .phb summary{cursor:pointer;list-style:none}.phb summary h3{display:inline-flex;align-items:center;gap:6px;margin:0}.phb .umw span{display:block}.phb .umw .actions{margin-top:6px;flex-wrap:wrap}.mu-ph .mu-card{border-left-color:var(--warn)}
+.tmiss .tmh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}.tmiss h3{display:flex;align-items:center;gap:6px;margin:0}.tmiss .lede{margin:4px 0 8px}
+.tmag{border-top:1px solid var(--line);padding:8px 0}.tmrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:4px 0;text-align:left;color:inherit;cursor:pointer;font:inherit}.tmrow img{width:40px;height:40px;border-radius:50%;object-fit:cover}.tmrow>div{flex:1;display:flex;flex-direction:column;min-width:0}.tmrow span{font-size:12.5px;color:var(--muted)}.tmrow em{font-style:normal;font-weight:700;color:var(--fg)}.tmrow>svg{transition:transform .2s}
+.tmag.op .tmrow>svg{transform:rotate(90deg)}.tmag:not(.op) .tmbody{display:none}.tmbody{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px 50px}.tmu{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px dashed var(--line)}.tmu b{font-size:13.5px}.tmag .actions{margin-left:50px;flex-wrap:wrap}
+@media(max-width:560px){.tmbody,.tmag .actions{margin-left:0}}
 .mu-card.new{border-left-color:var(--good)}.mu-card.flash{box-shadow:0 0 0 3px var(--accent)}.mu-miss{display:flex;flex-wrap:wrap;gap:5px}
 .mu-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mu-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.mu-f.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
 .mu-f input,.mu-f select{border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:9px 10px;font:inherit;font-size:16px}
@@ -2336,9 +2340,9 @@ async function loadListings(){if(!SRV||!isTeam())return;
 /* ---------------- Dashboard ---------------- */
 const today=()=>new Date().toISOString().slice(0,10);
 const isDue=c=>c.follow&&c.follow<=today()&&c.status!=="Closed"&&c.status!=="Lost";
-function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",bestHTML()+c3dCard())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",approvalsHTML()+winsHTML()+myRemindersHTML()+newuStrip())}return}renderTeamDash();
+function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",bestHTML()+c3dCard())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",approvalsHTML()+teamMissingHTML()+winsHTML()+myRemindersHTML()+newuStrip())}return}renderTeamDash();
   const myl=renderMyListings();if(myl){const r=$("#dash").children[0];if(r)r.insertAdjacentHTML("afterend",myl);else $("#dash").insertAdjacentHTML("afterbegin",myl)}
-  $("#dash").insertAdjacentHTML("afterbegin",teamHero()+approvalsHTML()+winsHTML()+myRemindersHTML()+myUnitsMissingHTML()+newuStrip()+unitLookupHTML()+bestHTML()+c3dCard()+(isAdmin?weeklyPanel()+visitorsPanel():"")+myTasksHTML()+towerTodoHTML()+pushSlot()+leadsHTML())}
+  $("#dash").insertAdjacentHTML("afterbegin",teamHero()+approvalsHTML()+teamMissingHTML()+winsHTML()+myRemindersHTML()+myUnitsMissingHTML()+newuStrip()+unitLookupHTML()+bestHTML()+c3dCard()+(isAdmin?weeklyPanel()+visitorsPanel():"")+myTasksHTML()+towerTodoHTML()+pushSlot()+leadsHTML())}
 // The top achiever: first in the team ranking (online, then units), once they have a unit.
 let topPub=null;
 async function loadTop(){try{topPub=(await api("public/top")).top}catch(e){}}
@@ -2994,7 +2998,7 @@ async function enterVisitor(){VISITOR=true;uid=null;profile=null;isAdmin=false;m
   await loadTop();try{await loadDealMkt()}catch(e){}
   $("#signout").hidden=true;startApp();unlock();regArm(90000);
   // A team link (e.g. a reminder's /app/#units) on a phone that isn't signed in: sign in first, then it opens.
-  if(/^#(units|fill|photos|approvals|reminders|requests)$/.test(location.hash)){clearTimeout(regT);setAuthGate("signin");$("#gate-msg").textContent="Sign in to open your unit numbers."}}
+  if(/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){clearTimeout(regT);setAuthGate("signin");$("#gate-msg").textContent="Sign in to open your unit numbers."}}
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 function regBusy(){return["#book","#wiz","#lightbox","#newu","#present"].some(k=>{const e=$(k);return e&&!e.hidden&&getComputedStyle(e).display!=="none"})||!$("#gate").hidden}
 function regArm(ms){clearTimeout(regT);if(!VISITOR)return;regT=setTimeout(()=>regAuto("time"),ms)}
@@ -3119,7 +3123,7 @@ async function enterServer(u){if(entering)return;entering=true;
     $("#signout").hidden=false;startApp();if(isAdmin)loadUsers();
     clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}},30000);
     if(!enterServer.vis){enterServer.vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}})}
-    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!/^#(units|fill|photos|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
+    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
   }finally{entering=false}}
 async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("loading");
   try{emailOn=!!(await api("auth/config")).emailEnabled}catch(e){}
@@ -4144,6 +4148,29 @@ function muPhotosHTML(){const k=myKey();if(!k)return"";const U=phUnits(k);if(!U.
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ph-add]");if(!b)return;const c=b.closest("[data-phu]"),id=c.dataset.phu,kind=c.dataset.kind,what=b.dataset.phAdd;
   if(kind==="listing"){if(what==="photos")editPhotos(id,true);else{editListing(id);setTimeout(()=>{const f=$("#m-tour");if(f){f.scrollIntoView({block:"center"});f.focus()}},700)}}
   else{editOfferAs(id);setTimeout(()=>{if(what==="photos"){const u=$("#o-up");if(u)u.click()}else{const f=$("#o-tour");if(f){f.scrollIntoView({block:"center"});f.focus()}}},500)}});
+/* Home: what's missing on every home, by agent: real photos, a video and the full details. Send it, give it as a task, or notify. */
+function tmUnits(k){let U=[];try{U=agentUnits(k)}catch(e){}return U.filter(x=>!isDone(x.o)&&!x.o.needsAgent).map(x=>({o:x.o,listing:x.listing,need:phNeed(x.o).concat(x.gaps.filter(g=>g!=="not online").map(g=>g==="tower"?"Tower A or B?":g))})).filter(x=>x.need.length)}
+function tmMsg(k){const a=AGENTS[k]||{},U=tmUnits(k);return `Hi ${firstName(a.name||"")}, here is what's still missing on your homes on the website. Every home needs real photos, a video and the full details. Please follow up with your owners and clients this week.\n\nAsk each owner for 8 to 10 real photos and one short video, or go and shoot them yourself. Then fill everything in My units:\n\n${location.origin}/app/#fill\n\n${U.map((x,n)=>`${n+1}. ${phName(x.o)}\n   Missing: ${x.need.join(", ")}`).join("\n")}\n\nThanks!`}
+let TM_OPEN=null;
+function teamMissingHTML(){if(!(isAdmin||isCEO())||!SRV)return"";const K=Object.keys(AGENTS).map(k=>[k,tmUnits(k)]).filter(([k,U])=>U.length);if(!K.length)return"";
+  const tot=K.reduce((t,[k,U])=>t+U.length,0),cnt=(U,f)=>U.filter(x=>x.need.some(f)).length;
+  return `<div class="panel tmiss" id="tmiss"><div class="tmh"><div><h3>${ic("bell")}What's missing, by agent · ${tot} homes</h3><p class="lede">Every home on the website should have real photos, a video and the full details. Send each agent their list to follow up with their owners and clients.</p></div>
+      <div class="actions"><button class="btn primary sm" data-tm-all>${ic("check")}Task + notification to everyone</button><button class="btn sm" data-tm-weekly>${ic("bell")}Remind me every Monday</button></div></div>
+    ${K.map(([k,U])=>{const a=AGENTS[k]||{},op=TM_OPEN===k;return `<div class="tmag${op?" op":""}" data-tm="${esc(k)}"><button class="tmrow" data-tm-open aria-expanded="${op}"><img src="${esc(agentPhotoOf(k,a.name))}" alt=""><div><b>${esc(a.name||k)}</b>
+        <span><em>${U.length} home${U.length>1?"s":""}</em> · ${cnt(U,n=>n==="real photos")} no real photos · ${cnt(U,n=>n==="a video")} no video · ${cnt(U,n=>!/real photos|a video/.test(n))} missing details</span></div>${ic("arrowr")}</button>
+      <div class="tmbody">${U.map(x=>`<div class="tmu"><b>${unitNameHTML(x.o)}</b><div class="mu-miss">${x.need.map(n=>`<span class="pill ${/real photos|a video/.test(n)?"pending":"bad"}">${esc(n==="real photos"?"No real photos":n==="a video"?"No video":n)}</span>`).join("")}</div></div>`).join("")}</div>
+      <div class="actions">${a.phone?`<a class="btn sm primary" href="${esc(waTo(a.phone,tmMsg(k)))}" target="_blank" rel="noopener">${ic("chat")}Send on WhatsApp</a>`:""}<button class="btn sm" data-tm-task="${esc(k)}">${ic("check")}Give a task</button><button class="btn sm" data-tm-ping="${esc(k)}">${ic("bell")}Notify</button></div></div>`}).join("")}</div>`}
+async function tmTask(k,withTask){const U=tmUnits(k);if(!U.length)return false;const d=new Date(Date.now()+4*3600e3+3*864e5).toISOString().slice(0,10);
+  if(withTask)await api("team/tasks",{agent:k,title:`Complete your homes: real photos, a video and the full details (${U.length} home${U.length>1?"s":""})`,due:d,notes:U.map(x=>`${phName(x.o)}: ${x.need.join(", ")}`).join("\n").slice(0,1800)+"\n\nFollow up with your owners and clients: 8–10 real photos and one video for each home, or shoot them yourself. Fill the rest in My units."});
+  try{await api("team/reminders",{who:k,when:"now",link:"/app/#fill",text:`${U.length} of your homes need real photos, a video or details. Tap to see what's missing`})}catch(e){}
+  return true}
+document.addEventListener("click",async e=>{const op=e.target.closest("[data-tm-open]");if(op){const c=op.closest("[data-tm]");TM_OPEN=c.classList.toggle("op")?c.dataset.tm:null;op.setAttribute("aria-expanded",c.classList.contains("op"));return}
+  const t=e.target.closest("[data-tm-task]"),pg=e.target.closest("[data-tm-ping]"),al=e.target.closest("[data-tm-all]"),wk=e.target.closest("[data-tm-weekly]");if(!t&&!pg&&!al&&!wk)return;const b=t||pg||al||wk;b.disabled=true;
+  try{if(wk){const d=new Date(Date.now()+4*3600e3);const add=((8-d.getUTCDay())%7)||7;const n=new Date(d.getTime()+add*864e5).toISOString().slice(0,10);
+      for(let i=0;i<8;i++){const day=new Date(Date.parse(n)+i*7*864e5).toISOString().slice(0,10);await api("team/reminders",{text:"Weekly check: what's missing on each agent's homes (real photos, video, details). Send each agent their list.",when:day+"T10:00",link:"/app/#missing"})}
+      toast("Reminder set every Monday at 10:00 for the next 8 weeks");await loadReminders();renderDash();return}
+    let n=0;for(const k of t?[t.dataset.tmTask]:pg?[pg.dataset.tmPing]:Object.keys(AGENTS))if(await tmTask(k,!pg))n++;
+    toast(pg?"Notification sent":`Task and notification sent to ${n} agent${n>1?"s":""}, due in 3 days`);b.innerHTML=ic("check")+(pg?"Sent":"Done");try{await loadTasks()}catch(x){}}catch(x){toast(x.message);b.disabled=false}});
 function towerTodoHTML(){if(!isTeam())return"";const l=all().filter(o=>needsTower(o)&&canTower(o)&&!isDone(o));if(!l.length)return"";
   return `<div class="panel twtodo"><h2>Tower A or Tower B? <span class="count num">${l.length}</span></h2><p class="lede">${isAdmin?"Peninsula Four units in the system":"Your Peninsula Four units"} without a tower yet. Choose one for each, so every agent knows where the unit is.</p>
     <div class="stack">${l.map(o=>`<div class="twrow"><button class="lnk" data-id="${esc(o.id)}"><b>${esc(o.unit&&!String(o.title).includes(o.unit)?"Unit "+o.unit+" · ":"")}${esc(o.title)}</b><span>${esc([typeOf(o),o.size?fmt(o.size)+" sq ft":"",o.floor,isAdmin?agentOf(o).name.split(" ")[0]:""].filter(Boolean).join(" · "))}</span></button>
@@ -4968,7 +4995,7 @@ document.addEventListener("change",async e=>{const s=e.target.closest("[data-um-
 
 // Links inside the app: /app/#units (your unit numbers to fill), #approvals, #reminders, #requests.
 function goHash(h){h=String(h||"").replace(/^.*#/,"#");if(!h||h==="#")return;
-  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#photos":isAdmin?["team","#phb"]:["mine","#mu-photos"],"#approvals":[isAdmin||isCEO()?"dash":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
+  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#photos":isAdmin?["team","#phb"]:["mine","#mu-photos"],"#missing":isAdmin||isCEO()?["dash","#tmiss"]:["mine","#mu-todo"],"#approvals":[isAdmin||isCEO()?"dash":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
   if(h==="#units"&&!isAdmin&&!UMY.length){loadMyMissing().then(()=>{renderDash();setTimeout(()=>{const el=$("#umy");if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash")}},300)});}
   show(T[0]);const go=n=>{const el=$(T[1]);if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}else if(n<8)setTimeout(()=>go(n+1),400)};setTimeout(()=>go(0),350)}
 addEventListener("hashchange",()=>{if(uid)goHash(location.hash)});
@@ -5027,7 +5054,7 @@ function newuCard(x){const nm=firstName(x.by.name||"")||"A teammate",typ=typeOf(
     <div class="actions">${o?`<button class="btn sm primary" data-nu-open="${esc(o.id)}">Open</button>`:""}${!x.mine&&a.phone?`<a class="btn sm" href="${esc(waTo(a.phone,`Hi ${nm}, I saw your new ${typ.toLowerCase()} in ${BLD[x.b]||"the Peninsula"} on the website. I may have a client for it.`))}" target="_blank" rel="noopener">${ic("chat")}Message ${esc(nm)}</a>`:""}</div></div></div>`}
 function newuStrip(){const l=NEWU.filter(x=>!x.mine).slice(0,6);if(!l.length)return"";
   return `<div class="panel nustrip"><h3>${ic("spark")}New on the team this week</h3><div class="nulist">${l.map(newuCard).join("")}</div></div>`}
-const teamLinkVisit=/^#(units|fill|photos|approvals|reminders|requests)$/.test(location.hash);
+const teamLinkVisit=/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash);
 function newuModal(){if(!isTeam()||!NEWU.length||teamLinkVisit){NEWU_PENDING=false;return}{const wz=$("#wiz"),so=$("#so"),bk=$("#book"),la=$("#leadal");if([wz,so,bk,la].some(x=>x&&!x.hidden)){setTimeout(newuModal,1200);return}}const k="orla.newSeen."+(uid||""),seen=Date.parse(store.get(k,""))||Date.now()-3*864e5;
   const fresh=NEWU.filter(x=>!x.mine&&Date.parse(x.at)>seen);NEWU_PENDING=false;if(!fresh.length)return;
   let el=$("#newu");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="newu" role="dialog" aria-modal="true" aria-label="New on the team"><div class="pccard"></div></div>');el=$("#newu");
