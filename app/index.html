@@ -4292,6 +4292,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-prd]
 // The market report: last 3 DXB Interact deals like the unit, the lowest / average / highest listed in the building,
 // and talking points, so the agent can show the owner (or the client) where the market really is.
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mr]");if(!b)return;e.preventDefault();b.disabled=true;mrPdf(b.dataset.mr).catch(x=>toast(x.message)).finally(()=>{b.disabled=false})});
+async function pdfImg(src,w,h){return new Promise(res=>{if(!src)return res(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas"),k=2;c.width=w*k;c.height=h*k;const x=c.getContext("2d"),r=Math.max(c.width/im.naturalWidth,c.height/im.naturalHeight),dw=im.naturalWidth*r,dh=im.naturalHeight*r;x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,(c.width-dw)/2,(c.height-dh)/2,dw,dh);res(c.toDataURL("image/jpeg",.82))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src})}
 async function mrPdf(id){toast("Preparing the market report…");const R=await api("team/market-report",{id});const h=R.home,rent=h.deal==="rent",per=rent?" a year":"";
   await soLibs();const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"}),W=595,M=44;let y=62;const nl=n=>{if(y+n>790){pdf.addPage();y=60}};
   const T=(t,x,sz,b,c,w)=>{pdf.setFont("helvetica",b?"bold":"normal");pdf.setFontSize(sz);pdf.setTextColor(...(Array.isArray(c)?c:[c==null?25:c]));const l=pdf.splitTextToSize(String(t),w||W-x-M);nl(l.length*(sz+4));pdf.text(l,x,y);y+=l.length*(sz+4)};
@@ -4299,11 +4300,18 @@ async function mrPdf(id){toast("Preparing the market report…");const R=await a
   const dd=d=>d?new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—";
   pdf.setFillColor(20,40,48);pdf.rect(0,0,W,8,"F");
   T("Market report",M,22,1);T(`${bld} · ${typ}${h.size?" · "+fmt(h.size)+" sq ft":""}${known(h.floor)?" · "+h.floor+(/floor/i.test(h.floor)?"":" floor"):""}${known(h.view)?" · "+h.view+" view":""}`,M,11,0,90);
-  T(`Prepared by Orla Properties${R.agent?" for "+R.agent:""} · ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}`,M,9,0,130);y+=12;
+  T(`Prepared by Orla Properties${R.agent?" for "+R.agent:""} · ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}`,M,9,0,130);y+=6;
+  // The home's photos: one big, two small.
+  {const so=all().find(x=>x.id===id||x.listingId===id),ph=so?mediaOf(so).filter(m=>m.t!=="f").slice(0,3):[];
+   if(ph.length){const BW=ph.length>1?330:W-2*M,BH=ph.length>1?200:250,SW=W-2*M-BW-8,SH=(BH-8)/2;
+     const im=await Promise.all(ph.map((m,i)=>pdfImg(imgSrc(m.k),i?SW:BW,i?SH:BH)));
+     if(im[0])pdf.addImage(im[0],"JPEG",M,y,BW,BH);if(im[1])pdf.addImage(im[1],"JPEG",M+BW+8,y,SW,SH);if(im[2])pdf.addImage(im[2],"JPEG",M+BW+8,y+SH+8,SW,SH);
+     y+=BH+8;pdf.setFontSize(8);pdf.setTextColor(130);pdf.text(ph.map(m=>m.c||"").filter(Boolean).slice(0,3).join(" · ").slice(0,120),M,y+4);y+=16}}
+  y+=6;
   // the verdict
   const over=R.vsMarket;pdf.setFillColor(over>7?253:236,over>7?236:246,over>7?232:240);nl(70);pdf.roundedRect(M,y,W-2*M,62,8,8,"F");y+=22;
   T(`Asking ${A(h.price)}${per}${h.psf&&!rent?" · AED "+fmt(h.psf)+" / sq ft":""}`,M+14,13,1);
-  T(R.marketPrice?`Market value about ${A(R.marketPrice)}${per} (recent registered deals)${over!=null?` · ${over>0?over+"% above":Math.abs(over)+"% below"} the market`:""}`:"Not enough registered deals to set a market value: import the latest DXB Interact deals.",M+14,10,0,[over>7?170:40,over>7?50:110,over>7?30:60]);y+=18;
+  T(R.marketPrice?`Market value about ${A(R.marketPrice)}${per} (recent registered deals)${over!=null?` · ${over>0?over+"% above":Math.abs(over)+"% below"} the market`:""}`:"Not enough registered deals to set a market value: import the latest DXB Interact deals.",M+14,10,0,[over>7?170:40,over>7?50:110,over>7?30:60]);y+=28;
   // 1. last 3 deals
   T("Last 3 registered deals (DXB Interact)",M,13,1);
   T(R.deals.count?`${typ} homes in ${bld}${R.deals.band?`, size within ${Math.round(R.deals.band*100)}% of ${fmt(h.size)} sq ft`:""}. Average of the latest deals: ${!rent&&R.deals.avgPsf?"AED "+fmt(R.deals.avgPsf)+" / sq ft · ":""}${A(R.deals.avgPrice)}${per}.`:"No registered deals of this type imported yet.",M,9.5,0,110);y+=4;
@@ -4315,8 +4323,10 @@ async function mrPdf(id){toast("Preparing the market report…");const R=await a
   T("3 units listed now: low, mid and high price",M,13,1);const Ls=R.listed;
   if(!(Ls.three||[]).length)T("No other unit of this type listed in our database right now.",M,9.5,0,110);
   else{T(`${Ls.count} similar unit${Ls.count===1?"":"s"} listed in ${bld}${Ls.scope==="peninsula"?", plus the same type in the other Peninsula buildings":""}${Ls.averagePsf&&!rent?" · average AED "+fmt(Ls.averagePsf)+" / sq ft":""}`,M,9.5,0,110);y+=4;
-    (Ls.three||[]).map(u=>[u.label+(u.b&&u.b!==h.b?" · "+(BLD[u.b]||""):""),u]).forEach(([k,o])=>{if(!o)return;nl(30);pdf.setDrawColor(225);pdf.roundedRect(M,y-12,W-2*M,o.size?30:20,5,5);T(`${k}: ${A(o.price)}${per}`,M+10,11,1,25,200);y-=15;
-      if(o.size)T([fmt(o.size)+" sq ft",o.psf&&!rent?"AED "+fmt(o.psf)+" / sq ft":"",known(o.floor)?o.floor+(/floor/i.test(o.floor)?"":" floor"):"",known(o.view)?o.view:"",o.furn&&o.furn!=="—"?o.furn:""].filter(Boolean).join(" · "),M+215,9,0,100,W-2*M-225);else y+=13;y+=12})}
+    {const L3=(Ls.three||[]).map(u=>[u.label+(u.b&&u.b!==h.b?" · "+(BLD[u.b]||""):""),u]);
+    const TH=await Promise.all(L3.map(([k,u])=>{const z=all().find(x=>x.id===u.id||x.listingId===u.id);return pdfImg(z?imgSrc(photosOf(z)[0].k,true):null,78,54)}));
+    L3.forEach(([k,o],i)=>{nl(66);pdf.setDrawColor(225);pdf.roundedRect(M,y-4,W-2*M,62,6,6);if(TH[i])pdf.addImage(TH[i],"JPEG",M+6,y+2,72,50);const tx=M+(TH[i]?88:10);y+=14;
+      T(`${k}: ${A(o.price)}${per}`,tx,11,1,25,W-tx-M);y+=1;T([o.size?fmt(o.size)+" sq ft":"",o.psf&&!rent?"AED "+fmt(o.psf)+" / sq ft":"",known(o.floor)?o.floor+(/floor/i.test(o.floor)?"":" floor"):"",known(o.view)?o.view+" view":"",o.furn&&o.furn!=="—"?o.furn:""].filter(Boolean).join(" · "),tx,9,0,100,W-tx-M);y=Math.max(y,y)+20})}}
   y+=10;
   // 3. talking points
   T("How to talk about the price",M,13,1);y+=2;
