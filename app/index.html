@@ -3359,7 +3359,10 @@ const nrm=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLow
 function agentKeyByName(name){const f=nrm(name).split(/\s+/)[0];if(!f)return"";const near=(x,y)=>x===y||(x.length>=5&&y.length>=5&&x.slice(0,5)===y.slice(0,5));
   const h=Object.keys(AGENTS).filter(k=>near(nrm(AGENTS[k].name).split(/\s+/)[0]||"",f)||k.toLowerCase()===f);return h.length===1?h[0]:""}
 const agentPhotoOf=(k,name)=>{if((!k||!(AGENTS[k]||MEDIA.agent[k]))&&name)k=agentKeyByName(name)||k;const a=AGENTS[k]||{},m=MEDIA.agent[k];return a.photo?imgSrc(a.photo):m?imgSrc(m):initialsAvatar(name||a.name||k)};
-const waTo=(phone,text)=>"https://wa.me/"+String(phone||"").replace(/[^0-9]/g,"")+"?text="+encodeURIComponent(text);
+/* Phone numbers: a local number (050…) is called as written, never with a "+" in front. WhatsApp needs the
+   international form, so 050… becomes 97150… (UAE), and 00… drops the 00. */
+const waNum=p=>{let d=String(p||"").replace(/[^0-9]/g,"");if(d.startsWith("00"))d=d.slice(2);else if(/^0[1-9]\d{7,8}$/.test(d))d="971"+d.slice(1);return d};
+const waTo=(phone,text)=>"https://wa.me/"+waNum(phone)+"?text="+encodeURIComponent(text);
 function topAgentCard(broker){const t=topAgent();if(!t||!t.phone)return"";const f=t.name.split(" ")[0];
   const msg=broker?`Hello ${f}, I'm an agent at another agency and I have a client for the Peninsula. Can we work on it together?`:`Hello ${f}, I'm looking for a home at the Peninsula, Business Bay. Can you help me?`;
   return `<section class="topagent"><img src="${esc(agentPhotoOf(t.key,t.name))}" alt="">
@@ -3456,7 +3459,7 @@ function drawResults(c){const a=wz.a,R=pick3(a);wz.r=R.list;const r=R.list;
         <button class="btn" data-view-id="${esc(o.id)}">See photos and details${ic("arrowr")}</button></div></article>`}).join("")}</div>
     ${isTeam()||ROLE==="broker"?`<div class="field wcl"><label for="wz-name">Client's name, for the message (optional)</label><input id="wz-name" value="${esc(wz.client||"")}" placeholder="e.g. Sara"></div>`:""}
     <div class="wzfoot wrap"><div class="actions">${isTeam()&&SRV?`<button class="btn primary" data-wz="so">${ic("file")}Sales offer (PDF)</button>`:""}<button class="btn${isTeam()&&SRV?"":" primary"}" data-wz="present">${ic("monitor")}Present these</button><a class="btn" id="wz-wa" href="#" target="_blank" rel="noopener">${ic("chat")}${ROLE==="client"?(topAgent()?"Ask "+esc(topAgent().name.split(" ")[0])+" ★ on WhatsApp":"Ask about these on WhatsApp"):"Send on WhatsApp"}</a><button class="btn" data-wz="copy">${ic("copy")}Copy text</button><button class="btn" data-wz="star">${ic("star")}Add to shortlist</button></div><button class="btn ghost" data-wz="again">Start again</button></div>`;
-  const nm=c.querySelector("#wz-name");const upd=()=>{wz.client=nm?nm.value.trim():"";const ph=ROLE==="client"?String((topAgent()&&topAgent().phone)||agentOf(r[0].o).phone||"").replace(/[^0-9]/g,""):"";c.querySelector("#wz-wa").href="https://wa.me/"+ph+"?text="+encodeURIComponent(wizText())};
+  const nm=c.querySelector("#wz-name");const upd=()=>{wz.client=nm?nm.value.trim():"";const ph=ROLE==="client"?String((topAgent()&&topAgent().phone)||agentOf(r[0].o).phone||""):"";c.querySelector("#wz-wa").href="https://wa.me/"+waNum(ph)+"?text="+encodeURIComponent(wizText())};
   if(nm)nm.addEventListener("input",upd);upd();c.scrollTop=0}
 function wizText(){const a=wz.a,r=wz.r||[],nm=wz.client;
   let t=ROLE==="client"?`Hello, I'm interested in these homes at the Peninsula, Business Bay:\n\n`:`${nm?"Hi "+nm+", h":"H"}ere are ${r.length===3?"three options":"the best options"} at the Peninsula, Business Bay (Dubai Canal), ${a.deal==="rent"?"for rent":"for sale"}:\n\n`;
@@ -3500,7 +3503,7 @@ function myKey(){if(profile&&profile.agentKey)return profile.agentKey;if(isAdmin
 const telOf=p=>String(p||"").replace(/[^0-9+]/g,"");
 function ownerWa(o){const me=(meInfo&&meInfo.name)||"your agent";
   const msg=`Hello${o.owner?" "+String(o.owner).split(" ")[0]:""}, this is ${me} from Orla Properties. About your ${typeOf(o).toLowerCase()} in ${BLD[o.b]}${o.unit?" (unit "+o.unit+")":""}: I have a client interested. When would suit you for a viewing?`;
-  return "https://wa.me/"+telOf(o.ownerPhone).replace(/^\+/,"")+"?text="+encodeURIComponent(msg)}
+  return "https://wa.me/"+waNum(o.ownerPhone)+"?text="+encodeURIComponent(msg)}
 /* The owner's buttons on a unit: call, ask for a viewing, and send the owner's tracking page (their home, the progress, the interest and similar homes). */
 function ownerActs(o){const kind=o.mine?"listing":o.listingId?"listing":"offer",id=o.mine?o.id:(o.listingId||o.id),track=SRV&&shareable(o);
   if(!o.ownerPhone&&!track)return"";
@@ -3769,7 +3772,7 @@ function leadsHTML(){if(!leads.length)return"";const open=leads.filter(l=>!l.don
       const msg=`Hello ${String(who).split(" ")[0]}, this is ${(meInfo&&meInfo.name)||"Orla Properties"} from Orla Properties about the ${o?bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]:"home"} you asked about.`+(l.kind==="viewing"&&(l.day||l.slot)?` I've got your viewing request for ${[l.day,l.slot&&l.slot.toLowerCase()].filter(Boolean).join(", ")}. Shall we confirm a time?`:"");
       return `<div class="lead${l.done?" done":""}"><div class="lw"><span class="lk ${l.kind}">${l.kind==="viewing"?"Viewing":"Full details"}</span><b>${esc(who)}</b><span>${l.role==="broker"?"External agent"+(l.company?" · "+esc(l.company):""):"Client"}${l.email&&!/@mobile\.peninsula$/.test(l.email)?" · "+esc(l.email):""}${l.phone?" · "+esc(l.phone):""}</span>${l.day||l.slot?`<span class="lwhen">${ic("calendar")}${esc([l.day,l.slot].filter(Boolean).join(", "))}</span>`:""}${l.note?`<span class="lnote">“${esc(l.note)}”</span>`:""}
         <span>${o?`<button class="lnk" data-id="${esc(o.id)}">${unitNameHTML(o)}</button>`:esc(l.title||l.offer_id)}${isAdmin&&AGENTS[l.agent_key]?" · for "+esc(AGENTS[l.agent_key].name.split(" ")[0]):""} · ${ago(l.at)}</span></div>
-        <div class="actions">${ph?`<a class="btn sm primary" href="${esc(waTo(ph,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn sm" href="tel:+${esc(ph)}">${ic("phone")}Call</a>`:l.email?`<a class="btn sm" href="mailto:${esc(l.email)}">Email</a>`:""}<button class="btn sm" data-lead-done="${l.id}" data-v="${l.done?0:1}">${l.done?"Reopen":"Done"}</button></div></div>`}).join("")}</div></div>`}
+        <div class="actions">${ph?`<a class="btn sm primary" href="${esc(waTo(ph,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn sm" href="tel:${esc(telOf(l.phone))}">${ic("phone")}Call</a>`:l.email?`<a class="btn sm" href="mailto:${esc(l.email)}">Email</a>`:""}<button class="btn sm" data-lead-done="${l.id}" data-v="${l.done?0:1}">${l.done?"Reopen":"Done"}</button></div></div>`}).join("")}</div></div>`}
 $("#dash").addEventListener("click",async e=>{const b=e.target.closest("[data-lead-done]");if(!b)return;b.disabled=true;try{await api("team/leads/done",{id:+b.dataset.leadDone,done:b.dataset.v==="1"});await loadLeads();renderDash()}catch(x){toast(x.message);b.disabled=false}});
 
 /* ---------------- Future listings and reminders ---------------- */
@@ -4909,7 +4912,7 @@ function leadAlert(list){let el=$("#leadal");if(!el){document.body.insertAdjacen
   el.querySelector(".pccard").innerHTML=`<button class="pcx" data-la-close aria-label="Close">${ic("x")}</button><span class="lk ${l.kind}">${l.kind==="viewing"?"New viewing request":"New details request"}</span>
     <h2>${esc(who)}</h2><div class="laf">${[["Who",l.role==="broker"?"External agent"+(l.company?" · "+l.company:""):"Client"],["Mobile",l.phone||"Not given"],["Email",l.email&&!/@mobile\.peninsula$/.test(l.email)?l.email:""],["Home",o?unitName(o)+" · "+priceTxt(o):(l.title||"")],["When",[l.day,l.slot].filter(Boolean).join(", ")],["Message",l.note||""],["For",AGENTS[l.agent_key]?AGENTS[l.agent_key].name:""]].filter(r=>r[1]).map(r=>`<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}</div>
     ${list.length>1?`<p class="src">And ${list.length-1} more new request${list.length>2?"s":""}.</p>`:""}
-    <div class="actions">${ph?`<a class="btn primary" href="${esc(waTo(ph,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn" href="tel:+${esc(ph)}">${ic("phone")}Call</a>`:""}<button class="btn" data-la-open>See all requests</button></div>`;
+    <div class="actions">${ph?`<a class="btn primary" href="${esc(waTo(ph,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a><a class="btn" href="tel:${esc(telOf(l.phone))}">${ic("phone")}Call</a>`:""}<button class="btn" data-la-open>See all requests</button></div>`;
   el.hidden=false;document.body.classList.add("lbopen")}
 async function leadCheck(first){if(!SRV||!isTeam()||isCEO())return;const k="orla.leadSeen."+(uid||"");if(leadSeen===null)leadSeen=+store.get(k,0)||0;
   if(!first){const before=leads.length;await loadLeads();if(!$("#view-dash").hidden&&leads.length!==before)renderDash()}
