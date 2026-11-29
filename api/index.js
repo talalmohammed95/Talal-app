@@ -15,7 +15,7 @@ import { vapidKeys, subscribe, unsubscribe, notifyLead, pushTo } from "../lib/no
 import { runWeekly, buildWeekly, weeklyText, runDaily, greet } from "../lib/weekly.js";
 import { addReminder, listReminders, setDone, snooze, removeReminder, deliverDue, morningBriefing } from "../lib/reminders.js";
 import { cheer, recentCheers } from "../lib/cheers.js";
-import { matchOwners, ownerReport } from "../lib/ownermatch.js";
+import { matchOwners, ownerReport, ownerCandidates } from "../lib/ownermatch.js";
 import { autoFill, autoFillReport } from "../lib/autofill.js";
 
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
@@ -1269,6 +1269,19 @@ const routes = {
   },
   // The admin's private report: owners filled from the contacts database, units to check, and what's still missing.
   "GET admin/autofill-report": async c => { requireStaff(c); if (!seesAll(c.user)) fail(403, "Only the admin sees this report."); await autoFill(); return { runs: await autoFillReport() }; },
+  // "Find owner" on a home: the owners in the contacts database with that unit (the admin, the CEO or the home's agent).
+  "POST team/owner-find": async c => {
+    requireStaff(c);
+    const kind = c.body.kind === "listing" ? "listings" : "offers", id = str(c.body.id, 64);
+    const { rows: [r] } = await q(`select ${kind === "listings" ? "user_id, " : ""}data from ${kind} where id = $1`, [id]);
+    if (!r) fail(404, "Home not found.");
+    if (!seesAll(c.user) && !(kind === "listings" ? r.user_id === c.user.id : r.data.agent === c.user.agent_key)) fail(403, "Only your own homes.");
+    if (!r.data.unit) return { candidates: [], note: "Fill the unit number first." };
+    const { rows: [n] } = await q("select count(*)::int as n from contacts");
+    const cand = await ownerCandidates(r.data.b, r.data.unit, r.data.tower);
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Owner lookup for unit ${str(r.data.unit, 20)} (${cand.length} found)`]);
+    return { candidates: cand, contacts: n.n };
+  },
   "GET admin/owner-report": async c => { requireStaff(c); if (!seesAll(c.user)) fail(403, "Only the admin sees this report."); return await ownerReport(); },
   // The market report behind a price approval (or any home): the last 3 DXB Interact deals like it and the
   // lowest / average / highest asking prices in the same building. For the admin, the CEO and the home's own agent.
