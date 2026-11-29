@@ -3203,6 +3203,8 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
 const IMGMAP=CFG.imgMap||null,IMGDIR=String(CFG.img||"/img").replace(/\/+$/,"");
 function imgSrc(k,small){if(!k)return"";if(/^(https?:|data:|blob:|\/api\/|\/img\/plans\/)/.test(k))return small&&/peninsula-master-plan\.webp$/.test(k)?k.replace(".webp","-s.webp"):k;if(IMGMAP)return IMGMAP[k+(small?"-s":"")]||IMGMAP[k]||"";return IMGDIR+"/"+k+(small?"-s":"")+".webp"}
 const toItem=a=>({k:a[0],c:a[1],t:a[2]});
+/* Building amenity videos (real footage), shown on a home when it has no video of its own. */
+const BLD_VIDEO={3:{u:"/video/p3-pooldeck.mp4",c:"Pool deck video"}};
 function photosOf(o){
   if(Array.isArray(o.photos)&&o.photos.length)return o.photos.map(p=>({k:p.u||p.k,c:p.c||"",t:p.t||"p"}));
   const m=MEDIA.offer[o.id];if(m)return m.map(toItem);
@@ -3253,7 +3255,7 @@ function lstHero(o,p){const m=mediaOf(o),ph=m.filter(x=>x.t!=="f"),pl=m.find(x=>
   return `<div class="lst">
     <p class="lst-cr">${esc(crumb)}</p>
     ${f?`<div class="lst-hero"><button class="lst-main" data-lst-open="0" aria-label="Open the photos full screen"><img src="${esc(imgSrc(f.k))}"${mkAttr(f.mark)} alt="${esc(f.c||"Photo")}" ${f.t==="f"?'class="plan"':""}></button>
-      <span class="lst-n">1 / ${m.length}</span>${o.video?`<button class="lst-v" data-vplay="${esc(o.video)}">${ic("play")}Video</button>`:tour?`<button class="lst-v" data-tour-go>${ic("play")}${esc(tour.kind==="video"?"Video":tour.kind||"Tour")}</button>`:""}<span class="lst-deal ${o.deal==="rent"||rentFirst(o)?"rent":"sale"}">${o.deal==="both"?(rentFirst(o)?"For rent · also for sale":"For sale · also for rent"):o.deal==="rent"?"For rent":"For sale"}</span></div>
+      <span class="lst-n">1 / ${m.length}</span>${o.video?`<button class="lst-v" data-vplay="${esc(o.video)}">${ic("play")}Video</button>`:tour?`<button class="lst-v" data-tour-go>${ic("play")}${esc(tour.kind==="video"?"Video":tour.kind||"Tour")}</button>`:BLD_VIDEO[o.b]?`<button class="lst-v" data-vplay="${esc(BLD_VIDEO[o.b].u)}">${ic("play")}${esc(BLD_VIDEO[o.b].c)}</button>`:""}<span class="lst-deal ${o.deal==="rent"||rentFirst(o)?"rent":"sale"}">${o.deal==="both"?(rentFirst(o)?"For rent · also for sale":"For sale · also for rent"):o.deal==="rent"?"For rent":"For sale"}</span></div>
     ${thumbs.length?`<div class="lst-th">${thumbs.map(([x,i])=>`<button data-lst-open="${i}" aria-label="${esc(x.c||KIND[x.t])}"><img loading="lazy" src="${esc(imgSrc(x.k,true))}" alt="" ${x.t==="f"?'class="plan"':""}><span>${esc(x.t==="f"?"Floor plan":(x.c||KIND[x.t]||"Photo").split(/[,·]/)[0].slice(0,18))}</span></button>`).join("")}</div>`:""}`:""}
     <h2 class="lst-t">${esc(lstTitle(o))}</h2>
     <p class="lst-name">${unitNameHTML(o)}</p>
