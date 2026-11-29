@@ -98,6 +98,7 @@ const isStaff = u => isTeam(u) || (u && u.role === "ceo");
 // The admin and the CEO see every unit number, owner, listing, contact and request. Only the admin changes settings and accounts.
 const seesAll = u => !!u && (u.role === "admin" || u.role === "ceo");
 const TEAM_ONLY = ["tower", "unit", "owner", "ownerPhone", "ownerNote", "notes", "check", "internal"];
+const VIDEO_PART = 2.5 * 1024 * 1024, VIDEO_MAX = 200 * 1024 * 1024;
 const OWNER = ["owner", "ownerPhone", "ownerNote"];
 // Clients and external agents see a floor band (low, mid, high), not the exact floor: they ask the agent for it.
 const band = n => n <= 10 ? "Low floor" : n <= 25 ? "Mid floor" : "High floor";
@@ -139,7 +140,7 @@ function forRole(data, user) {
   delete d.plan; d.planOnRequest = true;
   return hideFloor(d);
 }
-const PUBLIC_FIELDS = ["b", "beds", "layout", "deal", "title", "price", "rent", "size", "floor", "view", "furn", "baths", "status", "avail", "hl", "photos", "plan", "balcony", "cheques", "startingPrice", "moreCount", "agent", "tour"];
+const PUBLIC_FIELDS = ["video", "b", "beds", "layout", "deal", "title", "price", "rent", "size", "floor", "view", "furn", "baths", "status", "avail", "hl", "photos", "plan", "balcony", "cheques", "startingPrice", "moreCount", "agent", "tour"];
 
 // Clients see one home per agent, building, bedrooms, layout and deal: the lowest price, shown as a starting price ("from AED X").
 // The others stay with the agent, so the client gets in touch for them. The team and external agents see every home.
@@ -360,7 +361,7 @@ async function shareListing(listingId, email) {
     price: d.deal === "rent" ? null : price, rent: d.deal === "rent" ? price : null, size: Number(d.size) || null,
     floor: str(d.floor, 40), view: str(d.view, 80) || "On request", furn: str(d.furn, 40) || "—", baths: "—",
     status: SHARE_STATUS[d.status] || "Ready", avail: "Available", agent: str(d.agent, 40) || l.agent_key || "",
-    hl: str(d.shareNote, 500), teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent"
+    hl: str(d.shareNote, 500), video: /^\/api\/media\?id=[0-9a-f-]{36}$/.test(String(d.video || "")) ? d.video : undefined, teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent"
   };
   // The agent's own photos (uploaded in My units) go with the shared offer.
   const ph = Array.isArray(d.photos) ? d.photos.filter(p => p && /^\/api\/media\?id=[A-Za-z0-9-]{1,64}$/.test(String(p.u || ""))).slice(0, 30).map(p => ({ u: p.u, c: str(p.c, 80), t: "p" })) : [];
@@ -1568,7 +1569,7 @@ const routes = {
     const progress = [
       { k: "details", label: "Full details (size, floor, view, furnishing)", done: has(d.size) && has(d.floor) && has(d.view) && has(d.furn) },
       { k: "photos", label: "Real photos of the home", done: !!realPhotos },
-      { k: "video", label: "Video or 3D tour", done: !!(d.tour || (pub && pub.tour)) },
+      { k: "video", label: "Video or 3D tour", done: !!(d.tour || d.video || (pub && (pub.tour || pub.video))) },
       { k: "plan", label: "Floor plan with the unit marked", done: !!((d.plan && d.plan.u) || (pub && pub.plan)) },
       { k: "price", label: "Price checked against registered deals", done: !(d.priceReview && d.priceReview.status !== "approved") },
       { k: "web", label: "Live on the Peninsula website", done: onWebsite && !(d.priceReview && d.priceReview.status !== "approved") },
@@ -1578,13 +1579,13 @@ const routes = {
       return { buyer: true, offerId: offerId || null,
         home: { b: +d.b || null, tower: d.tower || "", beds: d.beds === "" || d.beds == null ? null : +d.beds, layout: d.layout || "", unit: "", floor: fm && !/low|mid|high/i.test(d.floor) ? band(+fm[0]) : (d.floor || ""), view: d.view || "",
           size: num(d.size), furn: d.furn || "", status: d.status === "Tenanted" ? "Tenanted" : d.status ? "Ready" : "", deal, price: deal === "rent" ? null : num(d.price), rent: deal === "rent" ? num(d.price) || num(d.rent) : num(d.rent),
-          title: "", hl: str(d.shareNote || d.hl, 500), plan: null, photos: (Array.isArray(d.photos) && d.photos.length ? d.photos : (pub && pub.photos) || []).filter(p => p && /^\/(api\/media\?id=|img\/)/.test(String(p.u || p.k || ""))).slice(0, 30).map(p => ({ u: p.u || p.k, c: str(p.c, 80) })), tour: d.tour || (pub && pub.tour) || null },
+          title: "", video: d.video || (pub && pub.video) || null, hl: str(d.shareNote || d.hl, 500), plan: null, photos: (Array.isArray(d.photos) && d.photos.length ? d.photos : (pub && pub.photos) || []).filter(p => p && /^\/(api\/media\?id=|img\/)/.test(String(p.u || p.k || ""))).slice(0, 30).map(p => ({ u: p.u || p.k, c: str(p.c, 80) })), tour: d.tour || (pub && pub.tour) || null },
         listed: null, agent: { key: agentKey || "", name: a.name || (listing && listing.name) || "Orla Properties", phone: a.phone || "" } };
     }
     return { progress,
       home: { b: +d.b || null, tower: d.tower || "", beds: d.beds === "" || d.beds == null ? null : +d.beds, layout: d.layout || "", unit: d.unit || "", floor: d.floor || "", view: d.view || "",
         size: num(d.size), furn: d.furn || "", status: d.status || "", deal, price: deal === "rent" ? null : num(d.price), rent: deal === "rent" ? num(d.price) || num(d.rent) : num(d.rent),
-        title: str(d.title, 120), hl: str(d.shareNote || d.hl, 500), plan: d.plan && d.plan.u ? { u: d.plan.u, c: d.plan.c || "", mark: d.plan.mark || null } : (pub && pub.plan) || null, photos, tour: d.tour || (pub && pub.tour) || null },
+        video: d.video || (pub && pub.video) || null, title: str(d.title, 120), hl: str(d.shareNote || d.hl, 500), plan: d.plan && d.plan.u ? { u: d.plan.u, c: d.plan.c || "", mark: d.plan.mark || null } : (pub && pub.plan) || null, photos, tour: d.tour || (pub && pub.tour) || null },
       owner: str(d.owner, 60), offerId: offerId || null,
       listed: { since: created, onWebsite, pending: !!(d.priceReview && d.priceReview.status !== "approved"), platforms: goal.platforms.map(p => ({ name: p.n, on: !!on[p.k] })), views: v.n, people: v.people, enquiries: ld.n },
       agent: { key: agentKey || "", name: a.name || (listing && listing.name) || "Orla Properties", phone: a.phone || "" }
@@ -1629,9 +1630,67 @@ const routes = {
     return { url: "/api/media?id=" + m.id };
   },
 
+  // Videos: sent from the phone in pieces of 2.5 MB, up to 200 MB (about 3 minutes of phone video). MP4, MOV or WebM.
+  "POST admin/media/video-start": async c => {
+    requireTeam(c);
+    await limit("video:" + c.user.id, 40, 3600);
+    const mime = String(c.body.mime || "").toLowerCase(), size = parseInt(c.body.size, 10) || 0;
+    if (!["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"].includes(mime)) fail(400, "Use an MP4 or MOV video (the phone's camera videos are fine).");
+    if (!size || size > VIDEO_MAX) fail(400, "That video is too long. Keep it under 3 minutes (200 MB), or upload it to YouTube and paste the link.");
+    const { rows: [m] } = await q("insert into media (mime, data, by_user, size) values ($1, ''::bytea, $2, $3) returning id", [mime === "video/x-m4v" ? "video/mp4" : mime, c.user.id, size]);
+    return { id: m.id, part: VIDEO_PART };
+  },
+  "POST admin/media/video-part": async c => {
+    requireTeam(c);
+    const id = str(c.body.id, 40), n = parseInt(c.body.n, 10);
+    if (!/^[0-9a-f-]{36}$/.test(id) || !(n >= 0 && n < 100)) fail(400, "Invalid piece.");
+    const buf = Buffer.from(String(c.body.data || ""), "base64");
+    if (!buf.length || buf.length > VIDEO_PART) fail(400, "Invalid piece.");
+    const { rows: [m] } = await q("select by_user, parts from media where id = $1", [id]);
+    if (!m || m.by_user !== c.user.id || m.parts) fail(404, "Upload not found. Start again.");
+    await q("insert into media_parts (media_id, n, data) values ($1, $2, $3) on conflict (media_id, n) do update set data = excluded.data", [id, n, buf]);
+    return { ok: true };
+  },
+  "POST admin/media/video-done": async c => {
+    requireTeam(c);
+    const id = str(c.body.id, 40);
+    const { rows: [m] } = await q("select by_user, size from media where id = $1", [id]);
+    if (!m || m.by_user !== c.user.id) fail(404, "Upload not found.");
+    const { rows: [p] } = await q("select count(*)::int as n, coalesce(sum(length(data)), 0)::bigint as bytes from media_parts where media_id = $1", [id]);
+    if (+p.bytes !== +m.size) fail(400, "Part of the video didn't arrive. Try again on Wi-Fi.");
+    await q("update media set parts = $2 where id = $1", [id, p.n]);
+    return { url: "/api/media?id=" + id };
+  },
+
   "GET media": async c => {
     const id = new URL(c.req.url, "http://localhost").searchParams.get("id") || "";
     if (!/^[0-9a-f-]{36}$/.test(id)) fail(404, "Not found.");
+    const { rows: [v] } = await q("select mime, parts, size from media where id = $1", [id]);
+    if (!v) fail(404, "Not found.");
+    if (v.parts) {
+      // A video: served in byte ranges (what phones and browsers ask for), one stored piece at most per answer.
+      const size = +v.size, rng = String(c.req.headers.range || "").match(/bytes=(\d*)-(\d*)/), dl = /[?&]download=1/.test(c.req.url);
+      let start = rng && rng[1] !== "" ? +rng[1] : 0, end = rng && rng[2] !== "" ? +rng[2] : size - 1;
+      if (rng && rng[1] === "" && rng[2] !== "") { start = Math.max(0, size - +rng[2]); end = size - 1; }
+      if (start >= size) { c.res.statusCode = 416; c.res.setHeader("Content-Range", "bytes */" + size); c.res.end(); return RAW; }
+      const n0 = Math.floor(start / VIDEO_PART);
+      end = Math.min(end, size - 1, (n0 + 1) * VIDEO_PART - 1);
+      c.res.setHeader("Accept-Ranges", "bytes");
+      c.res.setHeader("Content-Type", v.mime);
+      c.res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      if (dl) c.res.setHeader("Content-Disposition", `attachment; filename="peninsula-video.${v.mime === "video/quicktime" ? "mov" : v.mime === "video/webm" ? "webm" : "mp4"}"`);
+      if (!rng && !dl) { c.res.statusCode = 200; c.res.setHeader("Content-Length", size);
+        for (let n = 0; n < v.parts; n++) { const { rows: [pp] } = await q("select data from media_parts where media_id = $1 and n = $2", [id, n]); if (pp) c.res.write(pp.data); }
+        c.res.end(); return RAW; }
+      if (dl && !rng) { c.res.statusCode = 200; c.res.setHeader("Content-Length", size);
+        for (let n = 0; n < v.parts; n++) { const { rows: [pp] } = await q("select data from media_parts where media_id = $1 and n = $2", [id, n]); if (pp) c.res.write(pp.data); }
+        c.res.end(); return RAW; }
+      const { rows: [pp] } = await q("select data from media_parts where media_id = $1 and n = $2", [id, n0]);
+      if (!pp) fail(404, "Not found.");
+      const off = start - n0 * VIDEO_PART, chunk = pp.data.subarray(off, off + (end - start + 1));
+      c.res.statusCode = 206; c.res.setHeader("Content-Range", `bytes ${start}-${start + chunk.length - 1}/${size}`); c.res.setHeader("Content-Length", chunk.length);
+      c.res.end(chunk); return RAW;
+    }
     const { rows: [m] } = await q("select mime, data from media where id = $1", [id]);
     if (!m) fail(404, "Not found.");
     c.res.statusCode = 200;
