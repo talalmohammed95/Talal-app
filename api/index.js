@@ -1283,6 +1283,8 @@ const routes = {
     await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Owner lookup for unit ${str(r.data.unit, 20)} (${cand.length} found)`]);
     return { candidates: cand, contacts: n.n };
   },
+  // A line in the activity log from the app (e.g. "Sent Places to see to Mr Khalid").
+  "POST team/activity": async c => { requireStaff(c); const t = str(c.body.text, 200); if (t) await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, t]); return { ok: true }; },
   "GET admin/owner-report": async c => { requireStaff(c); if (!seesAll(c.user)) fail(403, "Only the admin sees this report."); return await ownerReport(); },
   // The market report behind a price approval (or any home): the last 3 DXB Interact deals like it and the
   // lowest / average / highest asking prices in the same building. For the admin, the CEO and the home's own agent.

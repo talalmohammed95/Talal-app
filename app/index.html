@@ -1114,6 +1114,8 @@ body:not([data-role="admin"]):not([data-role="ceo"]) .boss-only{display:none!imp
 .wkn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.wkn span{font-size:12px;color:var(--muted)}.wkbar{height:7px;border-radius:5px;background:var(--line);overflow:hidden}.wkbar i{display:block;height:100%;background:var(--accent);border-radius:5px}
 .wkc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}.wkc b{color:var(--fg)}.wkc .ok b{color:var(--good)}.wkc .mid b{color:var(--warn)}.wkc .low b{color:var(--bad)}
 .teamsec{margin:22px 0 10px}
+.plc h3{display:flex;align-items:center;gap:6px;margin:0}.plc .lede{margin:4px 0 10px}.plcf{display:flex;gap:8px;flex-wrap:wrap}.plcf input{flex:1 1 200px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:11px 12px;font:inherit;font-size:16px}.plc .actions{margin-top:8px}
+.clog{display:flex;align-items:center;gap:4px;color:var(--good)!important}.clog svg{width:13px;height:13px}
 .mu-card.new{border-left-color:var(--good)}.mu-card.flash{box-shadow:0 0 0 3px var(--accent)}.mu-miss{display:flex;flex-wrap:wrap;gap:5px}
 .mu-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mu-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.mu-f.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
 .mu-f input,.mu-f select{border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:9px 10px;font:inherit;font-size:16px}
@@ -2371,9 +2373,9 @@ async function loadListings(){if(!SRV||!isTeam())return;
 /* ---------------- Dashboard ---------------- */
 const today=()=>new Date().toISOString().slice(0,10);
 const isDue=c=>c.follow&&c.follow<=today()&&c.status!=="Closed"&&c.status!=="Lost";
-function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",bestHTML()+c3dCard())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamMissingHTML()+winsHTML()+myRemindersHTML()+newuStrip())}return}renderTeamDash();
+function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",bestHTML()+c3dCard())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamMissingHTML()+winsHTML()+myRemindersHTML()+placesCardHTML()+newuStrip())}return}renderTeamDash();
   const myl=renderMyListings();if(myl){const r=$("#dash").children[0];if(r)r.insertAdjacentHTML("afterend",myl);else $("#dash").insertAdjacentHTML("afterbegin",myl)}
-  $("#dash").insertAdjacentHTML("afterbegin",teamHero()+apprBanner()+teamMissingHTML()+winsHTML()+myRemindersHTML()+myUnitsMissingHTML()+newuStrip()+unitLookupHTML()+bestHTML()+c3dCard()+(isAdmin?weeklyPanel()+visitorsPanel():"")+myTasksHTML()+towerTodoHTML()+pushSlot()+leadsHTML())}
+  $("#dash").insertAdjacentHTML("afterbegin",teamHero()+apprBanner()+teamMissingHTML()+winsHTML()+myRemindersHTML()+placesCardHTML()+myUnitsMissingHTML()+newuStrip()+unitLookupHTML()+bestHTML()+c3dCard()+(isAdmin?weeklyPanel()+visitorsPanel():"")+myTasksHTML()+towerTodoHTML()+pushSlot()+leadsHTML())}
 // The top achiever: first in the team ranking (online, then units), once they have a unit.
 let topPub=null;
 async function loadTop(){try{topPub=(await api("public/top")).top}catch(e){}}
@@ -2447,7 +2449,8 @@ function clientRow(c){
   return `<div class="crow"><div style="min-width:0"><h3>${esc(c.name)} <span class="pill st">${esc(c.status)}</span></h3>
     <div class="meta">${esc(c.intent)}${c.beds!==""&&c.beds!=null?" · "+TYPE[+c.beds]:""}${c.budget?" · up to "+aed(c.budget):""}${c.phone?" · "+esc(c.phone):""}</div>
     <div class="meta">${c.follow?`<span class="${isDue(c)?"due":""}">Follow up ${esc(c.follow)}</span> · `:""}${(c.short||[]).length} saved offers · ${matches(c).length} matching offers</div></div>
-    <div class="actions"><button class="btn" data-cid="${esc(c.id)}" data-act="match">Show matches</button><button class="btn" data-cid="${esc(c.id)}" data-act="load">Open shortlist</button><button class="btn" data-cid="${esc(c.id)}" data-act="edit">Edit</button></div></div>`;
+    ${(c.log||[]).length?`<div class="meta clog">${c.log.slice(-3).reverse().map(l=>`${ic("check")}${esc(l.what)} sent ${esc(dShort(String(l.at).slice(0,10)))}`).join(" · ")}</div>`:""}
+    <div class="actions"><button class="btn" data-places="${esc(c.phone||"")}" data-pcid="${esc(c.id)}">${ic("share")}Places to see</button><button class="btn" data-cid="${esc(c.id)}" data-act="match">Show matches</button><button class="btn" data-cid="${esc(c.id)}" data-act="load">Open shortlist</button><button class="btn" data-cid="${esc(c.id)}" data-act="edit">Edit</button></div></div>`;
 }
 function renderClients(){
   const key=c=>(c.status==="Closed"||c.status==="Lost")?"9":(c.follow||"8");
@@ -5233,6 +5236,22 @@ function weekHTML(){if(!perf||!perf.agents)return"";const s0=wkStart(WK_OFF),s1=
         <div class="wkc"><span><b>${r.w.added}</b> added ${arr(r.w.added,r.p.added)}</span><span><b>${r.w.online}</b> online ${arr(r.w.online,r.p.online)}</span><span><b>${r.w.view}</b> viewings ${arr(r.w.view,r.p.view)}</span><span><b>${r.a.listings||0}</b> units · <b>${r.a.online||0}</b> live</span>${isAdmin||isCEO()?`<span class="${r.complete>=80?"ok":r.complete>=40?"mid":"low"}"><b>${r.complete}%</b> complete${r.miss?" · "+r.miss+" to finish":""}</span>`:""}</div></div></div>`).join("")}</div>
     <p class="src">Arrows compare with the week before. Complete means real photos, a video and every detail filled.</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(!b)return;WK_OFF=Math.max(0,WK_OFF+ +b.dataset.wk);const w=$("#wkp");if(w)w.outerHTML=weekHTML()});
+/* ---------------- Places to see: the community guide for clients, sent as a link ---------------- */
+const placesLink=()=>location.origin+"/places/?a="+encodeURIComponent(myKey()||"talal");
+const placesMsg=name=>`Hello${name?" "+greetOf(name):""}, this is ${firstName((meInfo&&meInfo.name)||"")||"your agent"} from Orla Properties. Here are our favourite places in the Peninsula community, a few minutes from your future home: Spinneys, Black Sheep Coffee, Halfcup and a short walk before your viewing.\n\n${placesLink()}`;
+function placesCardHTML(){if(!SRV||!isTeam())return"";return `<div class="panel plc" id="plc"><div class="plch"><div><h3>${ic("star")}Places to see</h3><p class="lede">Our guide to the community for your clients: Spinneys, Black Sheep, Halfcup and a short walk before the viewing, with your name and WhatsApp.</p></div></div>
+  <div class="plcf"><input id="plc-ph" type="tel" inputmode="tel" placeholder="Client's phone, e.g. +971 50 123 4567" autocomplete="off"><button class="btn primary" type="button" data-places-go>${ic("chat")}Send on WhatsApp</button></div>
+  <div class="actions"><button class="btn sm" type="button" data-places-copy>${ic("copy")}Copy link</button><a class="btn sm ghost" href="${esc(placesLink())}" target="_blank" rel="noopener">${ic("eye")}Preview</a></div></div>`}
+function placesSend(phone,name,cid){const d=String(phone||"").replace(/[^0-9]/g,"");if(d.length<7){toast("Type the client's phone with the country code");return false}
+  window.open(waTo(d,placesMsg(name)),"_blank","noopener");
+  // Kept on the client: what was sent and when.
+  const c=cid?clients.find(x=>x.id===cid):clients.find(x=>String(x.phone||"").replace(/\D/g,"").slice(-9)===d.slice(-9));
+  if(c){c.log=(c.log||[]).concat([{what:"Places to see",at:new Date().toISOString()}]).slice(-20);persist();try{renderClients()}catch(e){}}
+  try{api("team/activity",{text:"Sent Places to see"+(c?" to "+c.name:"")}).catch(()=>{})}catch(e){}
+  toast(c?"WhatsApp is opening · saved on "+c.name:"WhatsApp is opening");return true}
+document.addEventListener("click",async e=>{const g=e.target.closest("[data-places-go]");if(g){placesSend($("#plc-ph").value);return}
+  if(e.target.closest("[data-places-copy]")){try{await navigator.clipboard.writeText(placesMsg(""));toast("Message and link copied")}catch(x){prompt("Copy:",placesLink())}return}
+  const b=e.target.closest("[data-places]");if(b){const c=clients.find(x=>x.id===b.dataset.pcid);if(!b.dataset.places){toast("Add the client's phone first (Edit)");return}placesSend(b.dataset.places,c&&c.name,b.dataset.pcid)}});
 /* ---------------- New on the team ---------------- */
 let NEWU=[],NEWU_PENDING=true;
 async function loadNewUnits(){if(!SRV||!isTeam())return;try{NEWU=(await api("team/new-units?days=7")).items||[]}catch(e){NEWU=[]}}
