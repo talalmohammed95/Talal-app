@@ -1116,6 +1116,7 @@ body:not([data-role="admin"]):not([data-role="ceo"]) .boss-only{display:none!imp
 .teamsec{margin:22px 0 10px}
 body.easy #f-more,body.easy #f-q,body.easy #f-sort,body.easy #f-chips,body.easy .repbar,body.easy #focushero{display:none!important}
 body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;line-height:1.25}body.easy .oc-price b{font-size:22px}body.easy .oc-loc,body.easy .oc-tags{display:none}body.easy .ocard .un-v,body.easy .ocard .un-f{display:none!important}body.easy .ocard{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;overflow:hidden}body.easy .ocard .oc-ph{width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/10!important;border-radius:0!important;margin:0!important;flex:none!important}body.easy .ocard .oc-ph img{width:100%!important;height:100%!important;object-fit:cover}body.easy .ocard .oc-main{padding:14px 16px 16px!important}body.easy .oc-specs span:nth-child(n+3){display:none}body.easy .ocard{padding-bottom:4px}
+.ucl h4{display:flex;align-items:center;gap:6px}.ucl .src{margin:8px 0 2px}.ucr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.ucr>div:first-child{display:flex;flex-direction:column;min-width:0;flex:1 1 180px}.ucr span{font-size:12.5px;color:var(--muted)}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.act{display:flex;flex-direction:column;gap:10px;padding:0;overflow:hidden}.actimg img{width:100%;aspect-ratio:16/7;object-fit:cover;display:block}.actb{padding:0 16px 16px}.act h3{margin:0}.act .lede{margin:4px 0 10px}.act .actions{margin-top:8px}
 .plc h3{display:flex;align-items:center;gap:6px;margin:0}.plc .lede{margin:4px 0 10px}.plcf{display:flex;gap:8px;flex-wrap:wrap}.plcf input{flex:1 1 200px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:11px 12px;font:inherit;font-size:16px}.plc .actions{margin-top:8px}
 .clog{display:flex;align-items:center;gap:4px;color:var(--good)!important}.clog svg{width:13px;height:13px}
@@ -2169,6 +2170,7 @@ function renderDetail(){
       ${isTeam()?towerBar(o):""}
       ${(isAdmin||isCEO())&&o.priceReview&&o.priceReview.status==="pending"?reviewTop(o):""}
       ${isTeam()&&o.priceReview?reviewBox(o):""}
+      ${isTeam()?unitClientsHTML(o):""}
       ${isTeam()?`<div class="qbar">${(o.mine||o.listingId)&&SRV?`<button class="btn primary" data-media="l.${esc(o.listingId||o.id)}">${ic("plus")}Photos & video</button><button class="btn" data-qa="edit" data-id="${esc(o.listingId||o.id)}">${ic("pen")}Edit listing</button>`:""}<button class="btn" data-qa="dl" data-id="${esc(o.id)}">${ic("download")}Download ${photosOf(o).length>1?"all "+photosOf(o).length+" photos":"photo"}</button>${o.video?`<a class="btn" href="${esc(o.video)}&download=1" download>${ic("download")}Download the video</a>`:""}${shareable(o)?`<button class="btn" data-share-unit="${o.listingId||o.mine?"listing":"offer"}" data-id="${esc(o.listingId||o.id)}">${ic("share")}Share</button>`:""}</div>`:""}
       ${isTeam()?planBlock((()=>{const p=planOf(o);return p&&p.t==="f"?{u:imgSrc(p.k),c:p.c,type:p.c.replace(/^Floor plan · /,"").split(" · ")[0],mark:p.mark}:null})(),o.unit,o.id):""}
       ${tourCard(o)}
@@ -5275,6 +5277,20 @@ function placesSend(phone,name,cid){const d=String(phone||"").replace(/[^0-9]/g,
 document.addEventListener("click",async e=>{const g=e.target.closest("[data-places-go]");if(g){placesSend($("#plc-ph").value);return}
   if(e.target.closest("[data-places-copy]")){try{await navigator.clipboard.writeText(placesMsg(""));toast("Message and link copied")}catch(x){prompt("Copy:",placesLink())}return}
   const b=e.target.closest("[data-places]");if(b){const c=clients.find(x=>x.id===b.dataset.pcid);if(!b.dataset.places){toast("Add the client's phone first (Edit)");return}actSend("places",b.dataset.places,c&&c.name,b.dataset.pcid);try{renderClients()}catch(x){}}});
+/* ---------------- On each home: the people to call for a viewing ---------------- */
+// Requests sent from the website for this home, and the agent's own clients who saved it or whose wishes fit it.
+function unitClientsHTML(o){const id=o.id,lid=o.listingId||"",R=(leads||[]).filter(l=>!l.done&&(l.offer_id===id||(lid&&l.offer_id===lid))).slice(0,6);
+  const C=(clients||[]).filter(c=>c.phone&&c.status!=="Closed"&&((c.short||[]).includes(id)||(()=>{try{return matches(c).some(x=>x.id===id)}catch(e){return false}})())).slice(0,8);
+  if(!R.length&&!C.length)return"";
+  const row=(nm,ph,sub,k,cid)=>`<div class="ucr"><div><b>${esc(nm||"Client")}</b><span>${esc(sub)}</span></div><div class="actions"><button type="button" class="btn sm primary" data-uc-wa="${esc(ph)}" data-uc-name="${esc(nm||"")}" ${cid?`data-uc-cid="${esc(cid)}"`:""}>${ic("chat")}Viewing</button><a class="btn sm" href="tel:${esc(String(ph).replace(/[^0-9+]/g,""))}">${ic("phone")}Call</a></div></div>`;
+  return `<div class="dsec ucl"><h4>${ic("users")}People to invite for a viewing</h4>
+    ${R.length?`<p class="src">Asked about this home on the website</p>`+R.map(l=>row(l.name,l.phone||"",[l.kind==="viewing"?"Wants a viewing"+(l.day?" · "+l.day+(l.slot?" "+l.slot:""):""):"Asked for details",l.phone||"no phone",dShort(String(l.at).slice(0,10))].filter(Boolean).join(" · "),"lead")).join(""):""}
+    ${C.length?`<p class="src">Your clients who match</p>`+C.map(c=>row(c.name,c.phone,[(c.short||[]).includes(id)?"Saved this home":"Fits: "+[c.intent,c.beds!==""&&c.beds!=null?TYPE[+c.beds]:"",c.budget?"up to "+aed(c.budget):""].filter(Boolean).join(", "),c.phone,(c.log||[]).length?"last: "+c.log[c.log.length-1].what:""].filter(Boolean).join(" · "),"client",c.id)).join(""):""}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-uc-wa]");if(!b)return;const o=all().find(x=>x.id===state.sel);if(!o)return;const ph=b.dataset.ucWa;if(String(ph).replace(/\D/g,"").length<7){toast("No phone number for this person");return}
+  const nm=b.dataset.ucName,me=firstName((meInfo&&meInfo.name)||"")||"your agent",price=o.deal==="rent"||rentFirst(o)?aed(o.rent)+" a year":aed(o.price);
+  window.open(waTo(ph,`Hi${nm?" "+greetOf(nm):""}, this is ${me}, the specialist of Peninsula. 😊 I have a home that fits what you're looking for: ${unitName(o,false)}, ${price}.\n\n${homeLink(o)}\n\nWhen would suit you for a viewing?`),"_blank","noopener");
+  const c=b.dataset.ucCid&&clients.find(x=>x.id===b.dataset.ucCid);if(c){c.log=(c.log||[]).concat([{what:"Viewing invite: "+unitName(o,false),at:new Date().toISOString()}]).slice(-20);persist()}
+  api("team/activity",{text:"Viewing invite sent"+(nm?" to "+nm:"")+" for "+unitName(o,false)}).catch(()=>{});toast("WhatsApp is opening")});
 /* ---------------- New on the team ---------------- */
 let NEWU=[],NEWU_PENDING=true;
 async function loadNewUnits(){if(!SRV||!isTeam())return;try{NEWU=(await api("team/new-units?days=7")).items||[]}catch(e){NEWU=[]}}
