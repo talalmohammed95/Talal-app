@@ -1105,6 +1105,15 @@ body:not([data-role="admin"]):not([data-role="ceo"]) .boss-only{display:none!imp
 .apprban{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--warn);background:var(--warn-soft);color:inherit;cursor:pointer;font:inherit}.apprban>div{flex:1;display:flex;flex-direction:column}.apprban span{font-size:13px;color:var(--muted)}.apprban>svg{width:24px;height:24px;color:var(--warn)}
 .apprhead h1{display:flex;align-items:center;gap:8px;margin:0}.apprhead .lede{margin:4px 0 14px}.apprnone{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.apprnone span{color:var(--muted);font-size:13px;flex-basis:100%}
 .aprd{display:flex;flex-direction:column;gap:3px;padding:8px 0;border-top:1px solid var(--line)}.aprd>span{font-size:12.5px;color:var(--muted)}
+.wkp .wkh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.wkp h2{margin:2px 0 8px}.wknav{display:flex;gap:6px}.wknav .btn{min-width:38px;justify-content:center;font-size:18px}
+.wkt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wkt>div{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column}.wkt b{font-size:24px}.wkt span{font-size:12px;color:var(--muted)}
+@media(max-width:560px){.wkt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wk-up,.wk-dn,.wk-eq{font-style:normal;font-weight:800;font-size:11px;margin-left:3px}.wk-up{color:var(--good)}.wk-dn{color:var(--bad)}.wk-eq{color:var(--faint)}
+.wkbest{display:flex;align-items:center;gap:6px;margin:10px 0 4px;font-size:14px}.wkbest svg{width:16px;height:16px;color:var(--accent)}
+.wkrows{display:flex;flex-direction:column}.wkr{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.wkr img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.wkm{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.wkn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.wkn span{font-size:12px;color:var(--muted)}.wkbar{height:7px;border-radius:5px;background:var(--line);overflow:hidden}.wkbar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.wkc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}.wkc b{color:var(--fg)}.wkc .ok b{color:var(--good)}.wkc .mid b{color:var(--warn)}.wkc .low b{color:var(--bad)}
+.teamsec{margin:22px 0 10px}
 .mu-card.new{border-left-color:var(--good)}.mu-card.flash{box-shadow:0 0 0 3px var(--accent)}.mu-miss{display:flex;flex-wrap:wrap;gap:5px}
 .mu-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mu-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.mu-f.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
 .mu-f input,.mu-f select{border-radius:10px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:9px 10px;font:inherit;font-size:16px}
@@ -3613,8 +3622,9 @@ async function renderTeam(){const el=$("#team");if(!SRV){el.innerHTML='<div clas
   const plats=(on,attr)=>`<div class="plats">${platBoxes(on,attr)}</div>`;
   const offRow=o=>`<div class="ochk" data-off="${esc(o.id)}"><div><b>${isAdmin&&AGENTS[o.agent]?esc(AGENTS[o.agent].name.split(" ")[0])+" · ":""}${unitNameHTML(o)}${extraTitle(o)?" · "+esc(extraTitle(o)):""}</b><span class="s">${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${isOnline(o,g)?" · counts towards the goal":""}</span></div>${plats(o.online,"data-otog")}</div>`;
   const own=mine.filter(m=>m);
-  if(isAdmin)setTimeout(umissLoad,0);
-  el.innerHTML=(isAdmin?'<div id="umiss"></div>'+phBoardHTML():"")+starsBoard()+`<div class="gband"><div><p class="kick">Goal until ${esc(dl)}</p><h2>${g.target} listings each, live on ${esc(plist)}</h2><p>A listing counts once it's online on every platform. ${tp.daysLeft} days left.</p>
+  // Performance first (this week by agent), then the competition, the goal and the ranking; what's missing comes last.
+  if(isAdmin)setTimeout(()=>{if(!el.querySelector("#umiss"))el.insertAdjacentHTML("beforeend",'<h2 class="teamsec">What\'s missing</h2><div id="umiss"></div>'+phBoardHTML());umissLoad()},0);
+  el.innerHTML=weekHTML()+starsBoard()+`<div class="gband"><div><p class="kick">Goal until ${esc(dl)}</p><h2>${g.target} listings each, live on ${esc(plist)}</h2><p>A listing counts once it's online on every platform. ${tp.daysLeft} days left.</p>
       <div class="gbar" aria-label="Team progress"><i style="width:${Math.min(100,tot/goalT*100)}%"></i><em style="left:${tf*100}%" title="Where we should be today"></em></div><p style="margin-top:8px;font-size:13px">${tot} of ${goalT} for the team · the white line is where we should be today (${tp.expected})</p></div>
     <div class="gstats"><div><b class="num">${tot}</b><span>online on every platform</span></div><div><b class="num">${Math.max(0,goalT-tot)}</b><span>still to go</span></div><div><b class="num">${wk}</b><span>went live this week</span></div></div></div>
   <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h2>Ranking</h2><p class="lede">From ${esc(new Date(g.start).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"}))} to today. Units for sale or rent count in both columns.</p></div>
@@ -5200,6 +5210,29 @@ function mediaSheet(key){const h=mediaFind(key);if(!h){toast("This home isn't un
 document.addEventListener("click",e=>{const b=e.target.closest("[data-media]");if(!b)return;e.preventDefault();mediaSheet(b.dataset.media)});
 // The link from WhatsApp: open the home's Photos & video once the agent is signed in.
 setInterval(()=>{let k=null;try{k=sessionStorage.getItem("orla.media")}catch(e){}if(!k||!SRV||!isTeam()||!OFFERS.length)return;try{sessionStorage.removeItem("orla.media")}catch(e){}show("mine");setTimeout(()=>mediaSheet(k),300)},1000);
+/* ---------------- Team: this week's performance by agent ---------------- */
+let WK_OFF=0;
+const wkStart=off=>{const d=new Date(Date.now()+4*3600e3);d.setUTCHours(0,0,0,0);const dow=(d.getUTCDay()+6)%7;return new Date(d.getTime()-(dow+7*off)*864e5)};
+const inWk=(t,s)=>{const x=Date.parse(t)+4*3600e3;return x>=s.getTime()&&x<s.getTime()+7*864e5};
+function weekHTML(){if(!perf||!perf.agents)return"";const s0=wkStart(WK_OFF),s1=wkStart(WK_OFF+1),fmtD=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+  const cnt=(a,k,s)=>(a[k]||[]).filter(t=>inWk(t,s)).length;
+  const rows=perf.agents.filter(a=>AGENTS[a.key]).map(a=>{const w={added:cnt(a,"addedDates",s0),online:cnt(a,"onlineDates",s0),view:cnt(a,"viewingDates",s0)},p={added:cnt(a,"addedDates",s1),online:cnt(a,"onlineDates",s1),view:cnt(a,"viewingDates",s1)};
+    let miss=0,tot=a.listings||0;try{miss=tmUnits(a.key).length}catch(e){}
+    const score=w.added*3+w.online*2+w.view,prev=p.added*3+p.online*2+p.view,last=[...(a.addedDates||[]),...(a.onlineDates||[]),...(a.viewingDates||[])].sort().pop();
+    return {a,w,p,score,prev,complete:tot?Math.max(0,Math.round((tot-Math.min(tot,miss))/tot*100)):0,miss,tot,last}}).sort((x,y)=>y.score-x.score||y.a.online-x.a.online);
+  const T=k=>rows.reduce((t,r)=>t+r.w[k],0),TP=k=>rows.reduce((t,r)=>t+r.p[k],0),max=Math.max(1,...rows.map(r=>r.score));
+  const arr=(n,o)=>n>o?`<i class="wk-up">▲ ${n-o}</i>`:n<o?`<i class="wk-dn">▼ ${o-n}</i>`:`<i class="wk-eq">=</i>`;
+  const ago=t=>{if(!t)return"no activity yet";const d=Math.floor((Date.now()-Date.parse(t))/864e5);return d<1?"active today":d===1?"active yesterday":"last active "+d+" days ago"};
+  const best=rows[0]&&rows[0].score?rows[0]:null;
+  return `<div class="panel wkp" id="wkp"><div class="wkh"><div><p class="kick">Team performance</p><h2>${WK_OFF?"Week of ":"This week · "}${fmtD(s0)} – ${fmtD(new Date(s0.getTime()+6*864e5))}</h2></div>
+      <div class="wknav"><button class="btn sm" data-wk="1" aria-label="Previous week">‹</button><button class="btn sm" data-wk="-1" aria-label="Next week" ${WK_OFF?"":"disabled"}>›</button></div></div>
+    <div class="wkt"><div><b class="num">${T("added")}</b><span>units added ${arr(T("added"),TP("added"))}</span></div><div><b class="num">${T("online")}</b><span>went online ${arr(T("online"),TP("online"))}</span></div><div><b class="num">${T("view")}</b><span>viewings ${arr(T("view"),TP("view"))}</span></div><div><b class="num">${rows.reduce((t,r)=>t+(r.a.deals||0),0)}</b><span>deals so far</span></div></div>
+    ${best?`<p class="wkbest">${ic("star")}<b>${esc(firstName(best.a.name))}</b> leads the week: ${best.w.added} added, ${best.w.online} online, ${best.w.view} viewing${best.w.view===1?"":"s"}.</p>`:`<p class="src">No activity recorded ${WK_OFF?"that":"this"} week yet.</p>`}
+    <div class="wkrows">${rows.map(r=>`<div class="wkr"><img src="${esc(agentPhotoOf(r.a.key,r.a.name))}" alt=""><div class="wkm"><div class="wkn"><b>${esc(firstName(r.a.name))}</b><span>${esc(ago(r.last))}</span></div>
+        <div class="wkbar"><i style="width:${Math.round(r.score/max*100)}%"></i></div>
+        <div class="wkc"><span><b>${r.w.added}</b> added ${arr(r.w.added,r.p.added)}</span><span><b>${r.w.online}</b> online ${arr(r.w.online,r.p.online)}</span><span><b>${r.w.view}</b> viewings ${arr(r.w.view,r.p.view)}</span><span><b>${r.a.listings||0}</b> units · <b>${r.a.online||0}</b> live</span>${isAdmin||isCEO()?`<span class="${r.complete>=80?"ok":r.complete>=40?"mid":"low"}"><b>${r.complete}%</b> complete${r.miss?" · "+r.miss+" to finish":""}</span>`:""}</div></div></div>`).join("")}</div>
+    <p class="src">Arrows compare with the week before. Complete means real photos, a video and every detail filled.</p></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(!b)return;WK_OFF=Math.max(0,WK_OFF+ +b.dataset.wk);const w=$("#wkp");if(w)w.outerHTML=weekHTML()});
 /* ---------------- New on the team ---------------- */
 let NEWU=[],NEWU_PENDING=true;
 async function loadNewUnits(){if(!SRV||!isTeam())return;try{NEWU=(await api("team/new-units?days=7")).items||[]}catch(e){NEWU=[]}}
