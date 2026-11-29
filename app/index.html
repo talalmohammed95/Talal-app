@@ -1040,6 +1040,7 @@ body.visitor #a2hs{display:none}@media(max-width:480px){body.visitor #theme-togg
 .ocard{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;margin:0 0 10px;color:var(--fg);font:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
 .ocard:hover{border-color:var(--line-strong,var(--muted));transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.07)}.ocard[aria-current="true"]{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary) inset}
 @media(min-width:700px){.ocard{grid-template-columns:150px minmax(0,1fr)}}
+.cvid{width:100%;height:100%;object-fit:cover;display:block;background:#111}.cvid-b{position:absolute;left:6px;bottom:6px;display:inline-flex;gap:3px;align-items:center;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}.cvid-b .ic{width:11px;height:11px}.hph .cvid,.bestimg .cvid{position:absolute;inset:0}.lst-video{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#000}
 .oc-ph{position:relative;border-radius:13px;overflow:hidden;background:var(--sunk,#eee);aspect-ratio:1/1;align-self:start}.oc-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .oc-b{position:absolute;left:7px;top:7px;background:rgba(20,18,16,.78);color:#fff;font:800 12px var(--display,inherit);padding:3px 7px;border-radius:8px;letter-spacing:.02em}
 .oc-real{position:absolute;left:7px;bottom:7px;background:rgba(255,255,255,.92);color:#1C1A18;font-weight:700;font-size:10.5px;padding:3px 7px;border-radius:999px}
@@ -1865,7 +1866,7 @@ function cardHTML(o,cur){const ph=photosOf(o)[0],x=o.x||{},a=agentOf(o),team=isT
   const specs=[o.size?[ic("calc"),fmt(o.size)+" sq ft"]:null,known(o.view)?[ic("eye"),shortView(o.view)]:null,/furnish|fitted|upgraded/i.test(fu)?[ic("home"),fu.replace(/^(\w)/,c=>c.toUpperCase()).slice(0,26)]:null,/\d/.test(ba)?[ic("water"),ba.replace(/\s*\+.*/,"")+" bath"+(parseInt(ba)>1?"s":"")]:null].filter(Boolean).slice(0,3);
   const own=team&&offerGroup(o)===0,who=own?"Your listing":"Listed by "+firstName(a.name||"");
   return `<button class="ocard" data-id="${esc(o.id)}" aria-current="${cur}">
-    <div class="oc-ph"><img loading="lazy" src="${esc(imgSrc(ph.k,true))}" alt=""><span class="oc-b">P${o.b}${team&&o.tower&&hasTowers(o.b)?esc(o.tower):""}</span>${hasRealPhotos(o)?'<span class="oc-real">Real photos</span>':""}</div>
+    <div class="oc-ph">${coverHTML(o,ph,true)}<span class="oc-b">P${o.b}${team&&o.tower&&hasTowers(o.b)?esc(o.tower):""}</span>${hasRealPhotos(o)?'<span class="oc-real">Real photos</span>':""}</div>
     <div class="oc-main">
       <div class="oc-top"><span class="oc-deal ${deal[0]}">${deal[1]}</span>${starred.has(o.id)?'<span class="oc-star" aria-label="Shortlisted">★</span>':""}</div>
       <h3>${unitNameHTML(o)}</h3>
@@ -1891,8 +1892,8 @@ function filtered(){
   const S={"best":(a,b)=>((hasRealPhotos(b)?4:0)+(b.plan?1:0)+(b.x&&b.x.value==="below"?2:0))-((hasRealPhotos(a)?4:0)+(a.plan?1:0)+(a.x&&a.x.value==="below"?2:0))||pk(a)-pk(b),"price-asc":(a,b)=>pk(a)-pk(b),"price-desc":(a,b)=>pk(b)-pk(a),"size-desc":(a,b)=>(b.size||0)-(a.size||0),"bld":(a,b)=>a.b-b.b||a.beds-b.beds,
     "psf-asc":(a,b)=>((a.x.psf||a.x.rpsf)??Infinity)-((b.x.psf||b.x.rpsf)??Infinity),"yield-desc":(a,b)=>(b.x.gy??-1)-(a.x.gy??-1),"value":(a,b)=>(a.x.ref??9)-(b.x.ref??9),"newest":(a,b)=>(Date.parse(b.x.listed||0)||0)-(Date.parse(a.x.listed||0)||0),"dom-desc":(a,b)=>(b.x.dom??-1)-(a.x.dom??-1)};
   l.sort(S[state.sort]||S["price-asc"]);
-  if(isTeam()){const g=offerGroup,f=myFocus();return l.map((o,i)=>[o,i]).sort((a,b)=>focusRank(a[0],f)-focusRank(b[0],f)||g(a[0])-g(b[0])||a[1]-b[1]).map(x=>x[0])}
-  return l;
+  if(isTeam()){const g=offerGroup,f=myFocus();return l.map((o,i)=>[o,i]).sort((a,b)=>mediaRank(a[0])-mediaRank(b[0])||focusRank(a[0],f)-focusRank(b[0],f)||g(a[0])-g(b[0])||a[1]-b[1]).map(x=>x[0])}
+  return l.map((o,i)=>[o,i]).sort((a,b)=>mediaRank(a[0])-mediaRank(b[0])||a[1]-b[1]).map(x=>x[0]);
 }
 // Each agent's buildings: their stock shows these first (Talal P3; Giulia P1 and P2; Blendjana P4; Liubov P5 and duplexes).
 const FOCUS_DEFAULT={talal:[3],giulia:[1,2],blendjana:[4],love:[5,"duplex"]};
@@ -3215,6 +3216,11 @@ const mediaOf=o=>{let l=photosOf(o);const p=planOf(o);
   if(+o.b===4&&String(o.tower||"").toUpperCase()==="B"){const have=new Set(l.map(x=>x.k));l=l.concat(MEDIA.p4b.filter(x=>!have.has(x[0])).map(toItem))}
   return p?l.concat([p]):l};
 const hasRealPhotos=o=>photosOf(o).some(p=>p.t==="p");
+/* Real photos first, then homes with only a real video (the video is the cover), then developer renders. */
+const videoFirst=o=>!!o.video&&!hasRealPhotos(o);
+const mediaRank=o=>hasRealPhotos(o)?0:o.video?1:2;
+function coverHTML(o,ph,small,alt){if(videoFirst(o))return `<video class="cvid" src="${esc(o.video)}#t=0.5" muted playsinline preload="metadata" aria-label="Video of this home"></video><span class="cvid-b">${ic("play")}Video</span>`;
+  return ph?`<img loading="lazy" src="${esc(imgSrc(ph.k,small))}" alt="${esc(alt||"")}">`:""}
 const KIND={r:"Developer render",p:"Photo of this home",f:"Floor plan",b:"Building photo"};
 const agentImg=o=>{const a=agentOf(o),k=a.photo||MEDIA.agent[o.agent];return k?imgSrc(k):initialsAvatar(a.name)};
 
@@ -3254,8 +3260,8 @@ function lstHero(o,p){const m=mediaOf(o),ph=m.filter(x=>x.t!=="f"),pl=m.find(x=>
   const msg=`Hello ${firstName(a.name||"")}, I'm interested in ${unitName(o,false)} (ref ${lstRef(o)}) on the Peninsula website.\n\n${homeLink(o)}`;
   return `<div class="lst">
     <p class="lst-cr">${esc(crumb)}</p>
-    ${f?`<div class="lst-hero"><button class="lst-main" data-lst-open="0" aria-label="Open the photos full screen"><img src="${esc(imgSrc(f.k))}"${mkAttr(f.mark)} alt="${esc(f.c||"Photo")}" ${f.t==="f"?'class="plan"':""}></button>
-      <span class="lst-n">1 / ${m.length}</span>${o.video?`<button class="lst-v" data-vplay="${esc(o.video)}">${ic("play")}Video</button>`:tour?`<button class="lst-v" data-tour-go>${ic("play")}${esc(tour.kind==="video"?"Video":tour.kind||"Tour")}</button>`:BLD_VIDEO[o.b]?`<button class="lst-v" data-vplay="${esc(BLD_VIDEO[o.b].u)}">${ic("play")}${esc(BLD_VIDEO[o.b].c)}</button>`:""}<span class="lst-deal ${o.deal==="rent"||rentFirst(o)?"rent":"sale"}">${o.deal==="both"?(rentFirst(o)?"For rent · also for sale":"For sale · also for rent"):o.deal==="rent"?"For rent":"For sale"}</span></div>
+    ${f?`<div class="lst-hero">${videoFirst(o)?`<video class="lst-video" src="${esc(o.video)}" poster="${esc(imgSrc(f.k))}" autoplay muted loop playsinline controls preload="metadata"></video>`:`<button class="lst-main" data-lst-open="0" aria-label="Open the photos full screen"><img src="${esc(imgSrc(f.k))}"${mkAttr(f.mark)} alt="${esc(f.c||"Photo")}" ${f.t==="f"?'class="plan"':""}></button>`}
+      ${videoFirst(o)?"":`<span class="lst-n">1 / ${m.length}</span>`}${o.video&&!videoFirst(o)?`<button class="lst-v" data-vplay="${esc(o.video)}">${ic("play")}Video</button>`:tour?`<button class="lst-v" data-tour-go>${ic("play")}${esc(tour.kind==="video"?"Video":tour.kind||"Tour")}</button>`:BLD_VIDEO[o.b]?`<button class="lst-v" data-vplay="${esc(BLD_VIDEO[o.b].u)}">${ic("play")}${esc(BLD_VIDEO[o.b].c)}</button>`:""}<span class="lst-deal ${o.deal==="rent"||rentFirst(o)?"rent":"sale"}">${o.deal==="both"?(rentFirst(o)?"For rent · also for sale":"For sale · also for rent"):o.deal==="rent"?"For rent":"For sale"}</span></div>
     ${thumbs.length?`<div class="lst-th">${thumbs.map(([x,i])=>`<button data-lst-open="${i}" aria-label="${esc(x.c||KIND[x.t])}"><img loading="lazy" src="${esc(imgSrc(x.k,true))}" alt="" ${x.t==="f"?'class="plan"':""}><span>${esc(x.t==="f"?"Floor plan":(x.c||KIND[x.t]||"Photo").split(/[,·]/)[0].slice(0,18))}</span></button>`).join("")}</div>`:""}`:""}
     <h2 class="lst-t">${esc(lstTitle(o))}</h2>
     <p class="lst-name">${unitNameHTML(o)}</p>
@@ -3304,7 +3310,7 @@ const dealWord=o=>o.deal==="rent"?"For rent":o.deal==="both"?"For sale or rent":
 const isAvail=o=>!o.avail||o.avail==="Available";
 function homeCard(o,label){const c=photosOf(o)[0],p=o.deal==="rent"?short(o.rent)+" / yr":short(o.price);
   return `<button class="hcard" data-id="${esc(o.id)}">
-    <div class="hph"><img loading="lazy" src="${esc(imgSrc(c.k,true))}" alt="${esc(c.c)}"><span class="hbadge ${o.deal==="rent"?"rent":""}">${dealWord(o)}</span>${hasRealPhotos(o)?'<span class="hreal">Real photos</span>':""}${planOf(o)?'<span class="hplan">Floor plan</span>':""}${label?`<span class="hlabel">${esc(label)}</span>`:""}</div>
+    <div class="hph">${coverHTML(o,c,true,c.c)}<span class="hbadge ${o.deal==="rent"?"rent":""}">${dealWord(o)}</span>${hasRealPhotos(o)?'<span class="hreal">Real photos</span>':""}${planOf(o)?'<span class="hplan">Floor plan</span>':""}${label?`<span class="hlabel">${esc(label)}</span>`:""}</div>
     <div class="hb"><div class="hp num">${fromW(o)?'<i class="from">From</i> ':""}AED ${esc(p)}</div><h3>${unitNameHTML(o)}</h3><p>${esc([o.size?fmt(o.size)+" sq ft":""].filter(Boolean).join(" · "))}</p></div>
   </button>`}
 
@@ -4905,7 +4911,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("messag
 // Ranked on value: our price against the registered market (DXB Interact / DLD deals, else the DLD and Bayut / Property Finder figures in the app),
 // then rental yield, a recent price cut and real photos. One home per building and type where possible.
 function best3(deal){const L=all().filter(o=>!isDone(o)&&(o.avail||"Available")==="Available"&&!o.future&&(deal==="rent"?o.deal!=="sale"&&o.rent>0:o.deal!=="rent"&&o.price>0));
-  const sc=o=>{const x=o.x,ref=deal==="rent"?x.vsR:x.vs;let v=ref!=null?-ref*100:-3;if(deal==="sale"&&x.gy)v+=(x.gy*100-6)*1.5;if(x.reduced)v+=1.5;if(hasRealPhotos(o))v+=1;return v};
+  const sc=o=>{const x=o.x,ref=deal==="rent"?x.vsR:x.vs;let v=ref!=null?-ref*100:-3;if(deal==="sale"&&x.gy)v+=(x.gy*100-6)*1.5;if(x.reduced)v+=1.5;v+=[8,4,0][mediaRank(o)];return v};
   const r=L.map(o=>({o,s:sc(o)})).sort((a,b)=>b.s-a.s),out=[],seen=new Set();
   for(const c of r){const k=c.o.b+"|"+c.o.beds+"|"+(c.o.layout||"");if(seen.has(k))continue;seen.add(k);out.push(c.o);if(out.length===3)break}
   for(const c of r){if(out.length===3)break;if(!out.includes(c.o))out.push(c.o)}return out}
@@ -4918,7 +4924,7 @@ function bestWhy(o,deal){const x=o.x,ref=deal==="rent"?x.vsR:x.vs,m=deal==="rent
 function bestCard(o,i,deal){const ph=photosOf(o)[0],a=agentOf(o),team=isTeam(),price=fromW(o)+(deal==="rent"?aed(o.rent)+" a year":aed(o.price));
   const floor=team?(known(o.floor)?o.floor+(/floor/i.test(o.floor)?"":" floor"):""):(o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]||"":"");
   return `<button class="bestc" data-best="${esc(o.id)}" aria-label="${esc((i+1)+". "+unitName(o)+", "+price)}">
-    <div class="bestimg">${ph?`<img loading="lazy" src="${esc(imgSrc(ph.k,true))}" alt="">`:""}<span class="bestn">${i+1}</span></div>
+    <div class="bestimg">${coverHTML(o,ph,true)}<span class="bestn">${i+1}</span></div>
     <div class="bestb"><b class="bestp num">${esc(price)}</b><span class="bestt">${unitNameHTML(o)}</span>
       <span class="bests">${esc([o.size?fmt(o.size)+" sq ft":"",team&&o.unit?floor:""].filter(Boolean).join(" · "))}</span>
       <span class="bestw">${bestWhy(o,deal).map(t=>`<em>${esc(t)}</em>`).join("")}</span>${team?`<span class="besta">${esc(firstName(a.name))}</span>`:""}</div></button>`}
