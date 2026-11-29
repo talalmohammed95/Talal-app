@@ -8,7 +8,7 @@ import { mailEnabled, sendMail, trySendMail } from "../lib/mail.js";
 import { SETTINGS } from "../lib/seed.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { assist, assistOffline, aiEnabled, clientReport } from "../lib/assistant.js";
-import { importContacts, contactStats, searchContacts, claimWarning, phoneKey } from "../lib/contacts.js";
+import { importContacts, contactStats, searchContacts, claimWarning, phoneKey, cleanPhone } from "../lib/contacts.js";
 import { importDeals, dealStats, marketReport } from "../lib/deals.js";
 import { readBrochure, guideRows } from "../lib/guide.js";
 import { vapidKeys, subscribe, unsubscribe, notifyLead, pushTo } from "../lib/notify.js";
@@ -551,6 +551,7 @@ const routes = {
     if (!data || typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > 20000) fail(400, "Invalid listing.");
     const { rows: [prev] } = await q("select user_id, data from listings where id = $1", [id]);
     if (prev && prev.user_id !== c.user.id && c.user.role !== "admin") fail(403, "This listing belongs to another agent.");
+    if (typeof data.phone === "string") data.phone = cleanPhone(data.phone);
     // The owner's account is linked only by the invitation (team/invite), never by a save.
     if (prev && prev.data.ownerUserId) data.ownerUserId = prev.data.ownerUserId; else delete data.ownerUserId;
     // Price approval (see reviewFor). An agent can't approve their own price; changing the price asks again.
@@ -1255,7 +1256,7 @@ const routes = {
   // The owner's name and phone on a home: the agent it's listed under (or the admin). Only that agent and the admin see them.
   "POST admin/owner-set": async c => {
     requireStaff(c);
-    const kind = c.body.kind === "listing" ? "listings" : "offers", id = str(c.body.id, 64), owner = str(c.body.owner, 100), phone = str(c.body.phone, 40);
+    const kind = c.body.kind === "listing" ? "listings" : "offers", id = str(c.body.id, 64), owner = str(c.body.owner, 100), phone = cleanPhone(str(c.body.phone, 40));
     if (!owner && !phone) fail(400, "Type the owner's name or phone.");
     if (c.user.role !== "admin") {
       const { rows: [own] } = kind === "listings" ? await q("select 1 from listings where id = $1 and user_id = $2", [id, c.user.id])
@@ -1406,6 +1407,7 @@ const routes = {
     const id = str(c.body.id, 64), data = c.body.data;
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) fail(400, "Invalid offer id.");
     if (!data || typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > 64000) fail(400, "Invalid offer.");
+    if (typeof data.ownerPhone === "string") data.ownerPhone = cleanPhone(data.ownerPhone);
     const { rows: [prev] } = await q("select data from offers where id = $1", [id]);
     await q(`insert into offers (id, data, updated_at, updated_by) values ($1, $2, now(), $3)
              on conflict (id) do update set data = excluded.data, updated_at = now(), updated_by = excluded.updated_by`, [id, data, c.user.id]);
