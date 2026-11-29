@@ -3204,7 +3204,7 @@ const IMGMAP=CFG.imgMap||null,IMGDIR=String(CFG.img||"/img").replace(/\/+$/,"");
 function imgSrc(k,small){if(!k)return"";if(/^(https?:|data:|blob:|\/api\/|\/img\/plans\/)/.test(k))return small&&/peninsula-master-plan\.webp$/.test(k)?k.replace(".webp","-s.webp"):k;if(IMGMAP)return IMGMAP[k+(small?"-s":"")]||IMGMAP[k]||"";return IMGDIR+"/"+k+(small?"-s":"")+".webp"}
 const toItem=a=>({k:a[0],c:a[1],t:a[2]});
 /* Building amenity videos (real footage), shown on a home when it has no video of its own. */
-const BLD_VIDEO={3:{u:"/video/p3-pooldeck.mp4",c:"Pool deck video"}};
+const BLD_VIDEO={3:{u:"/video/p3-amenities.mp4",c:"Pool & gym video"}};
 function photosOf(o){
   if(Array.isArray(o.photos)&&o.photos.length)return o.photos.map(p=>({k:p.u||p.k,c:p.c||"",t:p.t||"p"}));
   const m=MEDIA.offer[o.id];if(m)return m.map(toItem);
