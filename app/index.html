@@ -1114,6 +1114,8 @@ body:not([data-role="admin"]):not([data-role="ceo"]) .boss-only{display:none!imp
 .wkn{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.wkn span{font-size:12px;color:var(--muted)}.wkbar{height:7px;border-radius:5px;background:var(--line);overflow:hidden}.wkbar i{display:block;height:100%;background:var(--accent);border-radius:5px}
 .wkc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}.wkc b{color:var(--fg)}.wkc .ok b{color:var(--good)}.wkc .mid b{color:var(--warn)}.wkc .low b{color:var(--bad)}
 .teamsec{margin:22px 0 10px}
+body.easy #f-more,body.easy #f-q,body.easy #f-sort,body.easy #f-chips,body.easy .repbar,body.easy #focushero{display:none!important}
+body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;line-height:1.25}body.easy .oc-price b{font-size:22px}body.easy .oc-loc,body.easy .oc-tags{display:none}body.easy .ocard .un-v,body.easy .ocard .un-f{display:none!important}body.easy .ocard{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;overflow:hidden}body.easy .ocard .oc-ph{width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/10!important;border-radius:0!important;margin:0!important;flex:none!important}body.easy .ocard .oc-ph img{width:100%!important;height:100%!important;object-fit:cover}body.easy .ocard .oc-main{padding:14px 16px 16px!important}body.easy .oc-specs span:nth-child(n+3){display:none}body.easy .ocard{padding-bottom:4px}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.act{display:flex;flex-direction:column;gap:10px;padding:0;overflow:hidden}.actimg img{width:100%;aspect-ratio:16/7;object-fit:cover;display:block}.actb{padding:0 16px 16px}.act h3{margin:0}.act .lede{margin:4px 0 10px}.act .actions{margin-top:8px}
 .plc h3{display:flex;align-items:center;gap:6px;margin:0}.plc .lede{margin:4px 0 10px}.plcf{display:flex;gap:8px;flex-wrap:wrap}.plcf input{flex:1 1 200px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:11px 12px;font:inherit;font-size:16px}.plc .actions{margin-top:8px}
 .clog{display:flex;align-items:center;gap:4px;color:var(--good)!important}.clog svg{width:13px;height:13px}
@@ -1877,7 +1879,7 @@ function filtered(){
     &&(!F.ymin||(o.x.gy&&o.x.gy*100>=+F.ymin))&&(!F.value||o.x.value==="below")&&(!F.checkOnly||o.check)&&(!F.starOnly||starred.has(o.id))&&(!state.real||hasRealPhotos(o))&&(!F.reduced||o.x.reduced)
     &&(!q||[o.title,o.view,o.floor,o.furn,BLD[o.b],AGENTS[o.agent]?.name,o.hl].join(" ").toLowerCase().includes(q)));
   const pk=o=>state.deal==="rent"?(o.rent??Infinity):keyPrice(o);
-  const S={"price-asc":(a,b)=>pk(a)-pk(b),"price-desc":(a,b)=>pk(b)-pk(a),"size-desc":(a,b)=>(b.size||0)-(a.size||0),"bld":(a,b)=>a.b-b.b||a.beds-b.beds,
+  const S={"best":(a,b)=>((hasRealPhotos(b)?4:0)+(b.plan?1:0)+(b.x&&b.x.value==="below"?2:0))-((hasRealPhotos(a)?4:0)+(a.plan?1:0)+(a.x&&a.x.value==="below"?2:0))||pk(a)-pk(b),"price-asc":(a,b)=>pk(a)-pk(b),"price-desc":(a,b)=>pk(b)-pk(a),"size-desc":(a,b)=>(b.size||0)-(a.size||0),"bld":(a,b)=>a.b-b.b||a.beds-b.beds,
     "psf-asc":(a,b)=>((a.x.psf||a.x.rpsf)??Infinity)-((b.x.psf||b.x.rpsf)??Infinity),"yield-desc":(a,b)=>(b.x.gy??-1)-(a.x.gy??-1),"value":(a,b)=>(a.x.ref??9)-(b.x.ref??9),"newest":(a,b)=>(Date.parse(b.x.listed||0)||0)-(Date.parse(a.x.listed||0)||0),"dom-desc":(a,b)=>(b.x.dom??-1)-(a.x.dom??-1)};
   l.sort(S[state.sort]||S["price-asc"]);
   if(isTeam()){const g=offerGroup,f=myFocus();return l.map((o,i)=>[o,i]).sort((a,b)=>focusRank(a[0],f)-focusRank(b[0],f)||g(a[0])-g(b[0])||a[1]-b[1]).map(x=>x[0])}
@@ -3039,7 +3041,7 @@ const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSe
 function regBusy(){return["#book","#wiz","#lightbox","#newu","#present"].some(k=>{const e=$(k);return e&&!e.hidden&&getComputedStyle(e).display!=="none"})||!$("#gate").hidden}
 function regArm(ms){clearTimeout(regT);if(!VISITOR)return;regT=setTimeout(()=>regAuto("time"),ms)}
 // Shown by itself at most twice a visit, at least 3 minutes apart, and never over another window.
-function regAuto(why){if(!VISITOR)return;const n=+(ssGet("orla.reg.n")||0),last=+(ssGet("orla.reg.at")||0);
+function regAuto(why){if(!VISITOR||ssGet("orla.easy"))return;const n=+(ssGet("orla.reg.n")||0),last=+(ssGet("orla.reg.at")||0);
   if(n>=2||Date.now()-last<180000){if(n<2)regArm(180000-(Date.now()-last)+500);return}
   if(regBusy()){regArm(15000);return}ssSet("orla.reg.n",String(n+1));ssSet("orla.reg.at",String(Date.now()));regOpen(why)}
 function regNudge(why){if(!VISITOR)return;if(why==="view"){regViews++;if(regViews===4)setTimeout(()=>regAuto("view"),1500)}else setTimeout(()=>regAuto(why),600)}
@@ -3159,7 +3161,7 @@ async function enterServer(u){if(entering)return;entering=true;
     $("#signout").hidden=false;startApp();if(isAdmin)loadUsers();
     clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}},30000);
     if(!enterServer.vis){enterServer.vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}})}
-    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
+    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!ssGet("orla.easy")&&!/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
   }finally{entering=false}}
 async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("loading");
   try{emailOn=!!(await api("auth/config")).emailEnabled}catch(e){}
@@ -3172,7 +3174,7 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   const wantSignup=qs.get("signup")==="1",as=qs.get("as");if(wantSignup||as||qs.get("find"))history.replaceState(null,"",location.pathname);
   if(qs.get("find")==="1")try{sessionStorage.removeItem("orla.wiz")}catch(e){}
   if(as){const r=document.querySelector(`input[name="g-role"][value="${as==="team"?"agent":as==="agent"?"broker":as}"]`);if(r)r.checked=true}
-  const home=qs.get("home"),find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(home||homes||guide)history.replaceState(null,"",location.pathname);
+  const home=qs.get("home"),find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="best"}if(home||homes||guide)history.replaceState(null,"",location.pathname);
   await enterServer();if((wantSignup||as)&&!uid){setAuthGate("signup");return}
   // From the public website: a home opens straight on its page; "Get 3 options" opens the questions.
   if(home&&all().some(o=>o.id===home)){state.sel=home;store.set("orla.sel",home);show("offers");try{renderDetail()}catch(x){}setTimeout(()=>{const t=document.querySelector("#detail");if(t)t.scrollIntoView({block:"start"})},250)}
@@ -5244,11 +5246,7 @@ const placesMsg=name=>`Hello${name?" "+greetOf(name):""}, this is ${firstName((m
 /* Activities: the guides the team sends to clients, with the phone box and the recent sends. */
 const ACTS=()=>{const k=myKey()||"talal",o=location.origin,me=firstName((meInfo&&meInfo.name)||"")||"your agent";return [
   {k:"places",t:"Places to see",d:"Our favourite places in the community: Spinneys, Black Sheep Coffee, Halfcup and a short walk before the viewing, with your name and WhatsApp.",img:"p3-pooldeck",link:o+"/places/?a="+encodeURIComponent(k),
-    msg:n=>`Hello${n?" "+greetOf(n):""}, this is ${me} from Orla Properties. Here are our favourite places in the Peninsula community, a few minutes from your future home: Spinneys, Black Sheep Coffee, Halfcup and a short walk before your viewing.`},
-  {k:"real",t:"Homes with real photos",d:"Our homes with real photos, open on the website as a visitor: no registration, no sign-in.",img:"p3-living",link:o+"/app/?homes=1&real=1",
-    msg:n=>`Hello${n?" "+greetOf(n):""}, this is ${me} from Orla Properties. Here are our Peninsula homes with real photos. No registration needed, just open the link:`},
-  {k:"guide",t:"The 3D guide to the community",d:"The Peninsula in 3D: the five buildings, the mall, the promenade, cafés and how far everything is.",img:"p3-canal-sunset",link:o+"/app/?guide=1",
-    msg:n=>`Hello${n?" "+greetOf(n):""}, this is ${me} from Orla Properties. Take a look around the Peninsula community in 3D: the buildings, the promenade, the cafés and the mall.`}]};
+    msg:n=>`Hello${n?" "+greetOf(n):""}, this is ${me} from Orla Properties. Here are our favourite places in the Peninsula community, a few minutes from your future home: Spinneys, Black Sheep Coffee, Halfcup and a short walk before your viewing.`}]};
 function actSend(k,phone,name,cid){const a=ACTS().find(x=>x.k===k),d=String(phone||"").replace(/[^0-9]/g,"");if(!a)return;if(d.length<7){toast("Type the client's phone with the country code");return}
   window.open(waTo(d,a.msg(name)+"\n\n"+a.link),"_blank","noopener");
   const c=cid?clients.find(x=>x.id===cid):clients.find(x=>String(x.phone||"").replace(/\D/g,"").slice(-9)===d.slice(-9));
