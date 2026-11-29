@@ -1118,6 +1118,12 @@ body.easy #f-more,body.easy #f-q,body.easy #f-sort,body.easy #f-chips,body.easy 
 body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;line-height:1.25}body.easy .oc-price b{font-size:22px}body.easy .oc-loc,body.easy .oc-tags{display:none}body.easy .ocard .un-v,body.easy .ocard .un-f{display:none!important}body.easy .ocard{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;overflow:hidden}body.easy .ocard .oc-ph{width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/10!important;border-radius:0!important;margin:0!important;flex:none!important}body.easy .ocard .oc-ph img{width:100%!important;height:100%!important;object-fit:cover}body.easy .ocard .oc-main{padding:14px 16px 16px!important}body.easy .oc-specs span:nth-child(n+3){display:none}body.easy .ocard{padding-bottom:4px}
 .ucl h4{display:flex;align-items:center;gap:6px}.ucl .src{margin:8px 0 2px}.ucr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.ucr>div:first-child{display:flex;flex-direction:column;min-width:0;flex:1 1 180px}.ucr span{font-size:12.5px;color:var(--muted)}
 .mu-below{display:flex;align-items:center;gap:6px;margin:0}.mu-below:empty{display:none}.mu-below svg{width:14px;height:14px;color:var(--warn)}
+.tsqh{display:flex;justify-content:space-between;align-items:center;gap:8px}.tsq h3{display:flex;align-items:center;gap:6px;margin:0}.tsqbar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 4px}.tsqbar i{display:block;height:100%;background:var(--accent)}
+.tsqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}.tsqc{position:relative;aspect-ratio:1;border-radius:18px;border:2px solid var(--line);background:var(--raised);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;text-align:center}
+.tsqc img{width:48px;height:48px;border-radius:50%;object-fit:cover;margin-bottom:2px}.tsqc b{font-size:15px}.tsqc em{font-style:normal;font-weight:900;font-size:30px;line-height:1}.tsqc em small{font-size:14px;color:var(--muted);font-weight:700}
+.tsqs{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px}.tsqw{font-size:11.5px;color:var(--muted)}.tsqr{position:absolute;top:8px;left:10px;font-weight:900;color:var(--faint)}
+.tsqc.done,.tsqc.track{border-color:var(--good)}.tsqc.done .tsqs,.tsqc.track .tsqs{background:var(--good-soft);color:var(--good)}.tsqc.close{border-color:var(--warn)}.tsqc.close .tsqs{background:var(--warn-soft);color:var(--warn)}.tsqc.behind{border-color:var(--bad)}.tsqc.behind .tsqs{background:var(--bad-soft,#fde7e4);color:var(--bad)}.tsqc.me{box-shadow:0 0 0 3px var(--accent-soft)}
+.muall{margin-top:6px}.muall summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:6px 0}.muall summary .lede{margin:0;font-size:13px}
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.act{display:flex;flex-direction:column;gap:10px;padding:0;overflow:hidden}.actimg img{width:100%;aspect-ratio:16/7;object-fit:cover;display:block}.actb{padding:0 16px 16px}.act h3{margin:0}.act .lede{margin:4px 0 10px}.act .actions{margin-top:8px}
 .plc h3{display:flex;align-items:center;gap:6px;margin:0}.plc .lede{margin:4px 0 10px}.plcf{display:flex;gap:8px;flex-wrap:wrap}.plcf input{flex:1 1 200px;border-radius:12px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--fg);padding:11px 12px;font:inherit;font-size:16px}.plc .actions{margin-top:8px}
 .clog{display:flex;align-items:center;gap:4px;color:var(--good)!important}.clog svg{width:13px;height:13px}
@@ -1469,8 +1475,8 @@ body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible
         <p class="src mu-below" id="mu-below"></p>
         <div id="mu-photos"></div>
         <div id="mu-todo"></div>
-        <div><h2>Your units</h2><p class="lede" id="mine-lede">Saved on this device.</p></div>
-        <div class="list" id="mine-list"></div>
+        <details class="muall"><summary><b>Your units</b> <span class="lede" id="mine-lede">Saved on this device.</span></summary><div class="list" id="mine-list"></div></details>
+        <div id="mu-lookup"></div>
       </div>
     </div>
     <details class="panel mu-more"><summary><b>More</b><span>Export, backup, security</span></summary>
@@ -2290,7 +2296,7 @@ function renderMine(){
   const tp=$("#team-listings-panel");tp.hidden=!(SRV&&isAdmin);
   if(SRV&&isAdmin){const g={};teamListings.forEach(m=>{const k=m._by?m._by.id:"?";(g[k]=g[k]||{by:m._by,l:[]}).l.push(m)});const groups=Object.values(g).sort((a,b)=>String(a.by&&a.by.name).localeCompare(String(b.by&&b.by.name)));
     $("#team-listings").innerHTML=groups.length?groups.map(x=>`<div><h4>${esc((x.by&&(x.by.name||x.by.email))||"Agent")} · ${x.l.length} unit${x.l.length===1?"":"s"}</h4><div class="list">${x.l.map(m=>cardHTML(enrich(mineToOffer(m)),false)).join("")}</div></div>`).join(""):'<div class="empty">No agent has added a unit yet.</div>'}
-  $("#mine-list").innerHTML=mineSections();$("#mu-todo").innerHTML=muTodoHTML();$("#mu-photos").innerHTML=muPhotosHTML();
+  $("#mine-list").innerHTML=mineSections();$("#mu-todo").innerHTML=muTodoHTML();$("#mu-photos").innerHTML=muPhotosHTML();{const lk=$("#mu-lookup");if(lk&&!lk.dataset.done){lk.dataset.done=1;lk.innerHTML=unitLookupHTML()}}
   {const t=muTodo().length;$("#mu-sub").textContent=`${mine.length+muOffers().length} unit${mine.length+muOffers().length===1?"":"s"}`+(t?` · ${t} need details`:" · all complete")}
   const head=["Unit No.","Type","Floor","View","Size (sq ft)","Sale / Rent","Price (AED)","AED per sq ft","Status","Furnishing","Owner / Client","Owner Phone","Date Listed","Notes"];
   const q=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -2381,9 +2387,16 @@ async function loadListings(){if(!SRV||!isTeam())return;
 /* ---------------- Dashboard ---------------- */
 const today=()=>new Date().toISOString().slice(0,10);
 const isDue=c=>c.follow&&c.follow<=today()&&c.status!=="Closed"&&c.status!=="Lost";
-function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",bestHTML()+c3dCard())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamMissingHTML()+winsHTML()+myRemindersHTML()+newuStrip())}return}renderTeamDash();
-  const myl=renderMyListings();if(myl){const r=$("#dash").children[0];if(r)r.insertAdjacentHTML("afterend",myl);else $("#dash").insertAdjacentHTML("afterbegin",myl)}
-  $("#dash").insertAdjacentHTML("afterbegin",teamHero()+apprBanner()+teamMissingHTML()+winsHTML()+myRemindersHTML()+myUnitsMissingHTML()+newuStrip()+unitLookupHTML()+bestHTML()+c3dCard()+(isAdmin?weeklyPanel()+visitorsPanel():"")+myTasksHTML()+towerTodoHTML()+pushSlot()+leadsHTML())}
+function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",bestHTML()+c3dCard())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamSquaresHTML()+myRemindersHTML())}return}renderTeamDash();
+  // Home stays clean: the nicest homes, then the team competition; only what needs action today around them.
+  $("#dash").innerHTML=teamHero()+apprBanner()+bestHTML()+teamSquaresHTML()+myRemindersHTML()+leadsHTML()+myTasksHTML()+pushSlot()}
+/* The team competition on Home: one square per agent, simple. */
+function teamSquaresHTML(){if(!perf||!perf.agents)return"";const g=perf.goal,s0=wkStart(0),mk=myKey();
+  const L=perf.agents.filter(a=>AGENTS[a.key]).map(a=>({a,p:paceOf(a.online||0,g),wk:(a.addedDates||[]).filter(t=>inWk(t,s0)).length+(a.onlineDates||[]).filter(t=>inWk(t,s0)).length})).sort((x,y)=>(y.a.online||0)-(x.a.online||0)||y.wk-x.wk||(y.a.listings||0)-(x.a.listings||0));
+  const tot=L.reduce((t,x)=>t+(x.a.online||0),0),goal=g.target*L.length;
+  return `<div class="panel tsq"><div class="tsqh"><h3>${ic("star")}Team competition</h3><button class="btn sm ghost" type="button" data-goto-team>See all ${ic("arrowr")}</button></div>
+    <div class="tsqbar"><i style="width:${Math.min(100,Math.round(tot/Math.max(1,goal)*100))}%"></i></div><p class="src">${tot} of ${goal} online for the team · goal ${esc(dShort(g.deadline))}</p>
+    <div class="tsqg">${L.map((x,i)=>`<div class="tsqc ${x.p.status}${x.a.key===mk?" me":""}"><span class="tsqr">${i+1}</span><img src="${esc(agentPhotoOf(x.a.key,x.a.name))}" alt=""><b>${esc(firstName(x.a.name))}</b><em class="num">${x.a.online||0}<small>/${g.target}</small></em><span class="tsqs">${PACE[x.p.status][0]}</span><span class="tsqw">${x.a.listings||0} units${x.wk?" · +"+x.wk+" this week":""}</span></div>`).join("")}</div></div>`}
 // The top achiever: first in the team ranking (online, then units), once they have a unit.
 let topPub=null;
 async function loadTop(){try{topPub=(await api("public/top")).top}catch(e){}}
@@ -3634,7 +3647,7 @@ async function renderTeam(){const el=$("#team");if(!SRV){el.innerHTML='<div clas
   const offRow=o=>`<div class="ochk" data-off="${esc(o.id)}"><div><b>${isAdmin&&AGENTS[o.agent]?esc(AGENTS[o.agent].name.split(" ")[0])+" · ":""}${unitNameHTML(o)}${extraTitle(o)?" · "+esc(extraTitle(o)):""}</b><span class="s">${esc(o.deal==="rent"?aed(o.rent)+" / yr":aed(o.price))}${isOnline(o,g)?" · counts towards the goal":""}</span></div>${plats(o.online,"data-otog")}</div>`;
   const own=mine.filter(m=>m);
   // Performance first (this week by agent), then the competition, the goal and the ranking; what's missing comes last.
-  if(isAdmin)setTimeout(()=>{if(!el.querySelector("#umiss"))el.insertAdjacentHTML("beforeend",'<h2 class="teamsec">What\'s missing</h2><div id="umiss"></div>'+phBoardHTML());umissLoad()},0);
+  if(isAdmin||isCEO())setTimeout(()=>{if(!el.querySelector("#tmiss,#umiss"))el.insertAdjacentHTML("beforeend",'<h2 class="teamsec">What\'s missing</h2>'+teamMissingHTML()+(isAdmin?'<div id="umiss"></div>'+phBoardHTML()+weeklyPanel()+visitorsPanel():""));if(isAdmin)umissLoad()},0);
   el.innerHTML=weekHTML()+starsBoard()+`<div class="gband"><div><p class="kick">Goal until ${esc(dl)}</p><h2>${g.target} listings each, live on ${esc(plist)}</h2><p>A listing counts once it's online on every platform. ${tp.daysLeft} days left.</p>
       <div class="gbar" aria-label="Team progress"><i style="width:${Math.min(100,tot/goalT*100)}%"></i><em style="left:${tf*100}%" title="Where we should be today"></em></div><p style="margin-top:8px;font-size:13px">${tot} of ${goalT} for the team · the white line is where we should be today (${tp.expected})</p></div>
     <div class="gstats"><div><b class="num">${tot}</b><span>online on every platform</span></div><div><b class="num">${Math.max(0,goalT-tot)}</b><span>still to go</span></div><div><b class="num">${wk}</b><span>went live this week</span></div></div></div>
@@ -5064,7 +5077,7 @@ document.addEventListener("change",async e=>{const s=e.target.closest("[data-um-
 
 // Links inside the app: /app/#units (your unit numbers to fill), #approvals, #reminders, #requests.
 function goHash(h){h=String(h||"").replace(/^.*#/,"#");if(!h||h==="#")return;
-  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#photos":isAdmin?["team","#phb"]:["mine","#mu-photos"],"#missing":isAdmin||isCEO()?["dash","#tmiss"]:["mine","#mu-todo"],"#approvals":[isAdmin||isCEO()?"appr":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
+  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#photos":isAdmin?["team","#phb"]:["mine","#mu-photos"],"#missing":isAdmin||isCEO()?["team","#tmiss"]:["mine","#mu-todo"],"#approvals":[isAdmin||isCEO()?"appr":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
   if(h==="#units"&&!isAdmin&&!UMY.length){loadMyMissing().then(()=>{renderDash();setTimeout(()=>{const el=$("#umy");if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash")}},300)});}
   show(T[0]);const go=n=>{const el=$(T[1]);if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}else if(n<8)setTimeout(()=>go(n+1),400)};setTimeout(()=>go(0),350)}
 addEventListener("hashchange",()=>{if(uid)goHash(location.hash)});
@@ -5262,6 +5275,7 @@ function renderActs(){const el=$("#actsv");if(!el)return;const L=store.get("orla
   el.innerHTML=`<div class="acts">${ACTS().map(a=>`<div class="panel act" data-act="${a.k}"><div class="actimg"><img src="${esc(imgSrc(a.img,true))}" alt=""></div><div class="actb"><h3>${esc(a.t)}</h3><p class="lede">${esc(a.d)}</p>
       <div class="plcf"><input type="tel" inputmode="tel" placeholder="Client's phone, e.g. +971 50 123 4567" autocomplete="off" data-act-ph><button class="btn primary" type="button" data-act-go>${ic("chat")}Send on WhatsApp</button></div>
       <div class="actions"><button class="btn sm" type="button" data-act-copy>${ic("copy")}Copy link</button><a class="btn sm ghost" href="${esc(a.link)}" target="_blank" rel="noopener">${ic("eye")}Preview</a></div></div></div>`).join("")}</div>
+    ${c3dCard()}
     ${L.length?`<div class="panel"><h3>Sent recently · on this phone</h3><div class="stack">${L.slice(0,15).map(x=>`<div class="aprd"><b>${esc(x.what)}</b><span>${esc([x.to||x.phone,dShort(String(x.at).slice(0,10))].filter(Boolean).join(" · "))}</span></div>`).join("")}</div></div>`:""}`}
 document.addEventListener("click",async e=>{const card=e.target.closest(".act[data-act]");if(!card)return;const k=card.dataset.act,a=ACTS().find(x=>x.k===k);
   if(e.target.closest("[data-act-go]")){actSend(k,card.querySelector("[data-act-ph]").value);return}
