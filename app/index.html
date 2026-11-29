@@ -5242,11 +5242,11 @@ function weekHTML(){if(!perf||!perf.agents)return"";const s0=wkStart(WK_OFF),s1=
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(!b)return;WK_OFF=Math.max(0,WK_OFF+ +b.dataset.wk);const w=$("#wkp");if(w)w.outerHTML=weekHTML()});
 /* ---------------- Places to see: the community guide for clients, sent as a link ---------------- */
 const placesLink=()=>location.origin+"/places/?a="+encodeURIComponent(myKey()||"talal");
-const placesMsg=name=>`Hello${name?" "+greetOf(name):""}, this is ${firstName((meInfo&&meInfo.name)||"")||"your agent"} from Orla Properties. Here are our favourite places in the Peninsula community, a few minutes from your future home: Spinneys, Black Sheep Coffee, Halfcup and a short walk before your viewing.\n\n${placesLink()}`;
+const placesMsg=name=>`Hi${name?" "+greetOf(name):""}, this is ${firstName((meInfo&&meInfo.name)||"")||"your agent"} from Orla Properties. 😊 Here are the places I'd love you to visit and check in the Peninsula community. Come and enjoy it!\n\n${placesLink()}`;
 /* Activities: the guides the team sends to clients, with the phone box and the recent sends. */
 const ACTS=()=>{const k=myKey()||"talal",o=location.origin,me=firstName((meInfo&&meInfo.name)||"")||"your agent";return [
   {k:"places",t:"Places to see",d:"Our favourite places in the community: Spinneys, Black Sheep Coffee, Halfcup and a short walk before the viewing, with your name and WhatsApp.",img:"p3-pooldeck",link:o+"/places/?a="+encodeURIComponent(k),
-    msg:n=>`Hello${n?" "+greetOf(n):""}, this is ${me} from Orla Properties. Here are our favourite places in the Peninsula community, a few minutes from your future home: Spinneys, Black Sheep Coffee, Halfcup and a short walk before your viewing.`}]};
+    msg:n=>`Hi${n?" "+greetOf(n):""}, this is ${me} from Orla Properties. 😊 Here are the places I'd love you to visit and check in the Peninsula community. Come and enjoy it!`}]};
 function actSend(k,phone,name,cid){const a=ACTS().find(x=>x.k===k),d=String(phone||"").replace(/[^0-9]/g,"");if(!a)return;if(d.length<7){toast("Type the client's phone with the country code");return}
   window.open(waTo(d,a.msg(name)+"\n\n"+a.link),"_blank","noopener");
   const c=cid?clients.find(x=>x.id===cid):clients.find(x=>String(x.phone||"").replace(/\D/g,"").slice(-9)===d.slice(-9));
