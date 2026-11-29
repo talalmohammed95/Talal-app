@@ -3212,9 +3212,10 @@ function photosOf(o){
   const b=MEDIA.bld[o.b]||MEDIA.bld[3];return(b[o.beds]||b.all).map(toItem)}
 function planOf(o){if(!isTeam())return null;if(o.plan&&typeof o.plan==="object"){const k=o.plan.u||o.plan.k;return k?{k,c:o.plan.c||"Floor plan",t:"f",mark:o.unit?(markFor(k,o.b,o.tower,o.unit)||o.plan.mark||null):null}:null}const p=MEDIA.plan[o.id];if(p)return toItem(p);
   return o.gplan?{k:planUrl(o.gplan),c:"Floor plan"+(o.gplan.c?" · "+o.gplan.c:"")+" (developer brochure)",t:"f",mark:o.gplan.mark||null}:null}
-const mediaOf=o=>{let l=photosOf(o);const p=planOf(o);
-  if(+o.b===4){const have=new Set(l.map(x=>x.k));l=l.concat(MEDIA.p4b.filter(x=>!have.has(x[0])).map(toItem))}
-  return p?l.concat([p]):l};
+/* The building's real amenity photos go after the home's own photos, on every home in that building. */
+const BLD_AMEN={4:"p4b"};
+const withAmen=(o,l)=>{const k=BLD_AMEN[+o.b];if(!k||!MEDIA[k])return l;const have=new Set(l.map(x=>x.k));return l.concat(MEDIA[k].filter(x=>!have.has(x[0])).map(toItem))};
+const mediaOf=o=>{const l=withAmen(o,photosOf(o)),p=planOf(o);return p?l.concat([p]):l};
 const hasRealPhotos=o=>photosOf(o).some(p=>p.t==="p");
 /* Real photos first, then homes with only a real video (the video is the cover), then developer renders. */
 const videoFirst=o=>!!o.video&&!hasRealPhotos(o);
@@ -3851,7 +3852,7 @@ async function savePhotos(items,base){if(!items.length){toast("No photos to down
   if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:base.replace(/-/g," ")});return}catch(e){if(e.name==="AbortError")return}}
   for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();await new Promise(r=>setTimeout(r,350));URL.revokeObjectURL(a.href);a.remove()}
   toast(`${files.length} photo${files.length>1?"s":""} downloaded`)}
-const photoItems=o=>photosOf(o).map(p=>({u:imgSrc(p.k),c:p.c}));
+const photoItems=o=>withAmen(o,photosOf(o)).map(p=>({u:imgSrc(p.k),c:p.c}));
 const photoBase=o=>[BLD[o.b],o.unit&&isTeam()?"unit-"+o.unit:typeOf(o)].filter(Boolean).join("-").replace(/[^\w]+/g,"-");
 // Edit a listing and go straight to its photos (and open the picker when asked).
 function editPhotos(id,pick){editListing(id);if(pick)$("#m-up").click();setTimeout(()=>{const w=$("#m-ph-wrap");if(w){window.scrollTo(0,Math.max(0,w.getBoundingClientRect().top+scrollY-90));w.classList.add("flash");setTimeout(()=>w.classList.remove("flash"),1600)}},900)}
@@ -3893,7 +3894,7 @@ const soFloor=f=>{const m=String(f||"").match(/\d{1,2}/);if(!m||/low|mid|high|po
 let soState=null;
 function loadScriptOnce(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){const w=()=>window.html2canvas&&window.jspdf?ok():setTimeout(w,50);return w()}const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("The PDF maker couldn't load. Check your connection."));document.head.appendChild(s)})}
 async function soLibs(){await loadScriptOnce("/vendor/html2canvas-1.4.1.min.js");await loadScriptOnce("/vendor/jspdf-2.5.1.umd.min.js")}
-function soPage(o,opt){const x=o.x||{},a=AGENTS[opt.agent]||agentOf(o),photos=photosOf(o),plan=opt.plan?planOf(o):null,sale=o.deal!=="rent";
+function soPage(o,opt){const x=o.x||{},a=AGENTS[opt.agent]||agentOf(o),photos=withAmen(o,photosOf(o)).map((p,i)=>[p,i]).sort((a,b)=>({p:0,b:1}[a[0].t]??2)-({p:0,b:1}[b[0].t]??2)||a[1]-b[1]).map(z=>z[0]),plan=opt.plan?planOf(o):null,sale=o.deal!=="rent";
   const row=(k,v)=>v?`<div class="so-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:"";
   const fl=opt.exactFloor?(known(o.floor)?String(o.floor):""):soFloor(o.floor);
   const details=row("Unit type",typeOf(o)+" apartment")+row("Size",o.size?fmt(o.size)+" sq ft ("+(o.size*0.092903).toFixed(1)+" m²)":"")+(o.balcony?row("Balcony",o.balcony+" sq ft"):"")
@@ -3920,7 +3921,7 @@ function soPage(o,opt){const x=o.x||{},a=AGENTS[opt.agent]||agentOf(o),photos=ph
       <div class="so-dist"><div><b>7 min</b><span>Dubai Mall / Burj Khalifa</span></div><div><b>7 min</b><span>Business Bay Metro</span></div><div><b>12 min</b><span>DIFC</span></div><div><b>16 min</b><span>DXB Airport</span></div></div>
       <div class="so-agent"><div class="so-who"><img src="${esc(agentPhotoOf(opt.agent||o.agent,a.name))}" crossorigin="anonymous" alt=""><div><b>${esc(a.name)}</b><span>Orla Properties L.L.C</span><span>Licensed broker · BRN 41837</span></div></div>
         <div class="so-call"><div><b>${esc(a.phone||"")}</b><span>Call or WhatsApp</span></div><img src="/img/qr-brn-41837.png" alt=""></div></div>
-      <p class="so-note">${sale&&opt.invest?"*Mortgage at "+MORT.down*100+"% down, "+(MORT.rate*100).toFixed(1)+"%, "+MORT.years+" years. ":""}Images are developer renders for illustration${photos.some(p=>p.t==="p")?", except photos of the home":""}. Market figures: DLD-registered deals, ${esc(MKT.asOf||"Aug–Nov 2026")}. Prices and availability subject to confirmation.</p>
+      <p class="so-note">${sale&&opt.invest?"*Mortgage at "+MORT.down*100+"% down, "+(MORT.rate*100).toFixed(1)+"%, "+MORT.years+" years. ":""}Images are developer renders for illustration${photos.slice(0,4).some(p=>p.t==="p")?", except photos of the home":""}${photos.slice(0,4).some(p=>p.t==="b")?(photos.slice(0,4).some(p=>p.t==="p")?" and":", except")+" photos of the building":""}. Market figures: DLD-registered deals, ${esc(MKT.asOf||"Aug–Nov 2026")}. Prices and availability subject to confirmation.</p>
     </div></div>`}
 let SO_EXTRA=[];const soAll=()=>all().concat(SO_EXTRA.map(enrich));
 function openSalesOffer(ids,client){ids=ids.filter(id=>soAll().some(o=>o.id===id));if(!ids.length){toast("Nothing to put in the offer");return}
@@ -5107,7 +5108,7 @@ async function ownerPage(tok){let R;try{R=await (await fetch("/api/public/owner-
   let el=$("#ownerv");if(!el){document.body.insertAdjacentHTML("beforeend",'<main id="ownerv"></main>');el=$("#ownerv")}document.body.classList.add("ownermode");
   if(!R||R.error||!R.home){el.innerHTML=`<div class="ovw"><h1>Peninsula · Orla Properties</h1><p class="lede">${esc((R&&R.error)||"This link isn't valid. Ask your agent for a new one.")}</p><a class="btn primary" href="/">See the Peninsula homes</a></div>`;return}
   const h=R.home,L=R.listed,a=R.agent,deal=h.deal,o={id:R.offerId||"own",b:h.b,beds:h.beds,layout:h.layout,deal,photos:h.photos.length?h.photos.map(p=>({u:p.u,c:p.c,t:"p"})):undefined};
-  const pics=(h.photos.length?h.photos.map(p=>({src:p.u,c:p.c})):photosOf(o).map(p=>({src:imgSrc(p.k),c:p.c||""}))).slice(0,20);
+  const pics=withAmen(o,photosOf(o)).map(p=>({src:imgSrc(p.k),c:p.c||""})).slice(0,24);
   const name=[(BLD[h.b]||"Peninsula")+(h.tower&&+h.b===4?" · Tower "+h.tower:""),typeOf(h)||"Home",known(h.view)?shortView(h.view)+" view":"",h.unit?"Unit "+h.unit:""].filter(Boolean);
   const big=deal==="rent"?aed(h.rent)+" a year":aed(h.price),sub=deal==="both"&&h.rent?"or "+aed(h.rent)+" a year":deal!=="rent"&&h.size&&h.price?"AED "+fmt(Math.round(h.price/h.size))+" / sq ft":"";
   const facts=[h.size?[fmt(h.size)+" sq ft","Size"]:null,known(h.floor)?[h.floor+(/floor/i.test(h.floor)?"":" floor"),"Floor"]:null,h.furn&&h.furn!=="—"?[h.furn,"Furnishing"]:null,h.status?[h.status,"Status"]:null].filter(Boolean);
