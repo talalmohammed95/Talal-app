@@ -1576,19 +1576,36 @@ const routes = {
       { k: "price", label: "Price checked against registered deals", done: !(d.priceReview && d.priceReview.status !== "approved") },
       { k: "web", label: "Live on the Peninsula website", done: onWebsite && !(d.priceReview && d.priceReview.status !== "approved") },
       ...goal.platforms.map(p => ({ k: p.k, label: "Live on " + p.n, done: !!on[p.k] }))];
+    // Similar homes on the market: the same type in the same building first, then the same type in the other Peninsula buildings.
+    // Public data only (no unit numbers, owners or agents' notes), so the owner can compare and click through.
+    const { rows: allOffers } = await q("select id, data from offers");
+    const bedsOf = x => x.beds === "" || x.beds == null ? null : +x.beds, myBeds = bedsOf(d), myB = +d.b || null;
+    const pick = allOffers.filter(r => r.id !== offerId && r.id !== t.id && !r.data.teamOnly && !["Sold", "Rented"].includes(r.data.avail) && bedsOf(r.data) === myBeds
+      && (deal === "both" || r.data.deal === "both" || r.data.deal === deal));
+    const card = r => { const x = forPublic({ ...r.data }), ph = Array.isArray(x.photos) && x.photos[0] ? (x.photos[0].u || x.photos[0].k) : null;
+      return { id: r.id, b: +x.b || null, beds: bedsOf(x), layout: x.layout || "", deal: x.deal, price: num(x.price), rent: num(x.rent), size: num(x.size), floor: x.floor || "", view: x.view || "", furn: x.furn || "", photo: ph, video: !!x.video, real: !!(Array.isArray(x.photos) && x.photos.length) }; };
+    const keyP = r => deal === "rent" ? num(r.data.rent) || num(r.data.price) || 9e12 : num(r.data.price) || 9e12;
+    const sameB = pick.filter(r => +r.data.b === myB).sort((x, y) => keyP(x) - keyP(y)).slice(0, 8).map(card);
+    const otherB = pick.filter(r => +r.data.b !== myB).sort((x, y) => keyP(x) - keyP(y)).slice(0, 6).map(card);
+    const similar = { same: sameB, other: otherB };
+    // The owner's activity timeline: website views per week (last 8 weeks) and viewing / details requests by date. No client names.
+    const [{ rows: wk }, { rows: lr }] = offerId ? await Promise.all([
+      q(`select to_char(date_trunc('week', at), 'YYYY-MM-DD') as w, count(*)::int as n from visits where offer_id = $1 and role <> 'owner' and at > now() - interval '8 weeks' group by 1 order by 1`, [offerId]),
+      q("select kind, at from leads where offer_id = $1 order by at desc limit 12", [offerId])]) : [{ rows: [] }, { rows: [] }];
+    const activity = { weeks: wk, requests: lr.map(r => ({ kind: r.kind, at: r.at })), viewings: lr.filter(r => r.kind === "viewing").length };
     if (t.buyer) {
       const band = n => n <= 10 ? "Low floor" : n <= 25 ? "Mid floor" : "High floor", fm = String(d.floor || "").match(/\d{1,2}/);
       return { buyer: true, offerId: offerId || null,
         home: { b: +d.b || null, tower: d.tower || "", beds: d.beds === "" || d.beds == null ? null : +d.beds, layout: d.layout || "", unit: "", floor: fm && !/low|mid|high/i.test(d.floor) ? band(+fm[0]) : (d.floor || ""), view: d.view || "",
           size: num(d.size), furn: d.furn || "", status: d.status === "Tenanted" ? "Tenanted" : d.status ? "Ready" : "", deal, price: deal === "rent" ? null : num(d.price), rent: deal === "rent" ? num(d.price) || num(d.rent) : num(d.rent),
           title: "", video: d.video || (pub && pub.video) || null, hl: str(d.shareNote || d.hl, 500), plan: null, photos: (Array.isArray(d.photos) && d.photos.length ? d.photos : (pub && pub.photos) || []).filter(p => p && /^\/(api\/media\?id=|img\/)/.test(String(p.u || p.k || ""))).slice(0, 30).map(p => ({ u: p.u || p.k, c: str(p.c, 80) })), tour: d.tour || (pub && pub.tour) || null },
-        listed: null, agent: { key: agentKey || "", name: a.name || (listing && listing.name) || "Orla Properties", phone: a.phone || "" } };
+        listed: null, similar, agent: { key: agentKey || "", name: a.name || (listing && listing.name) || "Orla Properties", phone: a.phone || "" } };
     }
     return { progress,
       home: { b: +d.b || null, tower: d.tower || "", beds: d.beds === "" || d.beds == null ? null : +d.beds, layout: d.layout || "", unit: d.unit || "", floor: d.floor || "", view: d.view || "",
         size: num(d.size), furn: d.furn || "", status: d.status || "", deal, price: deal === "rent" ? null : num(d.price), rent: deal === "rent" ? num(d.price) || num(d.rent) : num(d.rent),
         video: d.video || (pub && pub.video) || null, title: str(d.title, 120), hl: str(d.shareNote || d.hl, 500), plan: d.plan && d.plan.u ? { u: d.plan.u, c: d.plan.c || "", mark: d.plan.mark || null } : (pub && pub.plan) || null, photos, tour: d.tour || (pub && pub.tour) || null },
-      owner: str(d.owner, 60), offerId: offerId || null,
+      owner: str(d.owner, 60), offerId: offerId || null, similar, activity,
       listed: { since: created, onWebsite, pending: !!(d.priceReview && d.priceReview.status !== "approved"), platforms: goal.platforms.map(p => ({ name: p.n, on: !!on[p.k] })), views: v.n, people: v.people, enquiries: ld.n },
       agent: { key: agentKey || "", name: a.name || (listing && listing.name) || "Orla Properties", phone: a.phone || "" }
     };
