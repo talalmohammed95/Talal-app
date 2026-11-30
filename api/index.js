@@ -1165,8 +1165,27 @@ const routes = {
     const { rows } = await q(
       `select l.id, l.at, l.offer_id, l.agent_key, l.kind, l.title, l.done, l.day, l.slot, l.note, coalesce(u.name, l.name) as name, u.email, coalesce(nullif(l.phone, ''), u.phone) as phone, coalesce(u.role, 'visitor') as role, u.company
        from leads l left join users u on u.id = l.user_id
-       ${admin ? "" : "where l.agent_key = $1"} order by l.done, l.at desc limit 200`, admin ? [] : [c.user.agent_key || "-"]);
+       where l.source <> 'agent' ${admin ? "" : "and l.agent_key = $1"} order by l.done, l.at desc limit 200`, admin ? [] : [c.user.agent_key || "-"]);
     return { leads: rows };
+  },
+
+  // The agent logs a viewing they did (arranged by phone or WhatsApp): it counts in their numbers, the weekly posts and the owner's tracker.
+  "POST team/viewing-log": async c => {
+    requireTeam(c);
+    await limit("viewlog:" + c.user.id, 30, 86400);
+    const id = str(c.body.offerId, 64), name = str(c.body.name, 100), phone = cleanPhone(str(c.body.phone, 30)).replace(/[^\d+ ]/g, ""), note = str(c.body.note, 300);
+    if (!id) fail(400, "Choose the home you showed.");
+    const { rows: [o] } = await q("select data from offers where id = $1", [id]);
+    const { rows: [l] } = o ? { rows: [] } : await q("select data from listings where id = $1", [id]);
+    if (!o && !l) fail(404, "Home not found.");
+    const d = (o || l).data, day = /^\d{4}-\d{2}-\d{2}$/.test(String(c.body.day || "")) ? c.body.day : null;
+    const key = c.user.agent_key || "", at = day ? new Date(day + "T12:00:00+04:00") : new Date();
+    if (at > new Date(Date.now() + 864e5)) fail(400, "Log a viewing once it's done.");
+    const offerId = o ? id : (d.sharedOffer || id);
+    const { rows: [r] } = await q(`insert into leads (at, user_id, offer_id, agent_key, kind, title, done, note, phone, name, source, day)
+      values ($1, null, $2, $3, 'viewing', $4, true, $5, $6, $7, 'agent', $8) returning id`, [at, offerId, key, str(d.title, 120) || "Home", note, phone, name, day]);
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Logged a viewing of ${offerId}`]);
+    return { ok: true, id: r.id };
   },
 
   "POST team/leads/done": async c => {
@@ -1641,8 +1660,8 @@ const routes = {
     // The owner's activity timeline: website views per week (last 8 weeks) and viewing / details requests by date. No client names.
     const [{ rows: wk }, { rows: lr }] = offerId ? await Promise.all([
       q(`select to_char(date_trunc('week', at), 'YYYY-MM-DD') as w, count(*)::int as n from visits where offer_id = $1 and role <> 'owner' and at > now() - interval '8 weeks' group by 1 order by 1`, [offerId]),
-      q("select kind, at from leads where offer_id = $1 order by at desc limit 12", [offerId])]) : [{ rows: [] }, { rows: [] }];
-    const activity = { weeks: wk, requests: lr.map(r => ({ kind: r.kind, at: r.at })), viewings: lr.filter(r => r.kind === "viewing").length };
+      q("select kind, at, source from leads where offer_id = $1 order by at desc limit 12", [offerId])]) : [{ rows: [] }, { rows: [] }];
+    const activity = { weeks: wk, requests: lr.map(r => ({ kind: r.kind, at: r.at, done: r.source === "agent" })), viewings: lr.filter(r => r.kind === "viewing").length };
     if (t.buyer) {
       const band = n => n <= 10 ? "Low floor" : n <= 25 ? "Mid floor" : "High floor", fm = String(d.floor || "").match(/\d{1,2}/);
       return { buyer: true, offerId: offerId || null,
