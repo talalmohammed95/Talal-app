@@ -1888,6 +1888,10 @@ export default async function handler(req, res) {
   } catch (e) {
     if (e instanceof HttpError) return send(res, e.status, { error: e.message, code: e.code });
     console.error(e);
+    // The database is paused, over its quota or unreachable: say so plainly (the app shows this on the sign-in screen).
+    const m = String(e && e.message || "");
+    if (/quota|exceeded|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|timeout|terminat|too many (clients|connections)|connect|suspended/i.test(m) || /^(08|53|57P)/.test(String(e && e.code || "")))
+      return send(res, 503, { error: "The database is unavailable right now (paused or over its plan limit). Try again in a few minutes.", code: "db_unavailable" });
     send(res, 500, { error: "Something went wrong on the server. Try again.", code: "server_error" });
   }
 }

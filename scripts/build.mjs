@@ -65,10 +65,9 @@ if (!problems.length && dbUrl) {
     try { await closeDb().catch(() => {}); await q("select 1"); reachable = true; } catch (e) {}
     const why = String((lastErr && lastErr.message) || "unknown error").replace(/postgres(ql)?:\/\/[^\s]+/g, "[database address]").slice(0, 240);
     if (reachable) console.error("! The database is reachable but an update failed: " + why + ". The app is published anyway; send this line to support.");
-    else problems.push({
-      title: "Check the database connection",
-      text: "The build couldn't connect to the database (" + why + "). Check that DATABASE_URL is correct and that the database is running (a free database may be paused or out of hours: open it in its dashboard to wake it), then redeploy."
-    });
+    // Unreachable (paused, over its quota, down for a moment): publish the website and the app anyway. They start
+    // working by themselves as soon as the database accepts connections again; the next deploy finishes the updates.
+    else console.error("! The database can't be reached right now (" + why + "). The website and the app are published anyway and will work as soon as the database is back. Redeploy then to finish the updates.");
   }
   await closeDb().catch(() => {});
 }
