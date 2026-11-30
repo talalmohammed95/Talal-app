@@ -1679,6 +1679,21 @@ const routes = {
       agent: { key: agentKey || "", name: a.name || (listing && listing.name) || "Orla Properties", phone: a.phone || "" }
     };
   },
+  // The company song every unit video uses (set by the admin; the company must hold the licence to use it).
+  "GET team/video-music": async c => {
+    requireStaff(c);
+    const { rows: [s] } = await q("select data->'videoMusic' as m from settings where id = 'app'");
+    return { music: s && s.m && s.m.url ? s.m : null };
+  },
+  "POST admin/video-music": async c => {
+    requireAdmin(c);
+    if (c.body.clear) { await q("update settings set data = data - 'videoMusic' where id = 'app'"); return { music: null }; }
+    const url = str(c.body.url, 120), name = str(c.body.name, 120), start = Math.max(0, Math.min(600, Number(c.body.start) || 0));
+    if (!/^\/api\/media\?id=[0-9a-f-]{36}$/.test(url)) fail(400, "Upload the song first.");
+    const m = { url, name, start, by: c.user.name || c.user.email, at: new Date().toISOString() };
+    await q("update settings set data = jsonb_set(data, '{videoMusic}', $1::jsonb) where id = 'app'", [JSON.stringify(m)]);
+    return { music: m };
+  },
   "GET public/settings": async c => {
     const { rows: [s] } = await q("select data from settings where id = 'app'");
     const d = s?.data || {}, agents = {};
@@ -1723,6 +1738,15 @@ const routes = {
     requireTeam(c);
     await limit("video:" + c.user.id, 40, 3600);
     const mime = String(c.body.mime || "").toLowerCase(), size = parseInt(c.body.size, 10) || 0;
+    // The company song for the unit videos (admin only): an MP3, M4A, AAC or WAV file, 30 MB at most.
+    if (/^audio\//.test(mime)) {
+      if (c.user.role !== "admin") fail(403, "Only the admin can set the company song.");
+      if (!["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/m4a", "audio/aac", "audio/wav", "audio/x-wav"].includes(mime)) fail(400, "Use an MP3, M4A or WAV song file.");
+      if (!size || size > 30 * 1024 * 1024) fail(400, "That song file is too big (30 MB at most).");
+      const am = mime === "audio/mp3" ? "audio/mpeg" : /m4a/.test(mime) ? "audio/mp4" : mime === "audio/x-wav" ? "audio/wav" : mime;
+      const { rows: [m] } = await q("insert into media (mime, data, by_user, size) values ($1, ''::bytea, $2, $3) returning id", [am, c.user.id, size]);
+      return { id: m.id, part: VIDEO_PART };
+    }
     if (!["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"].includes(mime)) fail(400, "Use an MP4 or MOV video (the phone's camera videos are fine).");
     if (!size || size > VIDEO_MAX) fail(400, "That video is too long. Keep it under 3 minutes (200 MB), or upload it to YouTube and paste the link.");
     const { rows: [m] } = await q("insert into media (mime, data, by_user, size) values ($1, ''::bytea, $2, $3) returning id", [mime === "video/x-m4v" ? "video/mp4" : mime, c.user.id, size]);
