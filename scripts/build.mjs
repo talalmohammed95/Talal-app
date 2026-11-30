@@ -43,16 +43,30 @@ if (!localMode) {
 if (!problems.length && dbUrl) {
   const { migrate } = await import("../lib/schema.js");
   const { closeDb } = await import("../lib/db.js");
-  try {
-    const { seeded } = await migrate();
-    console.log(`✔ Database ready${seeded ? ` (loaded ${seeded} starting offers)` : ""}`);
-  } catch (e) {
-    console.error("✖ Database setup failed: " + e.message);
-    problems.push({
+  const { q } = await import("../lib/db.js");
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // A database that was asleep (Neon, Supabase) can take a few seconds to wake: try up to 4 times.
+  let lastErr = null, ok = false;
+  for (let i = 0; i < 4 && !ok; i++) {
+    try {
+      if (i) { await closeDb().catch(() => {}); await wait(4000 * i); console.log(`… retrying the database (attempt ${i + 1} of 4)`); }
+      const { seeded } = await migrate();
+      console.log(`✔ Database ready${seeded ? ` (loaded ${seeded} starting offers)` : ""}`);
+      ok = true;
+    } catch (e) { lastErr = e; console.error("✖ Database setup failed: " + e.message + (e.code ? " [" + e.code + "]" : "")); }
+  }
+  if (!ok) {
+    // Reachable database, failing update: publish the app anyway (it keeps working on the existing tables) and log the error.
+    let reachable = false;
+    try { await closeDb().catch(() => {}); await q("select 1"); reachable = true; } catch (e) {}
+    const why = String((lastErr && lastErr.message) || "unknown error").replace(/postgres(ql)?:\/\/[^\s]+/g, "[database address]").slice(0, 240);
+    if (reachable) console.error("! The database is reachable but an update failed: " + why + ". The app is published anyway; send this line to support.");
+    else problems.push({
       title: "Check the database connection",
-      text: "The build couldn't connect to the database. Check that DATABASE_URL is correct and that the database is running, then redeploy. The build log has the details."
+      text: "The build couldn't connect to the database (" + why + "). Check that DATABASE_URL is correct and that the database is running (a free database may be paused or out of hours: open it in its dashboard to wake it), then redeploy."
     });
-  } finally { await closeDb().catch(() => {}); }
+  }
+  await closeDb().catch(() => {});
 }
 
 if (problems.length) {
