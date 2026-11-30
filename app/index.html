@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Peninsula Offers</title>
+<title>Peninsula Offers</title><meta property="og:type" content="website"><meta property="og:title" content="Peninsula Offers"><meta property="og:description" content="Homes for sale and rent at the Peninsula, Business Bay, Dubai."><meta property="og:image" content="https://www.peninsulastars.com/img/wc-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1249,6 +1249,11 @@ h1,h2,h3,.pagehead h1{font-weight:600!important;letter-spacing:0!important}
 .pill,.chip,.tag{border-radius:2px!important}
 .bnav .on,.bnav [aria-current="page"],.bnav button.active{color:var(--accent-ink)!important}
 .num{font-variant-numeric:lining-nums tabular-nums}
+
+/* The watercolour of the Peninsula: welcome banner and sign-in screen */
+.shero .sh-img{object-position:center 40%}
+.shero .sh-shade{background:linear-gradient(180deg,rgba(14,35,38,.5) 0%,rgba(14,35,38,.62) 45%,rgba(14,35,38,.92) 100%)!important}.shero h2,.shero p,.shero .sh-eye{text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.gate{background:linear-gradient(180deg,rgba(14,35,38,.55),rgba(14,35,38,.88)),url(/img/wc-peninsula.webp) center/cover no-repeat,#0E2326!important}
 </style>
 <script src="/config.js"></script>
 <script src="/track.js" defer></script>
@@ -3449,7 +3454,7 @@ function renderShowroom(){const A=all().filter(o=>!isDone(o)),first=hello();
   const blds=[1,2,3,4,5].map(b=>({b,n:A.filter(o=>o.b===b).length,c:toItem(MEDIA.bld[b].cover)}));
   const broker=ROLE==="broker";
   $("#dash").innerHTML=`
-  <section class="shero">${covers.map((c,i)=>`<img class="sh-img${i===0?" on":""}" ${i?"data-src":"src"}="${esc(imgSrc(c.k))}" alt="">`).join("")}
+  <section class="shero"><img class="sh-img on" src="/img/wc-peninsula.webp" srcset="/img/wc-peninsula-s.webp 800w, /img/wc-peninsula.webp 1448w" sizes="(max-width:800px) 100vw, 1100px" alt="The Peninsula on the Dubai Canal, watercolour">
     <div class="sh-shade"></div>
     <div class="sh-in"><span class="sh-eye">${ic("pin")}Business Bay · Dubai Canal</span>
       <h2>${first?"Welcome, "+esc(first)+".":"Welcome to the Peninsula."}<br><em>${A.length} homes</em> on the water.</h2>
