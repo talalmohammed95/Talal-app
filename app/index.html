@@ -3501,10 +3501,12 @@ $("#o-up-plan").onchange=e=>{if(e.target.files.length)phUpload(e.target.files,tr
 /* ---------------- Owners: only the agent an offer is listed under sees the owner's contact ---------------- */
 function myKey(){if(profile&&profile.agentKey)return profile.agentKey;if(isAdmin&&AGENTS.talal&&!myAgent())return "talal";const a=myAgent();return a?Object.keys(AGENTS).find(k=>AGENTS[k]===a):(profile&&profile.role==="agent"?agentKeyByName(profile.name):"")}
 /* A local number (050…) is shown and dialled as written: a "+" in front of a 0 is dropped. */
+/* Messages to owners and clients open with the time of day in Dubai: Good morning (5am–noon), Good afternoon (noon–5pm), Good evening. */
+function dayHi(){let h=new Date().getHours();try{h=+new Intl.DateTimeFormat("en-GB",{hour:"numeric",hourCycle:"h23",timeZone:"Asia/Dubai"}).format(new Date())}catch(x){}return h>=5&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good evening"}
 const ph0=p=>String(p||"").trim().replace(/^\+\s*(?=0)/,"");
 const telOf=p=>ph0(p).replace(/[^0-9+]/g,"");
 function ownerWa(o){const me=(meInfo&&meInfo.name)||"your agent";
-  const msg=`Hello${o.owner?" "+String(o.owner).split(" ")[0]:""}, this is ${me} from Orla Properties. About your ${typeOf(o).toLowerCase()} in ${BLD[o.b]}${o.unit?" (unit "+o.unit+")":""}: I have a client interested. When would suit you for a viewing?`;
+  const msg=`${dayHi()}${o.owner?" "+String(o.owner).split(" ")[0]:""}, this is ${me} from Orla Properties. About your ${typeOf(o).toLowerCase()} in ${BLD[o.b]}${o.unit?" (unit "+o.unit+")":""}: I have a client interested. When would suit you for a viewing?`;
   return "https://wa.me/"+waNum(o.ownerPhone)+"?text="+encodeURIComponent(msg)}
 /* The owner's buttons on a unit: call, ask for a viewing, and send the owner's tracking page (their home, the progress, the interest and similar homes). */
 function ownerActs(o){const kind=o.mine?"listing":o.listingId?"listing":"offer",id=o.mine?o.id:(o.listingId||o.id),track=SRV&&shareable(o);
@@ -3517,7 +3519,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-own-
   try{const kind=b.dataset.ownTrack,id=b.dataset.id,m=kind==="listing"?mineToOffer(mine.concat(teamListings).find(x=>x.id===id)||{}):all().find(x=>x.id===id)||{};
     const phone=kind==="listing"?((mine.concat(teamListings).find(x=>x.id===id)||{}).phone):m.ownerPhone,u=(await api("team/owner-link",{kind,id})).url;
     const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=`${(typeOf(m)||"home").toLowerCase()} in ${BLD[m.b]||"the Peninsula"}`;
-    const msg=`Hello${m.owner?" "+greetOf(m.owner):""}, this is ${me} from Orla Properties. Here is your private page to track your ${what}${m.unit?" (unit "+m.unit+")":""}: how buyers see it, where it's listed, the views and viewing requests, and similar homes on the market. No sign-in needed:\n\n${u}`;
+    const msg=`${dayHi()}${m.owner?" "+greetOf(m.owner):""}, this is ${me} from Orla Properties. Here is your private page to track your ${what}${m.unit?" (unit "+m.unit+")":""}: how buyers see it, where it's listed, the views and viewing requests, and similar homes on the market. No sign-in needed:\n\n${u}`;
     go(phone?waTo(phone,msg):"https://wa.me/?text="+encodeURIComponent(msg))}catch(x){go.cancel();toast(x.message)}finally{b.disabled=false}});
 function ownerCard(o){if(!isTeam()||(o.mine&&!SRV))return"";const a=agentOf(o);
   if(o.fromListing&&!o.mine){const L=mine.concat(teamListings).find(m=>m.id===o.fromListing);if(L)return ownerCard(mineToOffer(L))+shareBox(mineToOffer(L),o)}
@@ -3611,7 +3613,7 @@ const BLDLONG={1:"Peninsula One",2:"Peninsula Two",3:"Peninsula Three",4:"Penins
 const STATUS_LABEL={online:"Online",partly:"Partly online",off:"Off market",none:"Not listed yet"};
 function unitsByAgentFull(a,g,photo){const units=a.units.map(fillUnit).sort((x,y)=>(x.b||0)-(y.b||0)||(x.beds||0)-(y.beds||0)||String(x.unit||"").localeCompare(String(y.unit||""),undefined,{numeric:true}));
   const price=u=>[u.price?"AED "+fmt(u.price):"",u.rent?"AED "+fmt(u.rent)+" / yr":""].filter(Boolean).join(" · ")||"–",d=v=>v?new Date(v).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"–";
-  const wa=u=>waTo(u.ownerPhone,`Hello${u.owner?" "+greetOf(u.owner):""}, this is ${firstName((meInfo&&meInfo.name)||"")} from Orla Properties about your ${(typeOf(u)||"home").toLowerCase()} in ${BLD[u.b]||"the Peninsula"}${u.unit?" (unit "+u.unit+")":""}.`);
+  const wa=u=>waTo(u.ownerPhone,`${dayHi()}${u.owner?" "+greetOf(u.owner):""}, this is ${firstName((meInfo&&meInfo.name)||"")} from Orla Properties about your ${(typeOf(u)||"home").toLowerCase()} in ${BLD[u.b]||"the Peninsula"}${u.unit?" (unit "+u.unit+")":""}.`);
   return `<div class="uagent"><div class="uhead"><img src="${esc(photo(a.key))}" alt=""><div><b>${esc(a.name)}${topStar(a.key)}</b><span>${a.phone?esc(a.phone)+" · ":""}${a.listings} unit${a.listings===1?"":"s"}</span></div></div>
     <div class="tablewrap"><table class="utable ufull"><tr><th>Unit</th><th>Building</th><th>Type</th><th class="c">Size</th><th>Floor</th><th>View</th><th>Furnishing</th><th>For</th><th class="r">Price</th><th>Owner</th><th>Online</th><th>Listed</th></tr>
     ${units.length?units.map(u=>`<tr${u.id?` data-id="${esc(u.id)}" class="urow"`:""}><td><b>${esc(u.unit||"–")}</b>${u.future?'<br><span class="pill pending">Coming soon</span>':""}</td><td>${esc((BLD[u.b]||"–")+(u.tower&&hasTowers(u.b)?" · Tower "+u.tower:""))}</td><td>${esc(typeOf(u)||"–")}</td><td class="c num">${u.size?fmt(u.size)+" sq ft":"–"}</td><td>${esc(known(u.floor)?u.floor:"–")}</td><td>${esc(known(u.view)?u.view:"–")}</td><td>${esc(u.furn||"–")}${u.condition?`<br><small class="src">${esc(u.condition)}</small>`:""}</td><td>${u.deal==="both"?"Sale or rent":u.deal==="rent"?"Rent":"Sale"}</td><td class="r num pr">${esc(price(u))}</td>
@@ -4235,7 +4237,7 @@ function muPhotosHTML(){const k=myKey();if(!k)return"";const U=phUnits(k);if(!U.
   return `<div class="mu-todo mu-ph"><h3>${ic("eye")}Real photos & video · ${U.length}</h3><p class="lede">Homes with real photos and a video get far more calls. Ask the owner for 8–10 real photos and one short video, or go and shoot them: daylight, every room, the view, the balcony.</p>
     ${U.map(x=>{const o=x.o,id=x.listing?(o.listingId||o.id):o.id,ow=o.ownerPhone||(x.listing?(mine.find(m=>m.id===id)||{}).phone:"");
       return `<div class="mu-card op" data-phu="${esc(id)}" data-kind="${x.listing?"listing":"offer"}"><div class="mu-ch"><b>${unitNameHTML(o)}</b></div><div class="mu-miss">${x.need.map(n=>`<span class="pill bad">No ${esc(n.replace(/^a /,""))}</span>`).join("")}</div>
-        <div class="actions"><button type="button" class="btn sm primary" data-media="${x.listing?"l":"o"}.${esc(id)}">${ic("plus")}Photos & video</button>${ow?`<a class="btn sm" href="${esc(waTo(ow,`Hello${o.owner?" "+greetOf(o.owner):""}, this is ${firstName((meInfo&&meInfo.name)||"")} from Orla Properties. To present your ${(typeOf(o)||"home").toLowerCase()} in ${BLD[o.b]||"the Peninsula"} at its best, could you send me 8 to 10 real photos (daylight, every room, the view) and one short video walkthrough? If it's easier, I can come and shoot them myself. Thank you!`))}" target="_blank" rel="noopener">${ic("chat")}Ask the owner</a>`:""}</div></div>`}).join("")}</div>`}
+        <div class="actions"><button type="button" class="btn sm primary" data-media="${x.listing?"l":"o"}.${esc(id)}">${ic("plus")}Photos & video</button>${ow?`<a class="btn sm" href="${esc(waTo(ow,`${dayHi()}${o.owner?" "+greetOf(o.owner):""}, this is ${firstName((meInfo&&meInfo.name)||"")} from Orla Properties. To present your ${(typeOf(o)||"home").toLowerCase()} in ${BLD[o.b]||"the Peninsula"} at its best, could you send me 8 to 10 real photos (daylight, every room, the view) and one short video walkthrough? If it's easier, I can come and shoot them myself. Thank you!`))}" target="_blank" rel="noopener">${ic("chat")}Ask the owner</a>`:""}</div></div>`}).join("")}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ph-add]");if(!b)return;const c=b.closest("[data-phu]"),id=c.dataset.phu,kind=c.dataset.kind,what=b.dataset.phAdd;
   if(kind==="listing"){if(what==="photos")editPhotos(id,true);else{editListing(id);setTimeout(()=>{const f=$("#m-tour");if(f){f.scrollIntoView({block:"center"});f.focus()}},700)}}
   else{editOfferAs(id);setTimeout(()=>{if(what==="photos"){const u=$("#o-up");if(u)u.click()}else{const f=$("#o-tour");if(f){f.scrollIntoView({block:"center"});f.focus()}}},500)}});
@@ -4752,7 +4754,7 @@ $("#visitors").addEventListener("input",e=>{if(e.target.id!=="us-q")return;usQue
 /* ---------------- Owners: invite them to follow their property ---------------- */
 const greetOf=n=>{const w=String(n||"").trim().split(/\s+/);if(!w[0])return"";return /^(mr|mrs|ms|miss|dr|sheikh|eng)\.?$/i.test(w[0])&&w[1]?w[0].replace(/\.$/,"")+" "+w[1]:w[0]};
 function ownerInviteMsg(m,r){const me=(meInfo&&meInfo.name)||"",f=firstName(me)||"Orla Properties",name=greetOf(m.owner),bl=BLD[m.b]||"the Peninsula",what=(typeOf(m)||"home").toLowerCase()+" in "+bl+(m.tower&&hasTowers(m.b)?" Tower "+m.tower:"");
-  return `Hello${name?" "+name:""},
+  return `${dayHi()}${name?" "+name:""},
 
 This is ${f} from Orla Properties. Thank you for trusting us with your ${what}.
 
@@ -5119,7 +5121,7 @@ const unitsLink=()=>location.origin+"/app/#units";
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-owner-link]");if(!b)return;e.preventDefault();b.disabled=true;let go=null;
   try{{const kd=b.dataset.ownerLink,md=kd==="listing"?mine.concat(teamListings).find(x=>x.id===b.dataset.id)||{}:all().find(x=>x.id===b.dataset.id)||{};if(kd==="listing"?md.phone:md.ownerPhone)go=openLater()}const kind=b.dataset.ownerLink,id=b.dataset.id,r=await api("team/owner-link",{kind,id});
     const m=kind==="listing"?mine.concat(teamListings).find(x=>x.id===id)||{}:all().find(x=>x.id===id)||{},phone=kind==="listing"?m.phone:m.ownerPhone,name=greetOf(m.owner||"");
-    const msg=`Hello${name?" "+name:""}, this is ${firstName((meInfo&&meInfo.name)||"")||"your agent"} from Orla Properties. Here is your ${(typeOf(m)||"home").toLowerCase()} in ${BLD[m.b]||"the Peninsula"}${m.unit?" (unit "+m.unit+")":""} as we present it to buyers: photos, floor plan, where it's listed and how many people have seen it. No sign-in needed:\n\n${r.url}\n\nAny question, I'm here.`;
+    const msg=`${dayHi()}${name?" "+name:""}, this is ${firstName((meInfo&&meInfo.name)||"")||"your agent"} from Orla Properties. Here is your ${(typeOf(m)||"home").toLowerCase()} in ${BLD[m.b]||"the Peninsula"}${m.unit?" (unit "+m.unit+")":""} as we present it to buyers: photos, floor plan, where it's listed and how many people have seen it. No sign-in needed:\n\n${r.url}\n\nAny question, I'm here.`;
     if(phone){(go||(u=>window.open(u,"_blank","noopener")))(waTo(phone,msg));toast("WhatsApp is opening with the owner's link")}
     else{try{await navigator.clipboard.writeText(msg);toast("No owner number yet: the message and link are copied, paste them in WhatsApp")}catch(x){prompt("Copy this message for the owner:",msg)}}
   }catch(x){if(go)go.cancel();toast(x.message)}finally{b.disabled=false}});
@@ -5188,7 +5190,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-shar
     <div class="shopt"><div><b>${ic("users")}For a buyer or tenant</b><span>The home's page as buyers see it: photos, price, facts and you. No unit number, no owner details.</span></div><div class="actions"><button class="btn primary sm" data-sh-go="buyer">${ic("chat")}WhatsApp</button><button class="btn sm" data-sh-copy="buyer">${ic("copy")}Copy link</button><button class="btn sm ghost" data-sh-open="buyer">${ic("eye")}Preview</button></div></div>`;
   el.hidden=false;const cache={};const link=async f=>cache[f]||(cache[f]=(await api("team/owner-link",{kind,id,for:f})).url);
   const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=`${(typeOf(o)||"home").toLowerCase()} in ${BLD[o.b]||"the Peninsula"}`;
-  const msg=(f,u)=>f==="owner"?`Hello${o.owner?" "+greetOf(o.owner):""}, this is ${me} from Orla Properties. Here is your ${what}${o.unit?" (unit "+o.unit+")":""} as we present it to buyers, with the listing progress and the interest so far. No sign-in needed:\n\n${u}`:`Hello, this is ${me} from Orla Properties. Here is the ${what} I mentioned: photos, price and details. No sign-in needed:\n\n${u}\n\nShall I arrange a viewing?`;
+  const msg=(f,u)=>f==="owner"?`${dayHi()}${o.owner?" "+greetOf(o.owner):""}, this is ${me} from Orla Properties. Here is your ${what}${o.unit?" (unit "+o.unit+")":""} as we present it to buyers, with the listing progress and the interest so far. No sign-in needed:\n\n${u}`:`${dayHi()}, this is ${me} from Orla Properties. Here is the ${what} I mentioned: photos, price and details. No sign-in needed:\n\n${u}\n\nShall I arrange a viewing?`;
   el.querySelector(".mvcard").onclick=async ev=>{const g=ev.target.closest("[data-sh-go],[data-sh-copy],[data-sh-open]");if(!g)return;const f=g.dataset.shGo||g.dataset.shCopy||g.dataset.shOpen;g.disabled=true;
     const go=g.dataset.shCopy?null:openLater();
     try{const u=await link(f);if(g.dataset.shOpen){go(u)}else if(g.dataset.shCopy){try{await navigator.clipboard.writeText(u);toast("Link copied")}catch(x){prompt("Copy the link:",u)}}
