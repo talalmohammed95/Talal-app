@@ -574,8 +574,10 @@ const routes = {
     if (newlyPending) await notifyAdminsReview(id, data, appUrl(c.req));
     if (data.unit) { try { await autoFill(); } catch (e) { console.error("auto-fill", e.message); } }
     // Congratulations: a new unit, or a unit that just went online on every platform.
-    if (!prev) await cheer(c.user, data, "added");
-    else if (data.onlineAt && !prev.data.onlineAt) await cheer(c.user, data, "online");
+    const nPh = d => Array.isArray(d && d.photos) ? d.photos.length : 0;
+    if (!prev) await cheer(c.user, data, "added", id);
+    else if (data.onlineAt && !prev.data.onlineAt) await cheer(c.user, data, "online", id);
+    else if (nPh(data) >= 3 && nPh(prev.data) < 3) await cheer(c.user, data, "photos", id);
     return { ok: true, warning: await claimWarning(c.user, data), review: data.priceReview ? data.priceReview.status : null };
   },
 
