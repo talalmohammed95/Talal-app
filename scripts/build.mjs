@@ -14,7 +14,8 @@ import { cpSync, rmSync, readFileSync, writeFileSync, mkdirSync, renameSync } fr
 
 const env = process.env;
 const onVercel = !!env.VERCEL;
-const dbUrl = (env.DATABASE_URL || env.POSTGRES_URL || "").trim();
+const { dbUrl: cleanDbUrl } = await import("../lib/db.js");
+const dbUrl = cleanDbUrl();
 const admin = (env.ADMIN_EMAIL || "").trim();
 const localMode = env.ALLOW_LOCAL_MODE === "1" && !dbUrl;
 
