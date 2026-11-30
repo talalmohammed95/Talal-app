@@ -2456,9 +2456,11 @@ async function loadListings(){if(!SRV||!isTeam())return;
 /* ---------------- Dashboard ---------------- */
 const today=()=>new Date().toISOString().slice(0,10);
 const isDue=c=>c.follow&&c.follow<=today()&&c.status!=="Closed"&&c.status!=="Lost";
+/* Each part of a screen is built on its own: if one fails with real data, it's skipped (and reported) and the rest still shows. */
+const SAFE_ERR=[];function safe(name,fn){try{return fn()||""}catch(e){console.error("section "+name,e);SAFE_ERR.push(name+": "+(e&&e.message||e));try{if(isAdmin)return `<div class="notice" style="font-size:13px">Couldn't show “${esc(name)}”: ${esc(String(e&&e.message||e).slice(0,140))}</div>`}catch(x){}return""}}
 function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",bestHTML()+c3dCard())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamSquaresHTML()+myRemindersHTML())}return}renderTeamDash();
   // Home stays clean: the nicest homes, then the team competition; only what needs action today around them.
-  $("#dash").innerHTML=newsHTML()+paceBarHTML()+teamHero()+apprBanner()+viewGoalHTML()+bestHTML()+teamSquaresHTML()+myRemindersHTML()+leadsHTML()+myTasksHTML()+pushSlot()}
+  $("#dash").innerHTML=[["New from the team",newsHTML],["Pace",paceBarHTML],["Your day",teamHero],["Approvals",apprBanner],["Viewings",viewGoalHTML],["Best homes",bestHTML],["Team competition",teamSquaresHTML],["Reminders",myRemindersHTML],["Requests",leadsHTML],["Tasks",myTasksHTML],["Notifications",pushSlot]].map(([n,f])=>safe(n,f)).join("")}
 /* The team competition on Home: one square per agent, simple. */
 function teamSquaresHTML(){if(!perf||!perf.agents)return"";const g=perf.goal,s0=wkStart(0),mk=myKey();
   const L=perf.agents.filter(a=>AGENTS[a.key]).map(a=>({a,p:paceOf(a.online||0,g),wk:(a.addedDates||[]).filter(t=>inWk(t,s0)).length+(a.onlineDates||[]).filter(t=>inWk(t,s0)).length})).sort((x,y)=>(y.a.online||0)-(x.a.online||0)||y.wk-x.wk||(y.a.listings||0)-(x.a.listings||0));
@@ -3803,7 +3805,7 @@ async function renderTeam(){const el=$("#team");if(!SRV){el.innerHTML='<div clas
   // Performance first (this week by agent), then the competition, the goal and the ranking; what's missing comes last.
   if(isAdmin||isCEO())setTimeout(()=>{if(!el.querySelector("#tmiss,#umiss"))el.insertAdjacentHTML("beforeend",'<h2 class="teamsec">What\'s missing</h2>'+teamMissingHTML()+(isAdmin?'<div id="umiss"></div>'+phBoardHTML()+weeklyPanel()+visitorsPanel():""));if(isAdmin)umissLoad();teamFold(el)},0);
   setTimeout(()=>teamFold(el),0);
-  el.innerHTML=raceHTML()+weekHTML()+starsBoard()+`<div class="gband gslim"><div><p class="kick">Goal · ${g.target} listings each by ${esc(dl)}</p>
+  el.innerHTML=safe("Race",raceHTML)+safe("This week",weekHTML)+safe("Peninsula Stars",starsBoard)+`<div class="gband gslim"><div><p class="kick">Goal · ${g.target} listings each by ${esc(dl)}</p>
       <div class="gbar" aria-label="Team progress"><i style="width:${Math.min(100,tot/goalT*100)}%"></i><em style="left:${tf*100}%" title="Where we should be today"></em></div>
       <p class="gline"><b>${tot} of ${goalT}</b> online on ${esc(plist)} · ${tp.expected} expected today · ${wk} went live this week · ${tp.daysLeft} days left</p></div></div></div>
   <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h2>Ranking</h2><p class="lede">From ${esc(new Date(g.start).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short"}))} to today. Units for sale or rent count in both columns.</p></div>
