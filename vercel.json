@@ -71,13 +71,20 @@
       ]
     },
     {
-      "source": "/:lang(ru|de|it)/",
+      "source": "/:lang(ru|de|it|ar)/",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "no-cache"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/img/p4b-609-:name",
+      "destination": "/img/p4b-studio-:name",
+      "permanent": true
     }
   ],
   "rewrites": [
