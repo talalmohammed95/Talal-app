@@ -1074,6 +1074,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 .ovstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovstats div{display:flex;flex-direction:column}.ovstats b{font-size:24px}.ovstats span{font-size:12px;color:var(--muted)}
 .ovplan{position:relative;border-radius:12px;overflow:hidden;background:#fff}.ovplan img{width:100%;display:block}.ovplan i{position:absolute;border:3px solid #FFD400;background:rgba(255,212,0,.25);border-radius:4px}
 #lvsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}#lvsheet[hidden]{display:none}#lvsheet .mvcard{max-width:460px;width:100%;position:relative;box-sizing:border-box;max-height:calc(100vh - 32px);overflow:auto}.lvf{display:grid;gap:10px;min-width:0}.lvf label{display:grid;gap:4px;font-weight:600;font-size:14px;min-width:0}.lvf input,.lvf select{width:100%;max-width:100%;box-sizing:border-box;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
+.qi-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}.qi-row input{min-width:0;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}@media (max-width:560px){.qi-row{grid-template-columns:1fr 1fr}.qi-row .btn{grid-column:1/-1}}#iv-panel>summary{cursor:pointer;list-style:none;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}#iv-panel[open]>summary{margin-bottom:12px}
 .siteshare .ss-link{display:flex;gap:8px;margin:10px 0}.siteshare .ss-link input{flex:1;min-width:0;font:inherit;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk,#f6f3ef);color:var(--fg)}.siteshare [aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .vgoal .vg-h .btn{white-space:nowrap;flex:0 0 auto}.vgoal .vg-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.vgoal h2{margin:2px 0}.vgoal h2 b{font-size:1.3em;color:var(--accent-ink)}.vg-bar{height:10px;border-radius:99px;background:var(--sunk,#eee);overflow:hidden;margin:10px 0 6px}.vg-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}.vg-call{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 #wkposts{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:start center;padding:16px;overflow:auto}#wkposts[hidden]{display:none}#wkposts .mvcard{max-width:560px;width:100%;position:relative}.wpg{font-size:16px;margin:16px 0 8px}.wpl{display:grid;gap:14px}.wpi{margin:0}.wpi img{width:100%;border-radius:14px;display:block}.wpi figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -1331,7 +1332,15 @@ body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible
 
   <!-- CLIENTS -->
   <section class="view" id="view-clients" hidden>
-    <div class="panel ivpanel team-only" id="iv-panel" style="margin-bottom:16px">
+    <div class="panel qinv team-only" id="qinv" style="margin-bottom:16px">
+      <h2>Quick invite</h2><p class="lede">Name and number only. WhatsApp opens with your link to our homes: no sign-up for them, and they're saved in your clients.</p>
+      <form id="qi-form" class="qi-row" autocomplete="off">
+        <input id="qi-name" required placeholder="Name" aria-label="Client's name" autocomplete="off">
+        <input id="qi-phone" required inputmode="tel" placeholder="050 123 4567" aria-label="Client's mobile" autocomplete="off">
+        <button class="btn primary" type="submit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg>Send invite</button>
+      </form>
+    </div>
+    <details class="panel ivpanel team-only" id="iv-panel" style="margin-bottom:16px"><summary><b>Create a full account</b> <span class="src">with email and password, for a client or an external agent</span></summary>
       <h2>Invite to the website</h2><p class="lede">Make an account for your client or an external agent. They get a ready message with their password and the home-screen guide, sent from your WhatsApp.</p>
       <form id="iv-form" class="fgrid" autocomplete="off">
         <div class="field"><label for="iv-name">Full name</label><input id="iv-name" required autocomplete="off"></div>
@@ -1343,7 +1352,7 @@ body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible
       </form>
       <div id="iv-done" class="ocard" hidden style="margin-top:12px"></div>
       <div id="iv-list"></div>
-    </div>
+    </details>
     <div class="grid2">
       <div class="panel">
         <h2 id="cl-title">Add a client</h2>
@@ -2509,8 +2518,8 @@ function matches(c){return all().filter(o=>!isDone(o)&&(c.beds===""||c.beds==nul
    For a client, it opens on what they want (rent or buy, bedrooms, budget). */
 function siteLink(o={}){const u=new URL("/app/",location.origin==="null"?"https://www.peninsulastars.com":location.origin),p=u.searchParams;p.set("homes","1");p.set("from","easy");const k=myKey();if(k&&AGENTS[k])p.set("a",k);
   if(o.deal)p.set("deal",o.deal);if(o.type!==""&&o.type!=null)p.set("type",String(o.type));if(o.pmax)p.set("pmax",String(Math.round(o.pmax)));return u.toString()}
-const clientSite=c=>siteLink({deal:c.intent==="Rent"?"rent":"sale",type:c.beds,pmax:c.budget?Math.round(c.budget*1.1):0});
-function siteMsg(name,u,c){const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=c?(c.intent==="Rent"?"homes for rent":"homes for sale")+(c.beds!==""&&c.beds!=null?" ("+(TYPE[+c.beds]||"").toLowerCase()+")":""):"our homes";
+const clientSite=c=>siteLink({deal:c.intent==="Rent"?"rent":/^(Buy|Invest)$/.test(c.intent)?"sale":"",type:c.beds,pmax:c.budget?Math.round(c.budget*1.1):0});
+function siteMsg(name,u,c){const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=c&&/^(Rent|Buy|Invest)$/.test(c.intent)?(c.intent==="Rent"?"homes for rent":"homes for sale")+(c.beds!==""&&c.beds!=null?" ("+(TYPE[+c.beds]||"").toLowerCase()+")":""):"our homes";
   return `${dayHi()}${name?" "+firstName(name):""}, this is ${me} from Orla Properties. Here are ${what} in the Peninsula, with real photos and prices. No sign-up needed, just tap:\n\n${u}\n\nTell me which one you like and I'll arrange a viewing.`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-site-cid]");if(!b)return;e.preventDefault();const c=clients.find(x=>x.id===b.dataset.siteCid);if(!c)return;
   const u=clientSite(c),m=siteMsg(c.name,u,c);window.open(c.phone?waTo(c.phone,m):"https://wa.me/?text="+encodeURIComponent(m),"_blank","noopener");
@@ -2522,6 +2531,13 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-ss]"
   if(a==="copy"){try{await navigator.clipboard.writeText(u);toast("Link copied: paste it anywhere")}catch(x){const i=$("#ss-url");i.select();document.execCommand("copy");toast("Link copied")}}
   if(a==="wa")window.open("https://wa.me/?text="+encodeURIComponent(siteMsg("",u,ssDeal?{intent:ssDeal==="rent"?"Rent":"Buy",beds:""}:null)),"_blank","noopener");
   if(a==="open")window.open(u,"_blank","noopener")});
+// Quick invite: name and phone, WhatsApp opens with the no-sign-up website link, and the person is saved as a client.
+$("#qi-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#qi-name").value.trim(),phone=ph0($("#qi-phone").value.trim());
+  if(!name||phone.replace(/\D/g,"").length<7){toast("Add the name and a mobile number");return}
+  let c=clients.find(x=>x.phone&&x.phone.replace(/\D/g,"").slice(-9)===phone.replace(/\D/g,"").slice(-9));
+  const had=!!c;if(!c){c={id:"c-"+Date.now(),name,phone,intent:"Looking",beds:"",budget:0,status:"New",follow:new Date(Date.now()+4*3600e3+2*864e5).toISOString().slice(0,10),source:"Quick invite",notes:"",short:[]};clients=clients.concat(c)}
+  const u=siteLink(),m=siteMsg(name,u,null);window.open(waTo(phone,m),"_blank","noopener");
+  c.log=(c.log||[]).concat([{what:"Website invite",at:new Date().toISOString()}]).slice(-20);persist();e.target.reset();try{renderClients()}catch(x){}toast(had?"Already in your clients as "+c.name+": invite added to their history":name.split(" ")[0]+" saved in your clients · follow up in 2 days")});
 function clientRow(c){
   return `<div class="crow"><div style="min-width:0"><h3>${esc(c.name)} <span class="pill st">${esc(c.status)}</span></h3>
     <div class="meta">${esc(c.intent)}${c.beds!==""&&c.beds!=null?" · "+TYPE[+c.beds]:""}${c.budget?" · up to "+aed(c.budget):""}${c.phone?" · "+esc(ph0(c.phone)):""}</div>
