@@ -3511,21 +3511,24 @@ function ownerActs(o){const kind=o.mine?"listing":o.listingId?"listing":"offer",
   if(!o.ownerPhone&&!track)return"";
   return `<div class="actions">${o.ownerPhone?`<a class="btn primary" href="tel:${esc(telOf(o.ownerPhone))}">${ic("phone")}Call owner</a><a class="btn" href="${esc(ownerWa(o))}" target="_blank" rel="noopener">${ic("chat")}Ask for a viewing</a>`:""}${track?`<button class="btn" data-own-track="${kind}" data-id="${esc(id)}">${ic("chart")}Send the owner's tracking page</button>`:""}</div>
     ${track?`<p class="src">The owner's private page: their home as buyers see it, the listing progress, views and viewing requests, and similar homes in ${esc(BLD[o.b]||"the Peninsula")}. No sign-in.</p>`:""}`}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-own-track]");if(!b)return;e.preventDefault();b.disabled=true;
+/* Phones (iPhone Safari) block a window opened after waiting for the server: open it on the tap, then send it to WhatsApp. */
+function openLater(){let w=null;try{w=window.open("about:blank","_blank")}catch(x){}const go=u=>{if(w&&!w.closed){try{w.location.href=u;return}catch(x){}}location.href=u};go.cancel=()=>{try{w&&w.close()}catch(x){}};return go}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-own-track]");if(!b)return;e.preventDefault();b.disabled=true;const go=openLater();
   try{const kind=b.dataset.ownTrack,id=b.dataset.id,m=kind==="listing"?mineToOffer(mine.concat(teamListings).find(x=>x.id===id)||{}):all().find(x=>x.id===id)||{};
     const phone=kind==="listing"?((mine.concat(teamListings).find(x=>x.id===id)||{}).phone):m.ownerPhone,u=(await api("team/owner-link",{kind,id})).url;
     const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=`${(typeOf(m)||"home").toLowerCase()} in ${BLD[m.b]||"the Peninsula"}`;
     const msg=`Hello${m.owner?" "+greetOf(m.owner):""}, this is ${me} from Orla Properties. Here is your private page to track your ${what}${m.unit?" (unit "+m.unit+")":""}: how buyers see it, where it's listed, the views and viewing requests, and similar homes on the market. No sign-in needed:\n\n${u}`;
-    window.open(phone?waTo(phone,msg):"https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener")}catch(x){toast(x.message)}finally{b.disabled=false}});
+    go(phone?waTo(phone,msg):"https://wa.me/?text="+encodeURIComponent(msg))}catch(x){go.cancel();toast(x.message)}finally{b.disabled=false}});
 function ownerCard(o){if(!isTeam()||(o.mine&&!SRV))return"";const a=agentOf(o);
   if(o.fromListing&&!o.mine){const L=mine.concat(teamListings).find(m=>m.id===o.fromListing);if(L)return ownerCard(mineToOffer(L))+shareBox(mineToOffer(L),o)}
-  if(o.mine){if(!o.owner&&!o.ownerPhone&&!o.unit)return"";const who=o.by?(o.by.name||o.by.email):"you";
+  if(o.mine){if(!o.owner&&!o.ownerPhone&&!o.unit&&!(SRV&&shareable(o)))return"";const who=o.by?(o.by.name||o.by.email):"you";
     const L0=mine.concat(teamListings).find(x=>x.id===o.id),inv=SRV&&L0&&L0.phone&&(o.own!==false||isAdmin)?ownerInviteBox(L0):"";
     return inv+`<div class="ocard"><div class="ow"><span class="ok">${o.deal==="rent"?"Landlord":"Owner"}${o.unit?" · Unit "+esc(o.unit):""}</span><b>${esc(o.owner||"Owner's name not added")}</b>${o.ownerPhone?`<span class="num">${esc(ph0(o.ownerPhone))}</span>`:""}<small>${o.by?"Added by "+esc(who)+". Only they, the admin and the CEO can see it.":"Your own listing. Only you and the admin can see it."}</small></div>
       ${ownerActs(o)}</div>`}
   if(o.owner||o.ownerPhone){const mineL=o.agent&&o.agent===myKey();
     return `<div class="ocard"><div class="ow"><span class="ok">${o.deal==="rent"?"Landlord":"Owner"}${o.unit?" · Unit "+esc(o.unit):""}</span><b>${esc(o.owner||"Owner")}</b>${o.ownerPhone?`<span class="num">${esc(ph0(o.ownerPhone))}</span>`:""}<small>${mineL?"Only you can see this: the offer is listed under your name.":"You see this as admin. Listed under "+esc(a.name)+"."}</small></div>
       ${ownerActs(o)}</div>`}
+  if(SRV&&shareable(o))return `<div class="ocard"><div class="ow"><span class="ok">${o.deal==="rent"?"Landlord":"Owner"}${o.unit?" · Unit "+esc(o.unit):""}</span><b>Owner's details not added yet</b><small>Add the owner's name and phone in Edit listing to call them from here. You can already send them their tracking page.</small></div>${ownerActs(o)}</div>`;
   if(o.ownerHidden)return `<div class="ocard locked"><div class="ow"><span class="ok">Owner${o.unit?" · Unit "+esc(o.unit):""}</span><b>Listed under ${esc(a.name)}</b><small>The owner's contact is only visible to ${esc(a.name.split(" ")[0])}. Call them to arrange a viewing.</small></div><div class="actions"><a class="btn" href="tel:${esc(telOf(a.phone))}">${ic("phone")}Call ${esc(a.name.split(" ")[0])}</a></div></div>`;
   return ""}
 $("#dash").addEventListener("click",e=>{if(!e.target.closest("[data-mine-all]"))return;Object.assign(state,{agent:myKey(),hide:true});syncFilters();show("offers");renderList()});
@@ -5113,13 +5116,13 @@ if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("messag
 const unitsLink=()=>location.origin+"/app/#units";
 
 /* ---------------- The owner's link: their home as it's listed, no sign-in ---------------- */
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-owner-link]");if(!b)return;e.preventDefault();b.disabled=true;
-  try{const kind=b.dataset.ownerLink,id=b.dataset.id,r=await api("team/owner-link",{kind,id});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-owner-link]");if(!b)return;e.preventDefault();b.disabled=true;let go=null;
+  try{{const kd=b.dataset.ownerLink,md=kd==="listing"?mine.concat(teamListings).find(x=>x.id===b.dataset.id)||{}:all().find(x=>x.id===b.dataset.id)||{};if(kd==="listing"?md.phone:md.ownerPhone)go=openLater()}const kind=b.dataset.ownerLink,id=b.dataset.id,r=await api("team/owner-link",{kind,id});
     const m=kind==="listing"?mine.concat(teamListings).find(x=>x.id===id)||{}:all().find(x=>x.id===id)||{},phone=kind==="listing"?m.phone:m.ownerPhone,name=greetOf(m.owner||"");
     const msg=`Hello${name?" "+name:""}, this is ${firstName((meInfo&&meInfo.name)||"")||"your agent"} from Orla Properties. Here is your ${(typeOf(m)||"home").toLowerCase()} in ${BLD[m.b]||"the Peninsula"}${m.unit?" (unit "+m.unit+")":""} as we present it to buyers: photos, floor plan, where it's listed and how many people have seen it. No sign-in needed:\n\n${r.url}\n\nAny question, I'm here.`;
-    if(phone){window.open(waTo(phone,msg),"_blank","noopener");toast("WhatsApp is opening with the owner's link")}
+    if(phone){(go||(u=>window.open(u,"_blank","noopener")))(waTo(phone,msg));toast("WhatsApp is opening with the owner's link")}
     else{try{await navigator.clipboard.writeText(msg);toast("No owner number yet: the message and link are copied, paste them in WhatsApp")}catch(x){prompt("Copy this message for the owner:",msg)}}
-  }catch(x){toast(x.message)}finally{b.disabled=false}});
+  }catch(x){if(go)go.cancel();toast(x.message)}finally{b.disabled=false}});
 /* The owner's tracker: views per week and the viewing and details requests, by date (no client names). */
 function ovTrack(A,L){const w=A.weeks||[],mx=Math.max(1,...w.map(x=>x.n)),req=A.requests||[],dt=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
   return `<section class="ovsec ovtrack"><h2>${ic("chart")} Track your home</h2>
@@ -5187,8 +5190,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-shar
   const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=`${(typeOf(o)||"home").toLowerCase()} in ${BLD[o.b]||"the Peninsula"}`;
   const msg=(f,u)=>f==="owner"?`Hello${o.owner?" "+greetOf(o.owner):""}, this is ${me} from Orla Properties. Here is your ${what}${o.unit?" (unit "+o.unit+")":""} as we present it to buyers, with the listing progress and the interest so far. No sign-in needed:\n\n${u}`:`Hello, this is ${me} from Orla Properties. Here is the ${what} I mentioned: photos, price and details. No sign-in needed:\n\n${u}\n\nShall I arrange a viewing?`;
   el.querySelector(".mvcard").onclick=async ev=>{const g=ev.target.closest("[data-sh-go],[data-sh-copy],[data-sh-open]");if(!g)return;const f=g.dataset.shGo||g.dataset.shCopy||g.dataset.shOpen;g.disabled=true;
-    try{const u=await link(f);if(g.dataset.shOpen){window.open(u,"_blank","noopener")}else if(g.dataset.shCopy){try{await navigator.clipboard.writeText(u);toast("Link copied")}catch(x){prompt("Copy the link:",u)}}
-      else{window.open(f==="owner"&&phone?waTo(phone,msg(f,u)):"https://wa.me/?text="+encodeURIComponent(msg(f,u)),"_blank","noopener")}}catch(x){toast(x.message)}finally{g.disabled=false}}});
+    const go=g.dataset.shCopy?null:openLater();
+    try{const u=await link(f);if(g.dataset.shOpen){go(u)}else if(g.dataset.shCopy){try{await navigator.clipboard.writeText(u);toast("Link copied")}catch(x){prompt("Copy the link:",u)}}
+      else{go(f==="owner"&&phone?waTo(phone,msg(f,u)):"https://wa.me/?text="+encodeURIComponent(msg(f,u)))}}catch(x){if(go)go.cancel();toast(x.message)}finally{g.disabled=false}}});
 /* ---------------- The client report: N homes, lowest to highest, against the community's registered deals ---------------- */
 const REPS=[];
 function repCard(c){const r=c.r,k=REPS.push({r,client:c.client||""})-1,rent=r.deal==="rent",A=v=>v?aed(Math.round(v))+(rent?" / yr":""):"—";
