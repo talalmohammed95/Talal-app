@@ -1073,6 +1073,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 .ovweeks{display:flex;gap:6px;align-items:flex-end;height:110px;margin:12px 0 4px}.ovweeks div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;gap:4px}.ovweeks i{display:block;width:100%;max-width:34px;background:var(--accent,#d9822b);border-radius:6px 6px 2px 2px}.ovweeks span{font-size:10px;color:var(--muted)}.ovreq{margin-top:10px}.ovreq>div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line,#eee)}.ovreq em{font-style:normal;color:var(--muted);font-size:13px}.ovsub{font-size:15px;margin:14px 0 6px}.ovsims{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,46%);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.ovsim{scroll-snap-align:start;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border:1px solid var(--line,#eee);border-radius:14px;overflow:hidden;background:var(--card,#fff);padding-bottom:8px}.ovsim-ph{position:relative;aspect-ratio:4/3;background:var(--sunk,#eee)}.ovsim-ph img{width:100%;height:100%;object-fit:cover;display:block}.ovsim-ph span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}.ovsim b,.ovsim small,.ovsim em{padding:0 10px}.ovsim b{font-size:16px;margin-top:6px}.ovsim small{color:var(--muted);font-size:12px}.ovsim em{font-style:normal;font-size:12px;color:var(--muted)}
 .ovstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovstats div{display:flex;flex-direction:column}.ovstats b{font-size:24px}.ovstats span{font-size:12px;color:var(--muted)}
 .ovplan{position:relative;border-radius:12px;overflow:hidden;background:#fff}.ovplan img{width:100%;display:block}.ovplan i{position:absolute;border:3px solid #FFD400;background:rgba(255,212,0,.25);border-radius:4px}
+#wkposts{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:start center;padding:16px;overflow:auto}#wkposts[hidden]{display:none}#wkposts .mvcard{max-width:560px;width:100%;position:relative}.wpg{font-size:16px;margin:16px 0 8px}.wpl{display:grid;gap:14px}.wpi{margin:0}.wpi img{width:100%;border-radius:14px;display:block}.wpi figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 #mimg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;overflow:auto}#mimg[hidden]{display:none}#mimg .mvcard{max-width:460px;width:100%;position:relative;max-height:calc(100vh - 32px);overflow:auto}
 #shsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}#shsheet .mvcard{max-width:520px;width:100%;position:relative}
 .shopt{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}.shopt b{display:flex;align-items:center;gap:6px}.shopt span{font-size:13px;color:var(--muted)}.shopt .actions{flex-wrap:wrap}
@@ -3188,6 +3189,7 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   const qs=new URLSearchParams(location.search),vt=qs.get("verify"),rt=qs.get("reset");
   if(qs.get("own")){ownerPage(qs.get("own"));return}
   if(qs.get("media")){try{sessionStorage.setItem("orla.media",qs.get("media"))}catch(e){}history.replaceState(null,"",location.pathname)}
+  if(qs.get("weekly")==="1"){try{sessionStorage.setItem("orla.weekly","1")}catch(e){}history.replaceState(null,"",location.pathname)}
   if(vt||rt)history.replaceState(null,"",location.pathname);
   if(rt){resetToken=rt;setAuthGate("reset");return}
   if(vt){try{const r=await api("auth/verify",{token:vt});toast("Email confirmed");await enterServer(r.user)}catch(e){setAuthGate("signin");$("#gate-err").textContent=e.message}return}
@@ -5287,6 +5289,8 @@ function mediaSheet(key){const h=mediaFind(key);if(!h){toast("This home isn't un
     if(dl){const items=photos.map((p,i)=>({u:p.u,name:`photo-${i+1}.jpg`}));try{if(items.length)await savePhotos(photoItems(Object.assign({},h.o,{photos})),photoBase(h.o))}catch(x){}if(video){const a=document.createElement("a");a.href=video+"&download=1";a.download="video.mp4";document.body.appendChild(a);a.click();a.remove()}}}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-media]");if(!b)return;e.preventDefault();mediaSheet(b.dataset.media)});
 // The link from WhatsApp: open the home's Photos & video once the agent is signed in.
+// From the Monday notification (?weekly=1): once signed in, open last week's posts.
+setInterval(()=>{let k=null;try{k=sessionStorage.getItem("orla.weekly")}catch(e){}if(!k||!SRV||!isTeam()||!OFFERS.length)return;try{sessionStorage.removeItem("orla.weekly")}catch(e){}show("team");setTimeout(()=>weeklyPosts().catch(x=>toast(x.message)),400)},1000);
 setInterval(()=>{let k=null;try{k=sessionStorage.getItem("orla.media")}catch(e){}if(!k||!SRV||!isTeam()||!OFFERS.length)return;try{sessionStorage.removeItem("orla.media")}catch(e){}show("mine");setTimeout(()=>mediaSheet(k),300)},1000);
 /* ---------------- Team: this week's performance by agent ---------------- */
 let WK_OFF=0;
@@ -5334,6 +5338,85 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-mont
       if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:`Our ${r.mon} at the Peninsula. Find your home: https://www.peninsulastars.com`});
       else{const a=document.createElement("a");a.href=url;a.download=`Peninsula-${r.mon}.png`;a.click();toast("Image saved: attach it in WhatsApp")}}catch(x){if(x.name!=="AbortError")toast(x.message)}}}
   catch(x){toast(x.message)}finally{b.disabled=false}});
+/* ---------------- Weekly posts: every Monday, last week's real numbers ----------------
+   1) The team report (internal): each agent's real listings, viewings and deals, with arrows against the week before.
+   2) One post per agent for clients: their photo and phone, and their best real number as the headline. Nothing is made up:
+      a weak week shows the agent's promises instead of a number. */
+const cvImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function cvCover(x,img,X,Y,W,H){if(!img)return;const sc=Math.max(W/img.width,H/img.height),iw=img.width*sc,ih=img.height*sc;x.save();x.beginPath();x.rect(X,Y,W,H);x.clip();x.drawImage(img,X+(W-iw)/2,Y+(H-ih)/2,iw,ih);x.restore()}
+function cvRound(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+function cvCircle(x,img,cx,cy,r,ring){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.closePath();x.clip();if(img)cvCover(x,img,cx-r,cy-r,r*2,r*2);else{x.fillStyle="#333";x.fill()}x.restore();if(ring){x.lineWidth=ring;x.strokeStyle="#F28C28";x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}}
+const cvF=(w,sz,f)=>`${w} ${sz}px ${f==="d"?"Montserrat":"Inter"}, system-ui, sans-serif`;
+function cvWrap(x,t,X,Y,maxW,lh){const words=String(t).split(" ");let line="",y=Y;for(const w of words){const tr=line?line+" "+w:w;if(x.measureText(tr).width>maxW&&line){x.fillText(line,X,y);line=w;y+=lh}else line=tr}if(line)x.fillText(line,X,y);return y+lh}
+async function cvFonts(){try{await document.fonts.load("800 40px Montserrat");await document.fonts.load("600 20px Inter")}catch(e){}}
+function wkRange(S){const f=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});return f(S.start)+" – "+f(S.end)}
+// A real photo of one of our homes for the background (a view, a pool or a balcony first).
+function wkBg(i){const RP=all().filter(o=>hasRealPhotos(o)).flatMap(o=>withAmen(o,photosOf(o)).filter(p=>p.t==="p"||p.t==="b")),V=RP.filter(p=>/view|pool|balcony|burj|canal/i.test(p.c||""));const L=V.length?V:RP;return L.length?L[i%L.length].k:"p3-canal-sunset"}
+// The agent's best real number last week, as the post's headline.
+function wkPick(a,S){const first=firstName(a.name),tot=S.agents.reduce((m,x)=>Math.max(m,x.total),0),most=a.total>0&&a.total===tot&&S.agents.filter(x=>x.total===tot).length===1;
+  if(a.deals>0)return{head:a.deals===1?"A home sold or rented last week":`${a.deals} homes sold or rented last week`,n:a.deals,lab:a.deals===1?"deal closed last week":"deals closed last week"};
+  if(a.viewings>=3)return{head:`${a.viewings} viewings last week`,n:a.viewings,lab:"viewings with clients last week"};
+  if(most)return{head:"The most listings in our team",n:a.total,lab:"homes listed with "+first};
+  if(a.added>=2)return{head:`${a.added} new homes listed last week`,n:a.added,lab:"new homes last week"};
+  if(a.total>=3)return{head:`${a.total} Peninsula homes ready to view`,n:a.total,lab:"homes listed with "+first};
+  return{head:"Let’s find your home in the Peninsula",n:null,lab:""}}
+async function wkAgentPost(a,S,i){await cvFonts();const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="top";
+  const [bg,me,...others]=await Promise.all([cvImg(imgSrc(wkBg(i))),cvImg(agentPhotoOf(a.key,a.name)),...S.agents.filter(o=>o.key!==a.key).map(o=>cvImg(agentPhotoOf(o.key,o.name)))]);
+  const pick=wkPick(a,S),first=firstName(a.name),teamN=S.agents.reduce((n,o)=>n+o.total,0);
+  x.fillStyle="#141210";x.fillRect(0,0,W,H);cvCover(x,bg,0,0,W,620);
+  let g=x.createLinearGradient(0,0,0,620);g.addColorStop(0,"rgba(20,18,16,.7)");g.addColorStop(.35,"rgba(20,18,16,.1)");g.addColorStop(.7,"rgba(20,18,16,.55)");g.addColorStop(1,"#141210");x.fillStyle=g;x.fillRect(0,0,W,621);
+  x.fillStyle="#F28C28";x.font=cvF(800,24,"d");x.fillText("PENINSULA  ·  ORLA PROPERTIES",60,56);
+  cvCircle(x,me,210,530,150,8);
+  x.fillStyle="#F59A3E";x.font=cvF(700,26,"b");x.fillText("YOUR PENINSULA SPECIALIST",400,470);
+  x.fillStyle="#fff";x.font=cvF(800,first.length>9?66:78,"d");x.fillText(first,400,506);
+  x.fillStyle="#C4BCB2";x.font=cvF(500,28,"b");x.fillText("Orla Properties · Business Bay, Dubai",400,606);
+  x.fillStyle="#fff";x.font=cvF(800,46,"d");const yh=cvWrap(x,pick.head,60,724,W-120,56);
+  const y0=Math.max(yh+30,830),bh=200;let bx=60;
+  if(pick.n!=null){x.fillStyle="#F28C28";cvRound(x,60,y0,330,bh,26);x.fill();x.fillStyle="#141210";x.font=cvF(800,88,"d");x.fillText(fmt(pick.n),90,y0+22);x.font=cvF(700,25,"b");cvWrap(x,pick.lab,90,y0+124,280,30);bx=412}
+  x.fillStyle="#24211E";cvRound(x,bx,y0,W-60-bx,bh,26);x.fill();x.font=cvF(500,27,"b");x.fillStyle="#F3EFEA";
+  const bw=W-60-bx;[pick.n!=null?"Prices checked against DLD deals":"Prices checked against DLD registered deals","Viewings arranged fast, any day","With you until the keys"].forEach((t,k)=>{x.fillStyle="#F28C28";x.font=cvF(800,27,"b");x.fillText("✓",bx+28,y0+34+k*52);x.fillStyle="#F3EFEA";let sz=27;do{x.font=cvF(500,sz,"b")}while(x.measureText(t).width>bw-96&&--sz>18);x.fillText(t,bx+66,y0+34+k*52)});
+  const yt=y0+bh+40;others.forEach((im,k)=>cvCircle(x,im,97+k*56,yt+37,37,0));
+  x.fillStyle="#C4BCB2";x.font=cvF(500,24,"b");x.fillText("Backed by our team of "+S.agents.length+" Peninsula specialists",97+others.length*56+10,yt+10);if(teamN)x.fillText(teamN+" homes listed with us",97+others.length*56+10,yt+42);
+  x.fillStyle="#F28C28";x.fillRect(60,H-170,W-120,4);
+  x.fillStyle="#fff";x.font=cvF(800,40,"d");x.fillText(ph0(a.phone)||"Orla Properties",60,H-140);
+  x.fillStyle="#C4BCB2";x.font=cvF(500,24,"b");x.fillText("Call or WhatsApp "+first,60,H-86);
+  x.fillStyle="#F59A3E";x.font=cvF(700,26,"b");const u="www.peninsulastars.com";x.fillText(u,W-60-x.measureText(u).width,H-84);
+  return c}
+async function wkTeamReport(S){await cvFonts();const A=[...S.agents].sort((p,q)=>(q.viewings*2+q.added*3+q.deals*5)-(p.viewings*2+p.added*3+p.deals*5)||q.total-p.total);
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="top";
+  const imgs=await Promise.all(A.map(a=>cvImg(agentPhotoOf(a.key,a.name))));
+  x.fillStyle="#141210";x.fillRect(0,0,W,H);
+  x.fillStyle="#F28C28";x.font=cvF(800,24,"d");x.fillText("ORLA PROPERTIES  ·  TEAM ONLY",60,56);
+  x.fillStyle="#fff";x.font=cvF(800,64,"d");x.fillText("Last week's real numbers",60,100);
+  x.fillStyle="#C4BCB2";x.font=cvF(500,28,"b");x.fillText(wkRange(S)+" · arrows compare with the week before",60,182);
+  const T=k=>S.agents.reduce((n,a)=>n+a[k],0),tiles=[["added","addedPrev","new listings"],["viewings","viewingsPrev","viewings"],["deals","dealsPrev","deals"],["total",null,"listings in total"]];
+  const tw=(W-120-3*16)/4;tiles.forEach(([k,kp,l],i)=>{const X=60+i*(tw+16);x.fillStyle="#24211E";cvRound(x,X,240,tw,130,22);x.fill();x.fillStyle="#F59A3E";x.font=cvF(800,52,"d");x.fillText(fmt(T(k)),X+22,258);
+    if(kp){const d=T(k)-T(kp);x.font=cvF(700,22,"b");x.fillStyle=d>0?"#4CC38A":d<0?"#E5484D":"#A69E95";x.fillText(d>0?"▲ "+d:d<0?"▼ "+(-d):"=",X+22+x.measureText("").width+(fmt(T(k)).length*34)+8,276)}
+    x.fillStyle="#E9E3DC";x.font=cvF(600,21,"b");x.fillText(l,X+22,330)});
+  x.fillStyle="#A69E95";x.font=cvF(600,20,"b");[["New",560],["Viewings",700],["Deals",840],["Total",950]].forEach(([t,X])=>x.fillText(t.toUpperCase(),X,400));
+  const rh=Math.min(150,(H-520-120)/A.length);
+  A.forEach((a,i)=>{const Y=436+i*(rh+12);x.fillStyle=i===0&&(a.viewings||a.added||a.deals)?"#2F2B28":"#24211E";cvRound(x,60,Y,W-120,rh,22);x.fill();
+    const r=Math.min(46,rh/2-14);cvCircle(x,imgs[i],60+24+r,Y+rh/2,r,3);
+    x.fillStyle="#fff";x.font=cvF(800,32,"d");x.fillText(firstName(a.name),60+24+r*2+22,Y+rh/2-34);x.fillStyle="#A69E95";x.font=cvF(500,22,"b");x.fillText(ph0(a.phone),60+24+r*2+22,Y+rh/2+8);
+    [["added","addedPrev",560],["viewings","viewingsPrev",700],["deals","dealsPrev",840],["total",null,950]].forEach(([k,kp,X])=>{x.fillStyle=a[k]?"#F59A3E":"#6B645D";x.font=cvF(800,44,"d");x.fillText(String(a[k]),X,Y+rh/2-26);
+      if(kp){const d=a[k]-a[kp];if(d){x.font=cvF(700,20,"b");x.fillStyle=d>0?"#4CC38A":"#E5484D";x.fillText((d>0?"▲":"▼")+Math.abs(d),X+x.measureText(String(a[k])).width*2.1+6,Y+rh/2-12)}}})});
+  x.fillStyle="#F28C28";x.fillRect(60,H-110,W-120,4);x.fillStyle="#C4BCB2";x.font=cvF(500,24,"b");x.fillText("For the team only. Real numbers from the website: listings added, viewings booked and deals marked.",60,H-84,W-120);
+  return c}
+async function weeklyPosts(){const S=await api("team/week-stats?off=1"),me=myKey(),all5=isAdmin||isCEO(),mine=S.agents.filter(a=>all5||a.key===me);
+  let el=$("#wkposts");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="wkposts" role="dialog" aria-modal="true" aria-labelledby="wkp-t"><div class="mvcard"></div></div>');el=$("#wkposts");el.addEventListener("click",ev=>{if(ev.target===el||ev.target.closest("[data-wp-x]"))el.hidden=true})}
+  el.querySelector(".mvcard").innerHTML=`<button class="pcx" data-wp-x aria-label="Close">${ic("x")}</button><p class="kick">Weekly posts</p><h2 id="wkp-t" style="margin:2px 0 4px">Last week · ${esc(wkRange(S))}</h2><p class="lede">Making the images…</p>`;el.hidden=false;
+  const items=[{t:"For clients"+(all5?"":": your post"),list:[]},{t:"For the team only: the real numbers",list:[]}];
+  const sorted=[...mine].sort((p,q)=>(q.key===me)-(p.key===me));
+  for(const [i,a] of sorted.entries())items[0].list.push({name:firstName(a.name),c:await wkAgentPost(a,S,i)});
+  items[1].list.push({name:"Team report",c:await wkTeamReport(S)});
+  const W=[];el.querySelector(".mvcard").innerHTML=`<button class="pcx" data-wp-x aria-label="Close">${ic("x")}</button><p class="kick">Weekly posts</p><h2 id="wkp-t" style="margin:2px 0 4px">Last week · ${esc(wkRange(S))}</h2>
+    <p class="lede">Real numbers only. Agents with a quiet week get a post with their promises instead of a number.</p>
+    ${items.map(g=>`<h3 class="wpg">${esc(g.t)}</h3><div class="wpl">${g.list.map(it=>{const k=W.push(it)-1,u=it.c.toDataURL("image/png");it.u=u;return `<figure class="wpi"><img src="${u}" alt="${esc(it.name)}"><figcaption><b>${esc(it.name)}</b><span class="actions"><button class="btn sm primary" data-wp-share="${k}">${ic("share")}Share</button><a class="btn sm" href="${u}" download="Peninsula-${esc(it.name.replace(/\s+/g,"-"))}-${esc(S.start)}.png">${ic("download")}Save</a></span></figcaption></figure>`}).join("")}</div>`).join("")}`;
+  el.querySelector(".mvcard").onclick=async ev=>{const b=ev.target.closest("[data-wp-share]");if(!b)return;const it=W[+b.dataset.wpShare];
+    try{const blob=await new Promise(r=>it.c.toBlob(r,"image/png")),f=new File([blob],`Peninsula-${it.name}.png`,{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:"www.peninsulastars.com"});
+      else{const a=document.createElement("a");a.href=it.u;a.download=f.name;a.click();toast("Image saved: attach it in WhatsApp")}}catch(x){if(x.name!=="AbortError")toast(x.message)}}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-weekly-posts]");if(!b)return;e.preventDefault();b.disabled=true;weeklyPosts().catch(x=>toast(x.message)).finally(()=>b.disabled=false)});
 function weekHTML(){if(!perf||!perf.agents)return"";const s0=wkStart(WK_OFF),s1=wkStart(WK_OFF+1),fmtD=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
   const cnt=(a,k,s)=>(a[k]||[]).filter(t=>inWk(t,s)).length;
   const rows=perf.agents.filter(a=>AGENTS[a.key]).map(a=>{const w={added:cnt(a,"addedDates",s0),online:cnt(a,"onlineDates",s0),view:cnt(a,"viewingDates",s0)},p={added:cnt(a,"addedDates",s1),online:cnt(a,"onlineDates",s1),view:cnt(a,"viewingDates",s1)};
@@ -5345,7 +5428,7 @@ function weekHTML(){if(!perf||!perf.agents)return"";const s0=wkStart(WK_OFF),s1=
   const ago=t=>{if(!t)return"no activity yet";const d=Math.floor((Date.now()-Date.parse(t))/864e5);return d<1?"active today":d===1?"active yesterday":"last active "+d+" days ago"};
   const best=rows[0]&&rows[0].score?rows[0]:null;
   return `<div class="panel wkp" id="wkp"><div class="wkh"><div><p class="kick">Team performance</p><h2>${WK_OFF?"Week of ":"This week · "}${fmtD(s0)} – ${fmtD(new Date(s0.getTime()+6*864e5))}</h2></div>
-      <div class="wknav"><button class="btn sm primary" data-month-img>${ic("share")}Our month image</button><button class="btn sm" data-wk="1" aria-label="Previous week">‹</button><button class="btn sm" data-wk="-1" aria-label="Next week" ${WK_OFF?"":"disabled"}>›</button></div></div>
+      <div class="wknav"><button class="btn sm primary" data-weekly-posts>${ic("share")}Weekly posts</button><button class="btn sm" data-month-img>${ic("chart")}Our month image</button><button class="btn sm" data-wk="1" aria-label="Previous week">‹</button><button class="btn sm" data-wk="-1" aria-label="Next week" ${WK_OFF?"":"disabled"}>›</button></div></div>
     <div class="wkt"><div><b class="num">${T("added")}</b><span>units added ${arr(T("added"),TP("added"))}</span></div><div><b class="num">${T("online")}</b><span>went online ${arr(T("online"),TP("online"))}</span></div><div><b class="num">${T("view")}</b><span>viewings ${arr(T("view"),TP("view"))}</span></div><div><b class="num">${rows.reduce((t,r)=>t+(r.a.deals||0),0)}</b><span>deals so far</span></div></div>
     ${best?`<p class="wkbest">${ic("star")}<b>${esc(firstName(best.a.name))}</b> leads the week: ${best.w.added} added, ${best.w.online} online, ${best.w.view} viewing${best.w.view===1?"":"s"}.</p>`:`<p class="src">No activity recorded ${WK_OFF?"that":"this"} week yet.</p>`}
     <div class="wkrows">${rows.map(r=>`<div class="wkr"><img src="${esc(agentPhotoOf(r.a.key,r.a.name))}" alt=""><div class="wkm"><div class="wkn"><b>${esc(firstName(r.a.name))}</b><span>${esc(ago(r.last))}</span></div>

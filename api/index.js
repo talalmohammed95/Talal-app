@@ -901,6 +901,11 @@ const routes = {
     if (secret ? auth !== "Bearer " + secret : !/vercel-cron/i.test(c.req.headers["user-agent"] || "")) fail(401, "Not allowed.");
     const out = { daily: await runDaily(teamStats, appUrl(c.req)), reminders: await deliverDue({ force: true }), briefing: await morningBriefing().catch(e => { console.error("briefing", e); return 0; }) };
     if (new Date(Date.now() + 4 * 3600e3).getUTCDay() === 0) out.weekly = await runWeekly(teamStats, appUrl(c.req));
+    // Mondays: everyone in the team gets last week's posts (the true team report, and their own post for clients).
+    if (new Date(Date.now() + 4 * 3600e3).getUTCDay() === 1) {
+      const { rows: team } = await q("select id from users where status = 'active' and role in ('agent', 'admin', 'ceo')");
+      out.weeklyPosts = await pushTo(team.map(u => u.id), { title: "Last week's posts are ready", body: "Your post for clients and the team's real numbers. Tap to open and share.", url: "/app/?weekly=1", tag: "weekly-posts-" + new Date().toISOString().slice(0, 10) }).catch(e => { console.error("weekly posts", e); return 0; });
+    }
     return out;
   },
   // Every 5 minutes or so (an outside scheduler, optional): sends due reminders even when nobody has the app open.
@@ -1017,6 +1022,31 @@ const routes = {
   },
 
   // Team performance: counts per agent only (no unit numbers, owners or prices). The admin and the Orla team see it.
+  // Last week's (Monday to Sunday, Dubai) real numbers per agent, and the week before for the arrows. ?off=0 is this week so far.
+  "GET team/week-stats": async c => {
+    requireStaff(c);
+    const off = Math.max(0, Math.min(8, parseInt(new URL(c.req.url, "http://x").searchParams.get("off") ?? "1", 10) || 0));
+    const W = `(date_trunc('week', now() at time zone 'Asia/Dubai')::date - ${off * 7})`;
+    const range = (col, w) => `(${col} at time zone 'Asia/Dubai')::date >= ${w} and (${col} at time zone 'Asia/Dubai')::date < ${w} + 7`;
+    const P = `(${W} - 7)`;
+    const [{ rows: [st] }, { rows: lst }, { rows: off1 }, { rows: vw }, { rows: dl }, { rows: [m] }] = await Promise.all([
+      q("select data from settings where id = 'app'"),
+      q(`select coalesce(nullif(l.data->>'agent', ''), u.agent_key) as k, count(*)::int as total,
+           count(*) filter (where ${range("l.created_at", W)})::int as added, count(*) filter (where ${range("l.created_at", P)})::int as added_p
+         from listings l join users u on u.id = l.user_id where coalesce(l.data->>'future', '') <> 'true' group by 1`),
+      q(`select data->>'agent' as k, count(*)::int as total, count(*) filter (where ${range("created_at", W)})::int as added, count(*) filter (where ${range("created_at", P)})::int as added_p
+         from offers where data ? 'teamUnit' and not data ? 'fromListing' group by 1`),
+      q(`select agent_key as k, count(*) filter (where ${range("at", W)})::int as v, count(*) filter (where ${range("at", P)})::int as v_p from leads where kind = 'viewing' group by 1`),
+      q(`select data->>'agent' as k, count(*) filter (where ${range("updated_at", W)})::int as d, count(*) filter (where ${range("updated_at", P)})::int as d_p from offers where data->>'avail' in ('Sold', 'Rented') group by 1`),
+      q(`select to_char(${W}, 'YYYY-MM-DD') as start, to_char(${W} + 6, 'YYYY-MM-DD') as end`)]);
+    const agents = (st && st.data && st.data.agents) || SETTINGS.agents, by = {};
+    for (const [k, a] of Object.entries(agents)) by[k] = { key: k, name: a.name || k, phone: a.phone || "", total: 0, added: 0, addedPrev: 0, viewings: 0, viewingsPrev: 0, deals: 0, dealsPrev: 0 };
+    for (const r of lst.concat(off1)) if (by[r.k]) { by[r.k].total += r.total; by[r.k].added += r.added; by[r.k].addedPrev += r.added_p; }
+    for (const r of vw) if (by[r.k]) { by[r.k].viewings = r.v; by[r.k].viewingsPrev = r.v_p; }
+    for (const r of dl) if (by[r.k]) { by[r.k].deals = r.d; by[r.k].dealsPrev = r.d_p; }
+    return { start: m.start, end: m.end, off, agents: Object.values(by) };
+  },
+
   // This month's real numbers for the team's "Our month" image (Dubai calendar month, to today). Visits from the team and owners don't count.
   "GET team/month-stats": async c => {
     requireStaff(c);
