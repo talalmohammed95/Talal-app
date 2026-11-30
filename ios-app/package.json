@@ -1,0 +1,13 @@
+{
+  "name": "peninsula-ios",
+  "private": true,
+  "description": "The Peninsula iPhone app: the website app (www.peninsulastars.com/app/) in a native shell for the App Store.",
+  "scripts": { "sync": "cap sync ios", "open": "cap open ios" },
+  "dependencies": {
+    "@capacitor/core": "8.6.1",
+    "@capacitor/ios": "8.6.1",
+    "@capacitor/splash-screen": "8.0.1",
+    "@capacitor/status-bar": "8.0.3"
+  },
+  "devDependencies": { "@capacitor/cli": "8.6.1" }
+}
