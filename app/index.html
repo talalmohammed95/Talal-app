@@ -1336,8 +1336,8 @@ body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible
     <div class="panel qinv team-only" id="qinv" style="margin-bottom:16px">
       <h2>Quick invite</h2><p class="lede">Name and number only. WhatsApp opens with your link to our homes: no sign-up for them, and they're saved in your clients.</p>
       <form id="qi-form" class="qi-row" autocomplete="off">
-        <input id="qi-name" required placeholder="Name" aria-label="Client's name" autocomplete="off">
-        <input id="qi-phone" required inputmode="tel" placeholder="050 123 4567" aria-label="Client's mobile" autocomplete="off">
+        <input id="qi-name" type="text" required placeholder="Name" aria-label="Client's name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false">
+        <input id="qi-phone" type="tel" required inputmode="tel" placeholder="050 123 4567" aria-label="Client's mobile" autocomplete="off" autocorrect="off" spellcheck="false">
         <button class="btn primary" type="submit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg>Send invite</button>
       </form>
     </div>
@@ -2533,7 +2533,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-ss]"
   if(a==="wa")window.open("https://wa.me/?text="+encodeURIComponent(siteMsg("",u,ssDeal?{intent:ssDeal==="rent"?"Rent":"Buy",beds:""}:null)),"_blank","noopener");
   if(a==="open")window.open(u,"_blank","noopener")});
 // Quick invite: name and phone, WhatsApp opens with the no-sign-up website link, and the person is saved as a client.
-$("#qi-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#qi-name").value.trim(),phone=ph0($("#qi-phone").value.trim());
+$("#qi-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#qi-name").value.trim(),phone=$("#qi-phone").value.trim();
   if(!name||phone.replace(/\D/g,"").length<7){toast("Add the name and a mobile number");return}
   let c=clients.find(x=>x.phone&&x.phone.replace(/\D/g,"").slice(-9)===phone.replace(/\D/g,"").slice(-9));
   const had=!!c;if(!c){c={id:"c-"+Date.now(),name,phone,intent:"Looking",beds:"",budget:0,status:"New",follow:new Date(Date.now()+4*3600e3+2*864e5).toISOString().slice(0,10),source:"Quick invite",notes:"",short:[]};clients=clients.concat(c)}
