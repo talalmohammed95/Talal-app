@@ -5541,8 +5541,8 @@ function vidMusic(ac,dest,total,t0){const out=ac.createGain();out.gain.setValueA
       for(const hh of[tt,tt+beat/2]){const n=ac.createBufferSource(),nb=ac.createBuffer(1,ac.sampleRate*0.05,ac.sampleRate),nd=nb.getChannelData(0);for(let j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;n.buffer=nb;const hf=ac.createBiquadFilter();hf.type="highpass";hf.frequency.value=7000;const hg=ac.createGain();hg.gain.setValueAtTime(0.035,hh);hg.gain.exponentialRampToValueAtTime(0.001,hh+0.05);n.connect(hf);hf.connect(hg);hg.connect(out);n.start(hh)}}}
   return out}
 function vidPick(audio){for(const t of[...(audio?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1.42E01E,opus","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus"]:[]),"video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t}catch(e){}return""}
-async function makeUnitVideo(o,onp,ac,style){await cvFonts();const W=720,H=1280,FPS=30,PER=2.6,FADE=0.5;
-  const ph=withAmen(o,photosOf(o)).filter(x=>x.t!=="f"),items=[...ph.filter(x=>x.t==="p"),...ph.filter(x=>x.t==="b"),...ph.filter(x=>x.t!=="p"&&x.t!=="b")].slice(0,8);
+async function makeUnitVideo(o,onp,ac,style){await cvFonts();const W=720,H=1280,FPS=30,FADE=0.4,MAXS=15; // videos are 15 seconds at most
+  const ph=withAmen(o,photosOf(o)).filter(x=>x.t!=="f"),items=[...ph.filter(x=>x.t==="p"),...ph.filter(x=>x.t==="b"),...ph.filter(x=>x.t!=="p"&&x.t!=="b")].slice(0,5);
   const imgs=(await Promise.all(items.map(x=>cvImg(imgSrc(x.k))))).filter(Boolean);if(!imgs.length)throw new Error("This unit has no photos yet");
   const a=agentOf(o),me=AGENTS[myKey()]||a,face=await cvImg(agentPhotoOf(AGENTS[myKey()]?myKey():o.agent,me.name));
   const rent=o.deal==="rent"||rentFirst(o),price=rent?aed(o.rent)+" / year":aed(o.price),band=o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]:"";
@@ -5551,7 +5551,7 @@ async function makeUnitVideo(o,onp,ac,style){await cvFonts();const W=720,H=1280,
   const mime=vidPick(!!ac);if(!mime||!c.captureStream)throw new Error("This browser can't make videos. Try Chrome or Safari on your phone.");
   const st=c.captureStream(FPS);let adest=null;if(ac&&/opus|mp4a|webm|mp4/.test(mime)){try{if(ac.state!=="running")await ac.resume();adest=ac.createMediaStreamDestination();adest.stream.getAudioTracks().forEach(t=>st.addTrack(t))}catch(e){adest=null}}
   const rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:3.5e6}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const INTRO=2.2,OUTRO=3.2,total=INTRO+imgs.length*PER+OUTRO;let music=null;
+  const INTRO=1.8,OUTRO=2.6,PER=Math.min(2.6,(MAXS-0.6-INTRO-OUTRO)/imgs.length),total=INTRO+imgs.length*PER+OUTRO;let music=null;
   const ken=(im,t,k)=>{const z=1.06+0.10*t,sc=Math.max(W/im.width,H/im.height)*z,iw=im.width*sc,ih=im.height*sc,dx=(k%2?-1:1)*(iw-W)*0.25*(t-0.5);x.drawImage(im,(W-iw)/2+dx,(H-ih)/2,iw,ih)};
   const shade=(y0,y1,a0,a1)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,`rgba(20,18,16,${a0})`);g.addColorStop(1,`rgba(20,18,16,${a1})`);x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)};
   const brand=()=>{x.fillStyle="#F28C28";x.font=cvF(800,22,"d");x.fillText("PENINSULA  ·  ORLA PROPERTIES",44,52)};
@@ -5570,7 +5570,7 @@ async function makeUnitVideo(o,onp,ac,style){await cvFonts();const W=720,H=1280,
     x.fillStyle="#C4BCB2";x.font=cvF(600,24,"b");x.fillText("www.peninsulastars.com",W/2,H-120);x.textAlign="left";x.globalAlpha=1}
   frame(0);if(adest)music=(style==="calm"?vidMusic:vidHouse)(ac,adest,total+0.3,ac.currentTime+0.05);rec.start(500);const t0=performance.now();
   await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;if(t>=total){frame(total-0.001);res();return}frame(t);if(onp)onp(t/total);setTimeout(tick,1000/FPS)};tick()});
-  await new Promise(r=>setTimeout(r,300));const done=new Promise(r=>rec.onstop=r);rec.stop();await done;st.getTracks().forEach(t=>t.stop());
+  await new Promise(r=>setTimeout(r,150));const done=new Promise(r=>rec.onstop=r);rec.stop();await done;st.getTracks().forEach(t=>t.stop());
   try{if(music)music.disconnect()}catch(e){}
   const ext=/mp4/.test(mime)?"mp4":"webm";return{blob:new Blob(chunks,{type:mime.split(";")[0]}),ext,secs:Math.round(total),music:adest?(style==="calm"?"calm":"house"):""}}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-mkvid]");if(!b)return;e.preventDefault();const o=all().find(x=>x.id===b.dataset.mkvid);if(!o)return;
