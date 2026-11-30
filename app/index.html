@@ -1074,6 +1074,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 .ovstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovstats div{display:flex;flex-direction:column}.ovstats b{font-size:24px}.ovstats span{font-size:12px;color:var(--muted)}
 .ovplan{position:relative;border-radius:12px;overflow:hidden;background:#fff}.ovplan img{width:100%;display:block}.ovplan i{position:absolute;border:3px solid #FFD400;background:rgba(255,212,0,.25);border-radius:4px}
 #lvsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}#lvsheet[hidden]{display:none}#lvsheet .mvcard{max-width:460px;width:100%;position:relative;box-sizing:border-box;max-height:calc(100vh - 32px);overflow:auto}.lvf{display:grid;gap:10px;min-width:0}.lvf label{display:grid;gap:4px;font-weight:600;font-size:14px;min-width:0}.lvf input,.lvf select{width:100%;max-width:100%;box-sizing:border-box;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
+.siteshare .ss-link{display:flex;gap:8px;margin:10px 0}.siteshare .ss-link input{flex:1;min-width:0;font:inherit;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk,#f6f3ef);color:var(--fg)}.siteshare [aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .vgoal .vg-h .btn{white-space:nowrap;flex:0 0 auto}.vgoal .vg-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.vgoal h2{margin:2px 0}.vgoal h2 b{font-size:1.3em;color:var(--accent-ink)}.vg-bar{height:10px;border-radius:99px;background:var(--sunk,#eee);overflow:hidden;margin:10px 0 6px}.vg-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}.vg-call{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 #wkposts{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:start center;padding:16px;overflow:auto}#wkposts[hidden]{display:none}#wkposts .mvcard{max-width:560px;width:100%;position:relative}.wpg{font-size:16px;margin:16px 0 8px}.wpl{display:grid;gap:14px}.wpi{margin:0}.wpi img{width:100%;border-radius:14px;display:block}.wpi figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 #mimg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;overflow:auto}#mimg[hidden]{display:none}#mimg .mvcard{max-width:460px;width:100%;position:relative;max-height:calc(100vh - 32px);overflow:auto}
@@ -1362,6 +1363,11 @@ body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible
         </form>
       </div>
       <div class="panel stack"><div><h2>Clients</h2><p class="lede" id="cl-lede"></p></div><div class="list" id="cl-list"></div></div>
+    </div>
+    <div class="panel siteshare team-only" id="siteshare" style="margin-top:16px"><div><p class="kick">Share the website</p><h2>Send people to see our homes</h2>
+      <p class="lede">One link, no sign-in and no forms: they open the homes straight away in the simple view, real photos first, and every WhatsApp button goes to you.</p></div>
+      <div class="ss-link"><input id="ss-url" readonly aria-label="Your website link"><button class="btn primary" data-ss="copy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg>Copy link</button></div>
+      <div class="actions"><button class="btn" data-ss="wa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg>Send on WhatsApp</button><button class="btn" data-ss="rent">Rentals only</button><button class="btn" data-ss="sale">For sale only</button><button class="btn ghost" data-ss="open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button></div>
     </div>
   </section>
 
@@ -1812,7 +1818,8 @@ const allFresh=()=>{const live=new Set(OFFERS.map(o=>o.id));
   const sh={};mine.concat(teamListings).forEach(m=>{if(m.sharedOffer)sh[m.sharedOffer]=m});
   const offers=OFFERS.map(o=>{const m=sh[o.id];return m?Object.assign({},o,{unit:m.unit||o.unit,owner:m.owner||o.owner,ownerPhone:m.phone||o.ownerPhone,plan:o.plan||m.plan,tour:o.tour||m.tour,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:o.photos,tower:o.tower||m.tower,listingId:m.id,priceReview:m.priceReview}):o});
   return offers.concat(mine.concat(teamListings).filter(m=>!(m.sharedOffer&&live.has(m.sharedOffer))).map(mineToOffer)).map(fillUnit).map(enrich)};
-const agentOf=o=>AGENTS[o.agent]||Object.values(AGENTS)[0]||{name:"Orla Properties",phone:""};
+const refKey=()=>{try{if(!(VISITOR||ROLE==="client"))return""}catch(e){return""}const k=ssGet("orla.ref");return k&&AGENTS[k]?k:""};
+const agentOf=o=>AGENTS[refKey()]||AGENTS[o.agent]||Object.values(AGENTS)[0]||{name:"Orla Properties",phone:""};
 const dldLabel=()=>"DLD registration ("+(+(FEES.dld*100).toFixed(2))+"%)";
 const keyPrice=o=>o.deal==="rent"?o.rent:o.price;
 // A client sees one home per agent and type at its lowest price ("From AED X"); the agent shares the others.
@@ -2498,19 +2505,36 @@ function renderTeamDash(){setTimeout(()=>{const dp=$("#dash-pending");if(dp)dp.o
 }
 /* ---------------- Clients ---------------- */
 function matches(c){return all().filter(o=>!isDone(o)&&(c.beds===""||c.beds==null||o.beds===+c.beds)&&(c.intent==="Rent"?(o.deal!=="sale"&&(!c.budget||o.rent<=c.budget)):(o.deal!=="rent"&&(!c.budget||o.price<=c.budget))))}
+/* The website link an agent sends: no sign-in, the simple view, the agent's own WhatsApp on every home.
+   For a client, it opens on what they want (rent or buy, bedrooms, budget). */
+function siteLink(o={}){const u=new URL("/app/",location.origin==="null"?"https://www.peninsulastars.com":location.origin),p=u.searchParams;p.set("homes","1");p.set("from","easy");const k=myKey();if(k&&AGENTS[k])p.set("a",k);
+  if(o.deal)p.set("deal",o.deal);if(o.type!==""&&o.type!=null)p.set("type",String(o.type));if(o.pmax)p.set("pmax",String(Math.round(o.pmax)));return u.toString()}
+const clientSite=c=>siteLink({deal:c.intent==="Rent"?"rent":"sale",type:c.beds,pmax:c.budget?Math.round(c.budget*1.1):0});
+function siteMsg(name,u,c){const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=c?(c.intent==="Rent"?"homes for rent":"homes for sale")+(c.beds!==""&&c.beds!=null?" ("+(TYPE[+c.beds]||"").toLowerCase()+")":""):"our homes";
+  return `${dayHi()}${name?" "+firstName(name):""}, this is ${me} from Orla Properties. Here are ${what} in the Peninsula, with real photos and prices. No sign-up needed, just tap:\n\n${u}\n\nTell me which one you like and I'll arrange a viewing.`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-site-cid]");if(!b)return;e.preventDefault();const c=clients.find(x=>x.id===b.dataset.siteCid);if(!c)return;
+  const u=clientSite(c),m=siteMsg(c.name,u,c);window.open(c.phone?waTo(c.phone,m):"https://wa.me/?text="+encodeURIComponent(m),"_blank","noopener");
+  c.log=(c.log||[]).concat([{what:"Website link",at:new Date().toISOString()}]).slice(-20);persist();try{renderClients()}catch(x){}});
+let ssDeal="";function ssSync(){const i=$("#ss-url");if(i)i.value=siteLink({deal:ssDeal});document.querySelectorAll("[data-ss=rent],[data-ss=sale]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.ss===ssDeal))}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-ss]");if(!b)return;e.preventDefault();const a=b.dataset.ss;
+  if(a==="rent"||a==="sale"){ssDeal=ssDeal===a?"":a;ssSync();return}
+  const u=siteLink({deal:ssDeal});
+  if(a==="copy"){try{await navigator.clipboard.writeText(u);toast("Link copied: paste it anywhere")}catch(x){const i=$("#ss-url");i.select();document.execCommand("copy");toast("Link copied")}}
+  if(a==="wa")window.open("https://wa.me/?text="+encodeURIComponent(siteMsg("",u,ssDeal?{intent:ssDeal==="rent"?"Rent":"Buy",beds:""}:null)),"_blank","noopener");
+  if(a==="open")window.open(u,"_blank","noopener")});
 function clientRow(c){
   return `<div class="crow"><div style="min-width:0"><h3>${esc(c.name)} <span class="pill st">${esc(c.status)}</span></h3>
     <div class="meta">${esc(c.intent)}${c.beds!==""&&c.beds!=null?" · "+TYPE[+c.beds]:""}${c.budget?" · up to "+aed(c.budget):""}${c.phone?" · "+esc(ph0(c.phone)):""}</div>
     <div class="meta">${c.follow?`<span class="${isDue(c)?"due":""}">Follow up ${esc(c.follow)}</span> · `:""}${(c.short||[]).length} saved offers · ${matches(c).length} matching offers</div></div>
     ${(c.log||[]).length?`<div class="meta clog">${c.log.slice(-3).reverse().map(l=>`${ic("check")}${esc(l.what)} sent ${esc(dShort(String(l.at).slice(0,10)))}`).join(" · ")}</div>`:""}
-    <div class="actions"><button class="btn" data-places="${esc(c.phone||"")}" data-pcid="${esc(c.id)}">${ic("share")}Places to see</button><button class="btn" data-cid="${esc(c.id)}" data-act="match">Show matches</button><button class="btn" data-cid="${esc(c.id)}" data-act="load">Open shortlist</button><button class="btn" data-cid="${esc(c.id)}" data-act="edit">Edit</button></div></div>`;
+    <div class="actions"><button class="btn primary" data-site-cid="${esc(c.id)}">${ic("globe")}Send the website</button><button class="btn" data-places="${esc(c.phone||"")}" data-pcid="${esc(c.id)}">${ic("share")}Places to see</button><button class="btn" data-cid="${esc(c.id)}" data-act="match">Show matches</button><button class="btn" data-cid="${esc(c.id)}" data-act="load">Open shortlist</button><button class="btn" data-cid="${esc(c.id)}" data-act="edit">Edit</button></div></div>`;
 }
 function renderClients(){
   const key=c=>(c.status==="Closed"||c.status==="Lost")?"9":(c.follow||"8");
   const l=[...clients].sort((a,b)=>key(a).localeCompare(key(b)));
   $("#cnt-clients").textContent=clients.length;
   $("#cl-lede").textContent=clients.length?`${clients.length} clients, next follow-up first.`:"No clients yet.";
-  $("#cl-list").innerHTML=l.length?l.map(clientRow).join(""):'<div class="empty">Add your first client with the form.</div>';
+  $("#cl-list").innerHTML=l.length?l.map(clientRow).join(""):'<div class="empty">Add your first client with the form.</div>';ssSync();
   const sel=$("#short-client");sel.innerHTML='<option value="">No client selected</option>'+clients.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");sel.value=state.client||"";
 }
 function resetClientForm(){$("#cl-form").reset();$("#cl-id").value="";$("#cl-title").textContent="Add a client";const d=$("#cl-del");d.hidden=true;delete d.dataset.armed;d.textContent="Delete client"}
@@ -3224,7 +3248,9 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   const wantSignup=qs.get("signup")==="1",as=qs.get("as");if(wantSignup||as||qs.get("find"))history.replaceState(null,"",location.pathname);
   if(qs.get("find")==="1")try{sessionStorage.removeItem("orla.wiz")}catch(e){}
   if(as){const r=document.querySelector(`input[name="g-role"][value="${as==="team"?"agent":as==="agent"?"broker":as}"]`);if(r)r.checked=true}
-  const home=qs.get("home"),find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="best"}if(home||homes||guide)history.replaceState(null,"",location.pathname);
+  const home=qs.get("home"),find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}
+  if(/^[a-z0-9_-]{2,30}$/i.test(qs.get("a")||"")){try{sessionStorage.setItem("orla.ref",qs.get("a"))}catch(e){}}
+  {const dl=qs.get("deal"),ty=qs.get("type"),pm=qs.get("pmax");if(dl==="rent"||dl==="sale"){state.deal=dl;state.bld="";state.agent=""}if(/^[0-3]$/.test(ty||""))state.type=ty;if(/^\d{4,9}$/.test(pm||""))state.pmax=pm;if(dl||ty||pm){state.hide=true;try{syncFilters()}catch(e){}}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="best"}if(home||homes||guide||qs.get("a")||qs.get("deal"))history.replaceState(null,"",location.pathname);
   await enterServer();if((wantSignup||as)&&!uid){setAuthGate("signup");return}
   // From the public website: a home opens straight on its page; "Get 3 options" opens the questions.
   if(home&&all().some(o=>o.id===home)){state.sel=home;store.set("orla.sel",home);show("offers");try{renderDetail()}catch(x){}setTimeout(()=>{const t=document.querySelector("#detail");if(t)t.scrollIntoView({block:"start"})},250)}
