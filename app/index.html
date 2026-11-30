@@ -1073,6 +1073,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 .ovweeks{display:flex;gap:6px;align-items:flex-end;height:110px;margin:12px 0 4px}.ovweeks div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;gap:4px}.ovweeks i{display:block;width:100%;max-width:34px;background:var(--accent,#d9822b);border-radius:6px 6px 2px 2px}.ovweeks span{font-size:10px;color:var(--muted)}.ovreq{margin-top:10px}.ovreq>div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line,#eee)}.ovreq em{font-style:normal;color:var(--muted);font-size:13px}.ovsub{font-size:15px;margin:14px 0 6px}.ovsims{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,46%);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.ovsim{scroll-snap-align:start;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;border:1px solid var(--line,#eee);border-radius:14px;overflow:hidden;background:var(--card,#fff);padding-bottom:8px}.ovsim-ph{position:relative;aspect-ratio:4/3;background:var(--sunk,#eee)}.ovsim-ph img{width:100%;height:100%;object-fit:cover;display:block}.ovsim-ph span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}.ovsim b,.ovsim small,.ovsim em{padding:0 10px}.ovsim b{font-size:16px;margin-top:6px}.ovsim small{color:var(--muted);font-size:12px}.ovsim em{font-style:normal;font-size:12px;color:var(--muted)}
 .ovstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ovstats div{display:flex;flex-direction:column}.ovstats b{font-size:24px}.ovstats span{font-size:12px;color:var(--muted)}
 .ovplan{position:relative;border-radius:12px;overflow:hidden;background:#fff}.ovplan img{width:100%;display:block}.ovplan i{position:absolute;border:3px solid #FFD400;background:rgba(255,212,0,.25);border-radius:4px}
+#mimg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;overflow:auto}#mimg[hidden]{display:none}#mimg .mvcard{max-width:460px;width:100%;position:relative;max-height:calc(100vh - 32px);overflow:auto}
 #shsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}#shsheet .mvcard{max-width:520px;width:100%;position:relative}
 .shopt{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}.shopt b{display:flex;align-items:center;gap:6px}.shopt span{font-size:13px;color:var(--muted)}.shopt .actions{flex-wrap:wrap}
 #vplayer{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}#vplayer video{max-width:100%;max-height:85vh;border-radius:12px;background:#000}#vplayer .pcx{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:14px}
@@ -5291,6 +5292,48 @@ setInterval(()=>{let k=null;try{k=sessionStorage.getItem("orla.media")}catch(e){
 let WK_OFF=0;
 const wkStart=off=>{const d=new Date(Date.now()+4*3600e3);d.setUTCHours(0,0,0,0);const dow=(d.getUTCDay()+6)%7;return new Date(d.getTime()-(dow+7*off)*864e5)};
 const inWk=(t,s)=>{const x=Date.parse(t)+4*3600e3;return x>=s.getTime()&&x<s.getTime()+7*864e5};
+/* "Our month": one image with the team's real numbers this month (from the server, nothing typed by hand), to send to clients. */
+async function monthImage(){const M=await api("team/month-stats"),A=all(),live=new Set(M.liveIds||[]),L=A.filter(o=>live.has(o.id));
+  const real=L.filter(o=>hasRealPhotos(o)).length,vids=L.filter(o=>o.video||o.tour).length;
+  const d0=new Date(M.start+"T12:00:00Z"),d1=new Date(M.today+"T12:00:00Z"),mon=d0.toLocaleDateString("en-GB",{month:"long",timeZone:"UTC"});
+  const span=`${d0.getUTCDate()} – ${d1.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}`;
+  // Only figures above zero are shown, in this order, at most 6.
+  const T=[[M.homeViews,"views of our homes"],[M.people,"people visited our website"],[M.viewings,"viewings booked"],[M.added,"new homes listed"],[M.live,"homes on the market"],[real,"homes with real photos"],[vids,"homes with video"],[M.deals,"homes sold or rented"],[M.countries,"countries our visitors came from"],[M.clients,"new clients registered"]].filter(x=>x[0]>0).slice(0,6);
+  const RP=L.filter(o=>hasRealPhotos(o)).flatMap(o=>photosOf(o).filter(p=>p.t==="p")),cover=RP.find(p=>/view|pool|balcony|burj/i.test(p.c||""))||RP[0]||{k:"p3-canal-sunset"};
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=imgSrc(cover.k)});
+  try{await document.fonts.load("800 40px Montserrat");await document.fonts.load("600 20px Inter")}catch(e){}
+  x.fillStyle="#141210";x.fillRect(0,0,W,H);
+  const hh=600;if(img){const sc=Math.max(W/img.width,hh/img.height),iw=img.width*sc,ih=img.height*sc;x.save();x.beginPath();x.rect(0,0,W,hh);x.clip();x.drawImage(img,(W-iw)/2,(hh-ih)/2,iw,ih);x.restore()}
+  let g=x.createLinearGradient(0,240,0,hh);g.addColorStop(0,"rgba(20,18,16,0)");g.addColorStop(1,"rgba(20,18,16,1)");x.fillStyle=g;x.fillRect(0,240,W,hh-240);
+  g=x.createLinearGradient(0,0,0,220);g.addColorStop(0,"rgba(20,18,16,.75)");g.addColorStop(1,"rgba(20,18,16,0)");x.fillStyle=g;x.fillRect(0,0,W,220);
+  const F=(w,sz,f)=>`${w} ${sz}px ${f==="d"?"Montserrat":"Inter"}, system-ui, sans-serif`;
+  x.fillStyle="#F28C28";x.font=F(800,26,"d");x.textBaseline="top";x.fillText("PENINSULA  ·  ORLA PROPERTIES",64,64);
+  x.fillStyle="#fff";x.font=F(800,72,"d");x.fillText(`Our ${mon}`,64,384);x.fillText("at the Peninsula",64,464);
+  x.fillStyle="#C4BCB2";x.font=F(500,29,"b");x.fillText(span+" · Business Bay, Dubai",64,556);
+  const cols=2,gw=(W-64*2-24)/cols,gh=146,y0=624;
+  T.forEach(([n,l],i)=>{const cx=64+(i%cols)*(gw+24),cy=y0+Math.floor(i/cols)*(gh+18);
+    x.fillStyle="#24211E";const r=26;x.beginPath();x.moveTo(cx+r,cy);x.arcTo(cx+gw,cy,cx+gw,cy+gh,r);x.arcTo(cx+gw,cy+gh,cx,cy+gh,r);x.arcTo(cx,cy+gh,cx,cy,r);x.arcTo(cx,cy,cx+gw,cy,r);x.fill();
+    x.fillStyle="#F59A3E";x.font=F(800,64,"d");x.fillText(fmt(n),cx+30,cy+18);
+    x.fillStyle="#F3EFEA";x.font=F(600,27,"b");let t=l;while(x.measureText(t).width>gw-60&&t.length>4)t=t.slice(0,-2);x.fillText(t===l?l:t+"…",cx+30,cy+96)});
+  const yb=Math.min(H-150,y0+Math.ceil(T.length/cols)*(gh+18)+16);
+  x.fillStyle="#F28C28";x.fillRect(64,yb,W-128,4);
+  const me=(meInfo&&meInfo.name)||"Orla Properties",ag=AGENTS[myKey()]||{};
+  x.fillStyle="#fff";x.font=F(700,30,"b");x.fillText("Find your home: www.peninsulastars.com",64,yb+30);
+  x.fillStyle="#C4BCB2";x.font=F(500,26,"b");x.fillText(`${me}${ag.phone?"  ·  "+ag.phone:""}`,64,yb+76);
+  return {canvas:c,mon,T}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-month-img]");if(!b)return;e.preventDefault();b.disabled=true;
+  try{const r=await monthImage(),url=r.canvas.toDataURL("image/png");
+    let el=$("#mimg");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="mimg" role="dialog" aria-modal="true" aria-labelledby="mimg-t"><div class="mvcard"></div></div>');el=$("#mimg");el.addEventListener("click",ev=>{if(ev.target===el||ev.target.closest("[data-mi-x]"))el.hidden=true})}
+    el.querySelector(".mvcard").innerHTML=`<button class="pcx" data-mi-x aria-label="Close">${ic("x")}</button><p class="kick">Our month</p><h2 id="mimg-t" style="margin:2px 0 6px">${esc(r.mon)} at the Peninsula</h2>
+      <img src="${url}" alt="Our month image" style="width:100%;border-radius:14px;display:block">
+      <p class="src">Live numbers from the website this month. Figures at zero are left out.</p>
+      <div class="actions"><button class="btn primary" data-mi-share>${ic("share")}Share</button><a class="btn" href="${url}" download="Peninsula-${esc(r.mon)}.png">${ic("download")}Download</a></div>`;
+    el.hidden=false;
+    el.querySelector("[data-mi-share]").onclick=async()=>{try{const blob=await new Promise(res=>r.canvas.toBlob(res,"image/png")),f=new File([blob],`Peninsula-${r.mon}.png`,{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:`Our ${r.mon} at the Peninsula. Find your home: https://www.peninsulastars.com`});
+      else{const a=document.createElement("a");a.href=url;a.download=`Peninsula-${r.mon}.png`;a.click();toast("Image saved: attach it in WhatsApp")}}catch(x){if(x.name!=="AbortError")toast(x.message)}}}
+  catch(x){toast(x.message)}finally{b.disabled=false}});
 function weekHTML(){if(!perf||!perf.agents)return"";const s0=wkStart(WK_OFF),s1=wkStart(WK_OFF+1),fmtD=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
   const cnt=(a,k,s)=>(a[k]||[]).filter(t=>inWk(t,s)).length;
   const rows=perf.agents.filter(a=>AGENTS[a.key]).map(a=>{const w={added:cnt(a,"addedDates",s0),online:cnt(a,"onlineDates",s0),view:cnt(a,"viewingDates",s0)},p={added:cnt(a,"addedDates",s1),online:cnt(a,"onlineDates",s1),view:cnt(a,"viewingDates",s1)};
@@ -5302,7 +5345,7 @@ function weekHTML(){if(!perf||!perf.agents)return"";const s0=wkStart(WK_OFF),s1=
   const ago=t=>{if(!t)return"no activity yet";const d=Math.floor((Date.now()-Date.parse(t))/864e5);return d<1?"active today":d===1?"active yesterday":"last active "+d+" days ago"};
   const best=rows[0]&&rows[0].score?rows[0]:null;
   return `<div class="panel wkp" id="wkp"><div class="wkh"><div><p class="kick">Team performance</p><h2>${WK_OFF?"Week of ":"This week · "}${fmtD(s0)} – ${fmtD(new Date(s0.getTime()+6*864e5))}</h2></div>
-      <div class="wknav"><button class="btn sm" data-wk="1" aria-label="Previous week">‹</button><button class="btn sm" data-wk="-1" aria-label="Next week" ${WK_OFF?"":"disabled"}>›</button></div></div>
+      <div class="wknav"><button class="btn sm primary" data-month-img>${ic("share")}Our month image</button><button class="btn sm" data-wk="1" aria-label="Previous week">‹</button><button class="btn sm" data-wk="-1" aria-label="Next week" ${WK_OFF?"":"disabled"}>›</button></div></div>
     <div class="wkt"><div><b class="num">${T("added")}</b><span>units added ${arr(T("added"),TP("added"))}</span></div><div><b class="num">${T("online")}</b><span>went online ${arr(T("online"),TP("online"))}</span></div><div><b class="num">${T("view")}</b><span>viewings ${arr(T("view"),TP("view"))}</span></div><div><b class="num">${rows.reduce((t,r)=>t+(r.a.deals||0),0)}</b><span>deals so far</span></div></div>
     ${best?`<p class="wkbest">${ic("star")}<b>${esc(firstName(best.a.name))}</b> leads the week: ${best.w.added} added, ${best.w.online} online, ${best.w.view} viewing${best.w.view===1?"":"s"}.</p>`:`<p class="src">No activity recorded ${WK_OFF?"that":"this"} week yet.</p>`}
     <div class="wkrows">${rows.map(r=>`<div class="wkr"><img src="${esc(agentPhotoOf(r.a.key,r.a.name))}" alt=""><div class="wkm"><div class="wkn"><b>${esc(firstName(r.a.name))}</b><span>${esc(ago(r.last))}</span></div>

@@ -1017,6 +1017,24 @@ const routes = {
   },
 
   // Team performance: counts per agent only (no unit numbers, owners or prices). The admin and the Orla team see it.
+  // This month's real numbers for the team's "Our month" image (Dubai calendar month, to today). Visits from the team and owners don't count.
+  "GET team/month-stats": async c => {
+    requireStaff(c);
+    const M = "date_trunc('month', (now() at time zone 'Asia/Dubai'))::date";
+    const [{ rows: [v] }, { rows: [l] }, { rows: [h] }, { rows: [d] }, { rows: [u] }, { rows: pub }, { rows: [m] }] = await Promise.all([
+      q(`select count(*)::int as views, count(distinct vid)::int as people, count(*) filter (where offer_id is not null)::int as home_views,
+           count(distinct nullif(country, ''))::int as countries from visits where day >= ${M} and role in ('visitor', 'client', 'broker')`),
+      q(`select count(*) filter (where kind = 'viewing')::int as viewings, count(*) filter (where kind = 'details')::int as details from leads where (at at time zone 'Asia/Dubai')::date >= ${M}`),
+      q(`select (select count(*) from listings where (created_at at time zone 'Asia/Dubai')::date >= ${M} and coalesce(data->>'future', '') not in ('true'))::int
+           + (select count(*) from offers where (created_at at time zone 'Asia/Dubai')::date >= ${M} and data ? 'teamUnit' and not data ? 'fromListing')::int as added`),
+      q(`select count(*)::int as deals from offers where data->>'avail' in ('Sold', 'Rented') and (updated_at at time zone 'Asia/Dubai')::date >= ${M}`),
+      q(`select count(*)::int as clients from users where role in ('client', 'broker') and (created_at at time zone 'Asia/Dubai')::date >= ${M}`),
+      q("select id, data from offers where not coalesce((data->>'teamOnly')::boolean, false) and coalesce(data->>'avail', 'Available') not in ('Sold', 'Rented')"),
+      q(`select to_char(${M}, 'YYYY-MM-DD') as start, to_char(now() at time zone 'Asia/Dubai', 'YYYY-MM-DD') as today`)]);
+    return { start: m.start, today: m.today, views: v.views, people: v.people, homeViews: v.home_views, countries: v.countries,
+      viewings: l.viewings, details: l.details, added: h.added, deals: d.deals, clients: u.clients, live: pub.length,
+      liveIds: pub.map(r => r.id), videos: pub.filter(r => r.data.video || r.data.tour).length };
+  },
   "GET team/performance": async c => {
     requireStaff(c);
     // The admin sees every unit in full (unit number, owner, all details); everyone else the summary.
