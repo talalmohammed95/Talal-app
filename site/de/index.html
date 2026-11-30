@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1C1A18">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Marcellus&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
 <script>try{var t=JSON.parse(localStorage.getItem("orla.theme")||'"auto"');if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}document.documentElement.classList.add("js")</script>
 <style>
 :root{--bg:#F6F3EE;--surface:#FFFFFF;--sunk:#EFEAE3;--fg:#1C1A18;--muted:#5F5850;--line:#E3DDD4;--accent:#F28C28;--accent-ink:#A8420E;--accent-soft:#FFEEDC;
@@ -163,6 +163,50 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.js .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.slide{transition:opacity .3s}.hero .anim{animation:none!important}.js .reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}html.theming *{transition:none!important}.tt .ic{transition:none}}
+</style><style id="theme-wc">/* Theme: watercolour Peninsula — cream paper, deep teal, gold, elegant serif headings, square buttons */
+:root{--bg:#FBF9F4;--surface:#FFFFFF;--sunk:#F1ECE2;--fg:#173B3F;--muted:#5E6B6A;--line:#E2D8C6;--accent:#A07C45;--accent-ink:#8B6A35;--accent-soft:#F4EDE0;--primary:#173B3F;--primary-hover:#0F2C2F;--on-primary:#fff;--ring:rgba(23,59,63,.18);--appbar:rgba(251,249,244,.92);--mist:#E8EFEC;--gold:#A07C45;
+  --display:"Cormorant Garamond","Times New Roman",serif;--caps:"Marcellus","Cormorant Garamond",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E2326;--surface:#13302F;--sunk:#173A3A;--fg:#F2ECE0;--muted:#B5C0BC;--line:#2A4A49;--accent:#C9A46A;--accent-ink:#D8B87F;--accent-soft:#1E3A37;--primary:#C9A46A;--primary-hover:#D8B87F;--on-primary:#0E2326;--appbar:rgba(14,35,38,.9);--mist:#13302F;--gold:#C9A46A}}
+:root[data-theme="dark"]{--bg:#0E2326;--surface:#13302F;--sunk:#173A3A;--fg:#F2ECE0;--muted:#B5C0BC;--line:#2A4A49;--accent:#C9A46A;--accent-ink:#D8B87F;--accent-soft:#1E3A37;--primary:#C9A46A;--primary-hover:#D8B87F;--on-primary:#0E2326;--appbar:rgba(14,35,38,.9);--mist:#13302F;--gold:#C9A46A}
+h1,h2,h3,.who h3{font-family:var(--display)!important;font-weight:500!important;letter-spacing:0!important;color:var(--fg)}
+h2{font-size:clamp(32px,4.4vw,48px)!important;line-height:1.08!important}
+.eyebrow,.kicker,.logo .wm small{font-family:var(--caps)!important;font-weight:400!important;letter-spacing:.22em!important;color:var(--accent-ink)!important;background:none!important;border:0!important;padding:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.logo .wm b{font-family:var(--display)!important;font-weight:500!important;font-size:26px!important;color:var(--fg)}
+.logo .mark{color:var(--gold)}
+.top{border-bottom:1px solid var(--line)}
+.btn{border-radius:0!important;font-weight:600;letter-spacing:.02em}
+.btn.primary{background:var(--primary)!important;border-color:var(--primary)!important;color:var(--on-primary)!important;box-shadow:none!important}
+.btn.primary:hover{background:var(--primary-hover)!important}
+.btn:not(.primary){background:transparent;border:1px solid var(--fg);color:var(--fg)}
+/* Hero: the watercolour painting, framed, on cream */
+.hero{background:var(--bg)!important;color:var(--fg)!important;min-height:0!important;align-items:flex-start!important;padding:clamp(28px,6vw,64px) 0 clamp(36px,6vw,72px)}
+.hero .slides,.hero .shade{display:none!important}
+.hero::before{content:"";position:absolute;right:-60px;top:-40px;width:min(42vw,420px);height:min(60vw,560px);background:radial-gradient(closest-side,rgba(126,178,178,.28),transparent 70%),radial-gradient(60% 40% at 70% 30%,rgba(160,124,69,.18),transparent 70%);pointer-events:none}
+.hero .wrap{padding-top:0!important;padding-bottom:0!important}
+.hero h1{color:var(--fg)!important;font-weight:400!important;font-size:clamp(44px,8vw,84px)!important;line-height:1.02!important;max-width:14ch}
+.hero h1 em{color:var(--accent-ink)!important;font-style:italic!important}
+.hero p.lead{color:var(--muted)!important;opacity:1!important}
+.hero .eyebrow{color:var(--accent-ink)!important}
+.wcart{margin:26px 0 28px;padding:10px;border:1px solid var(--gold);background:var(--surface);max-width:760px}
+.wcart img{display:block;width:100%;height:auto}
+.hero .cta .btn{min-height:54px}
+.hero .cta .btn.glass,.hero .cta .btn:not(.primary){border-color:transparent;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--gold)}
+/* Sections and cards */
+.alt{background:var(--mist)!important;border-color:var(--line)!important}
+.hcard,.who,.gitem,.tcard,.ggrid .gitem{border-radius:0!important}
+.hcard{border:1px solid var(--line)!important;background:var(--surface)!important}
+.hcard:hover{box-shadow:0 14px 30px rgba(23,59,63,.12)!important}
+.hph span{border-radius:0!important}
+.who{border-color:var(--line)!important}
+.tcard{border:1px solid var(--gold)!important;background:var(--surface)!important}
+.tcard img{border:2px solid var(--gold)!important;padding:3px;background:var(--surface)}
+/* The skyline painting above the footer */
+.wcsky{margin-top:24px;padding:0 max(12px,env(safe-area-inset-left,0px));text-align:center;line-height:0}
+.wcsky img{width:min(100%,1100px);height:auto;display:inline-block}
+footer{border-top:0!important;background:var(--bg)}
+body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!important}
+.top .iconbtn,.top .lpbtn{border-color:var(--line)!important;background:transparent!important}
+.hph span{font-family:var(--body)}
 </style>
 </head>
 <body>
@@ -188,11 +232,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 
 <main>
 <section class="hero">
-  <div class="slides" aria-hidden="true"><img class="slide on" src="/img/p3-canal-sunset.webp" alt="" fetchpriority="high"><img class="slide" data-src="/img/p1-promenade-night.webp" alt=""><img class="slide" data-src="/img/p4-canal.webp" alt=""><img class="slide" data-src="/img/p5-sunset.webp" alt=""><img class="slide" data-src="/img/p3-skyline-night.webp" alt=""></div><div class="shade"></div>
+  
   <div class="wrap">
     <span class="eyebrow anim"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>Business Bay · Dubai Canal</span>
     <h1 class="anim d1">Wohnen am Wasser, <em>sieben Minuten</em> von Downtown.</h1>
     <p class="lead anim d2">The Peninsula ist eine Wohnanlage aus fünf Gebäuden von Select Group am Dubai Canal, mit Resort-Pools, einer Uferpromenade und dem Burj Khalifa in Ihrer Skyline.</p>
+    <figure class="wcart anim d2"><img src="/img/wc-peninsula.webp" srcset="/img/wc-peninsula-s.webp 800w, /img/wc-peninsula.webp 1448w" sizes="(max-width:800px) 92vw, 760px" alt="The Peninsula on the Dubai Canal, watercolour" fetchpriority="high"></figure>
     <div class="cta anim d3"><a class="btn primary big" href="#homes"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M15 9h3a2 2 0 0 1 2 2v10M3 21h18M8 7h3M8 11h3M8 15h3"/></svg>Verfügbare Wohnungen</a><a class="btn big glass" href="/app/?find=1"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg>In 4 Fragen zur Wohnung</a></div>
   </div>
 </section>
@@ -271,7 +316,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 Orla Properties L.L.C · BRN 41837</span><span>Marktzahlen: beim DLD registrierte Abschlüsse, Aug.–Nov. 2026. Fahrzeiten ungefähr.</span></div></footer>
+<div class="wcsky" aria-hidden="true"><img src="/img/wc-skyline.webp" alt="" loading="lazy"></div><footer><div class="wrap"><span>© 2026 Orla Properties L.L.C · BRN 41837</span><span>Marktzahlen: beim DLD registrierte Abschlüsse, Aug.–Nov. 2026. Fahrzeiten ungefähr.</span></div></footer>
 
 <script>
 (function(){
