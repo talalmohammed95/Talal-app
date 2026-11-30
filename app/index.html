@@ -4652,7 +4652,7 @@ const NEWS_PUSH=["Next: get it online on Bayut and Property Finder today. A list
 function newsMsg(c){const f=firstName(c.fullName||c.name),me=firstName((meInfo&&meInfo.name)||"")||"Talal",o=all().find(x=>x.id===c.ref||x.listingId===c.ref),real=o?hasRealPhotos(o):c.photos>=3;
   const head=c.kind==="online"?`Congratulations, your ${c.what} is now online on every platform!`:c.kind==="photos"?`Congratulations, your ${c.what} now has real photos!`:`Congratulations on your new listing, the ${c.what}!`;
   const next=c.kind==="added"&&!real?"Next: add real photos and a short video. Homes with real photos get the most calls.":NEWS_PUSH[(c.n-1)%NEWS_PUSH.length];
-  return `${dayHi()} ${f}! 🎉\n\n${head} That's your ${ordW(c.n)} this month. Fantastic work.\n\n${real&&c.kind!=="photos"?"And with real photos: exactly how a top agent lists. ":""}${next}\n\nKeep going, I'm proud of you! 💪\n${me}`}
+  return `${dayHi()} ${f}! 🎉\n\n${head} That's your ${ordW(c.n)} this month. Fantastic work.\n\n${real&&c.kind!=="photos"?"And with real photos: exactly how a top agent lists. ":""}${next}\n\nKeep going, I'm proud of you! 💪\n${me}${(()=>{const ph=(AGENTS[myKey()]&&AGENTS[myKey()].phone)||(meInfo&&meInfo.phone)||"";return ph?"\n"+ph0(ph):""})()}`}
 function newsHTML(){if(!SRV||!(isAdmin||isCEO())||!CHEERS.length)return"";const sent=new Set(store.get("orla.newsSent",[])),L=CHEERS.filter(c=>!sent.has(c.id)&&Date.now()-Date.parse(c.at)<3*864e5).slice(0,5);if(!L.length)return"";
   const ago=t=>{const m=Math.round((Date.now()-Date.parse(t))/6e4);return m<2?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
   return `<div class="panel news" id="news"><h3>${ic("star")}New from the team <span class="count num">${L.length}</span></h3>
