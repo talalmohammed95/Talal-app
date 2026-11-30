@@ -1791,7 +1791,7 @@ const routes = {
       end = Math.min(end, size - 1, (n0 + 1) * VIDEO_PART - 1);
       c.res.setHeader("Accept-Ranges", "bytes");
       c.res.setHeader("Content-Type", v.mime);
-      c.res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      c.res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable"); c.res.setHeader("CDN-Cache-Control", "public, max-age=31536000, immutable");
       if (dl) c.res.setHeader("Content-Disposition", `attachment; filename="peninsula-video.${v.mime === "video/quicktime" ? "mov" : v.mime === "video/webm" ? "webm" : "mp4"}"`);
       if (!rng && !dl) { c.res.statusCode = 200; c.res.setHeader("Content-Length", size);
         for (let n = 0; n < v.parts; n++) { const { rows: [pp] } = await q("select data from media_parts where media_id = $1 and n = $2", [id, n]); if (pp) c.res.write(pp.data); }
@@ -1809,7 +1809,7 @@ const routes = {
     if (!m) fail(404, "Not found.");
     c.res.statusCode = 200;
     c.res.setHeader("Content-Type", m.mime);
-    c.res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    c.res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable"); c.res.setHeader("CDN-Cache-Control", "public, max-age=31536000, immutable");
     c.res.end(m.data);
     return RAW;
   },

@@ -3258,7 +3258,7 @@ async function loadAll(first){
       else if(owner&&owner!==uid){mine=[];clients=[];starred=new Set();persist()}
       else if(mine.length||clients.length||starred.size)persist();
       store.set("orla.localOwner",uid)}
-    migrateOvr();if(!isTeam()){await loadTop();await loadMyProperty()}await loadDealMkt();if(isTeam()){await loadGuide();await loadUnitTypes();await loadListings();await loadPerf(true);await loadLeads();await loadTasks();await loadReminders();await loadCheers();await loadMyMissing();if(isAdmin||isCEO()){loadWeekly();loadVisitorsBrief()}setTimeout(()=>{try{if(!$("#view-dash").hidden)renderDash()}catch(e){}},1200);setTimeout(leadPollStart,1500);if(isCEO()){setTimeout(remCheck,2500);setInterval(()=>{if(document.visibilityState==="visible")remCheck()},45000)}if(location.hash)setTimeout(()=>goHash(location.hash),900);await loadNewUnits();setTimeout(newuModal,400);if(isCEO())await loadOverview();else loadInvites();chatStart();if(!$("#view-team").hidden)renderTeam();updateAcct();welcomeTop()}}
+    migrateOvr();if(!isTeam()){await loadTop();await loadMyProperty()}await loadDealMkt();if(isTeam()){await loadGuide();await loadUnitTypes();await loadListings();await loadPerf(true);await loadLeads();await loadTasks();await loadReminders();await loadCheers();await loadMyMissing();if(isAdmin||isCEO()){loadWeekly();loadVisitorsBrief()}setTimeout(()=>{try{if(!$("#view-dash").hidden)renderDash()}catch(e){}},1200);setTimeout(leadPollStart,1500);if(isCEO()){setTimeout(remCheck,2500);setInterval(()=>{if(document.visibilityState==="visible")remCheck()},120000)}if(location.hash)setTimeout(()=>goHash(location.hash),900);await loadNewUnits();setTimeout(newuModal,400);if(isCEO())await loadOverview();else loadInvites();chatStart();if(!$("#view-team").hidden)renderTeam();updateAcct();welcomeTop()}}
   catch(e){if(e.status===401||e.status===403){location.reload();return}
     if(first){OFFERS=store.get("orla.cache.offers",[]);applySettings(store.get("orla.cache.settings",{}))}
     if(first||!loadAll.warned){loadAll.warned=true;toast("Offline: showing what's saved on this device")}}
@@ -3295,7 +3295,7 @@ async function enterServer(u){if(entering)return;entering=true;
     store.set("orla.cache.profile",u);uid=u.id;profile=u;isAdmin=u.role==="admin";setRole(u.role==="admin"?"admin":u.role==="agent"?"team":u.role==="ceo"?"ceo":u.role==="broker"?"broker":"client");meInfo={name:u.name||u.email,avatarUrl:u.role==="ceo"?CEO_IMG:u.agentKey&&MEDIA.agent[u.agentKey]?agentPhotoOf(u.agentKey,u.name):initialsAvatar(u.name||u.email)};
     await loadAll(true);
     $("#signout").hidden=false;startApp();if(isAdmin)loadUsers();
-    clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}},30000);
+    clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}},120000);
     if(!enterServer.vis){enterServer.vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}})}
     if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!ssGet("orla.easy")&&!/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
   }finally{entering=false}}
@@ -4496,7 +4496,7 @@ const chatAvatar=m=>{if(m.role==="ceo")return CEO_IMG;const n=String(m.name||"")
 const linkify=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 async function chatPoll(){if(!SRV||!isTeam()||document.hidden&&chatLoaded)return;try{const after=chatMsgs.length?chatMsgs[chatMsgs.length-1].id:0;const r=await api("team/chat"+(after?"?after="+after:""));
     if(r.messages.length||!chatLoaded){chatMsgs=chatMsgs.concat(r.messages).slice(-300);chatLoaded=true;if(!$("#view-chat").hidden){chatRender();chatMarkSeen()}chatBadge();if(isCEO()&&!$("#view-dash").hidden)renderDash()}}catch(e){}}
-function chatStart(){if(chatTimer||!SRV)return;chatPoll();chatTimer=setInterval(chatPoll,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chatPoll()})}
+function chatStart(){if(chatTimer||!SRV)return;chatPoll();chatTimer=setInterval(()=>{if(!document.hidden)chatPoll()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chatPoll()})}
 function chatBadge(){const n=chatMsgs.filter(m=>!m.mine&&!m.deleted&&m.id>chatSeen()).length,c=$("#cnt-chat");if(c){c.hidden=!n;c.textContent=n}const bm=$("#bn-more");if(bm)bm.classList.toggle("dot",!!n)}
 function chatMarkSeen(){if(chatMsgs.length)store.set("orla.chat.seen",chatMsgs[chatMsgs.length-1].id);chatBadge()}
 function chatRender(){const th=$("#chat-thread");if(!th)return;const atEnd=th.scrollHeight-th.scrollTop-th.clientHeight<80;let day="",h="";
@@ -5077,7 +5077,7 @@ async function leadCheck(first){if(!SRV||!isTeam()||isCEO())return;const k="orla
   const max=leads.reduce((m,l)=>Math.max(m,+l.id),0);if(!leadSeen){leadSeen=max;store.set(k,max);return}
   const fresh=leads.filter(l=>+l.id>leadSeen&&!l.done).sort((a,b)=>b.id-a.id);if(max>leadSeen){leadSeen=max;store.set(k,max)}
   if(fresh.length)leadAlert(fresh)}
-function leadPollStart(){if(leadPoll||!SRV||!isTeam()||isCEO())return;leadCheck(true);setTimeout(remCheck,2500);leadPoll=setInterval(()=>{if(document.visibilityState==="visible"){leadCheck(false);remCheck()}},45000);
+function leadPollStart(){if(leadPoll||!SRV||!isTeam()||isCEO())return;leadCheck(true);setTimeout(remCheck,2500);leadPoll=setInterval(()=>{if(document.visibilityState==="visible"){leadCheck(false);remCheck()}},120000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")leadCheck(false)})}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.type==="open"&&/requests/.test(e.data.url||"")){show("dash");setTimeout(()=>{leadCheck(false);const r=$("#requests");if(r)r.scrollIntoView({behavior:"smooth"})},400)}});
 
