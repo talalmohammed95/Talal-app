@@ -5491,17 +5491,34 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-weekly-pos
 /* ---------------- Make a video: the unit's photos as a short vertical video for clients ----------------
    Made on the phone (no outside service): real photos first, then the building's, with the price and the agent's contact.
    Client-safe: no unit number and the floor as low / mid / high. */
-function vidPick(){for(const t of["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t}catch(e){}return""}
-async function makeUnitVideo(o,onp){await cvFonts();const W=720,H=1280,FPS=30,PER=2.6,FADE=0.5;
+/* Music made in the app (no licence needed): soft chords, a gentle piano arpeggio and a light beat, faded in and out. */
+function vidMusic(ac,dest,total,t0){const out=ac.createGain();out.gain.setValueAtTime(0,t0);out.gain.linearRampToValueAtTime(0.9,t0+1.5);out.gain.setValueAtTime(0.9,t0+total-2.5);out.gain.linearRampToValueAtTime(0,t0+total);
+  const comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(dest);
+  const rev=ac.createConvolver(),len=ac.sampleRate*2.2,ir=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}rev.buffer=ir;const wet=ac.createGain();wet.gain.value=0.35;rev.connect(wet);wet.connect(out);
+  const hz=m=>440*Math.pow(2,(m-69)/12),BPM=92,beat=60/BPM,bar=beat*4;
+  const CH=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]]; // Am7 · Fmaj7 · Cmaj7 · G7
+  const bars=Math.ceil(total/bar)+1;
+  for(let b=0;b<bars;b++){const t=t0+b*bar,ch=CH[b%4];if(t>t0+total)break;
+    ch.forEach(m=>{for(const det of[-6,6]){const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type="sawtooth";o.frequency.value=hz(m);o.detune.value=det;f.type="lowpass";f.frequency.value=900;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.018,t+0.8);g.gain.setValueAtTime(0.018,t+bar-0.4);g.gain.linearRampToValueAtTime(0,t+bar+0.3);o.connect(f);f.connect(g);g.connect(out);g.connect(rev);o.start(t);o.stop(t+bar+0.4)}});
+    const bs=ac.createOscillator(),bg=ac.createGain();bs.type="sine";bs.frequency.value=hz(ch[0]-12);bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(0.12,t+0.05);bg.gain.exponentialRampToValueAtTime(0.02,t+bar);bs.connect(bg);bg.connect(out);bs.start(t);bs.stop(t+bar+0.05);
+    const arp=[0,1,2,3,2,1,2,3];arp.forEach((k,i)=>{const tt=t+i*beat/2;if(b===0&&i<4)return;const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=hz(ch[k]+12);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(0.05,tt+0.01);g.gain.exponentialRampToValueAtTime(0.0008,tt+0.7);o.connect(g);g.connect(out);g.connect(rev);o.start(tt);o.stop(tt+0.75)});
+    if(b>=1)for(let i=0;i<4;i++){const tt=t+i*beat;
+      if(i%2===0){const k=ac.createOscillator(),kg=ac.createGain();k.frequency.setValueAtTime(120,tt);k.frequency.exponentialRampToValueAtTime(40,tt+0.15);kg.gain.setValueAtTime(0.35,tt);kg.gain.exponentialRampToValueAtTime(0.001,tt+0.25);k.connect(kg);kg.connect(out);k.start(tt);k.stop(tt+0.3)}
+      for(const hh of[tt,tt+beat/2]){const n=ac.createBufferSource(),nb=ac.createBuffer(1,ac.sampleRate*0.05,ac.sampleRate),nd=nb.getChannelData(0);for(let j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;n.buffer=nb;const hf=ac.createBiquadFilter();hf.type="highpass";hf.frequency.value=7000;const hg=ac.createGain();hg.gain.setValueAtTime(0.035,hh);hg.gain.exponentialRampToValueAtTime(0.001,hh+0.05);n.connect(hf);hf.connect(hg);hg.connect(out);n.start(hh)}}}
+  return out}
+function vidPick(audio){for(const t of[...(audio?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1.42E01E,opus","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus"]:[]),"video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"])try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t}catch(e){}return""}
+async function makeUnitVideo(o,onp,ac){await cvFonts();const W=720,H=1280,FPS=30,PER=2.6,FADE=0.5;
   const ph=withAmen(o,photosOf(o)).filter(x=>x.t!=="f"),items=[...ph.filter(x=>x.t==="p"),...ph.filter(x=>x.t==="b"),...ph.filter(x=>x.t!=="p"&&x.t!=="b")].slice(0,8);
   const imgs=(await Promise.all(items.map(x=>cvImg(imgSrc(x.k))))).filter(Boolean);if(!imgs.length)throw new Error("This unit has no photos yet");
   const a=agentOf(o),me=AGENTS[myKey()]||a,face=await cvImg(agentPhotoOf(AGENTS[myKey()]?myKey():o.agent,me.name));
   const rent=o.deal==="rent"||rentFirst(o),price=rent?aed(o.rent)+" / year":aed(o.price),band=o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]:"";
   const name=(BLD[o.b]||"The Peninsula"),type=+o.beds===0?"Studio":typeOf(o),facts=[o.size?fmt(o.size)+" sq ft":"",known(o.view)?shortView(o.view)+" view":"",band,/furnish/i.test(o.furn||"")?"Furnished":""].filter(Boolean);
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="top";
-  const mime=vidPick();if(!mime||!c.captureStream)throw new Error("This browser can't make videos. Try Chrome or Safari on your phone.");
-  const st=c.captureStream(FPS),rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:3.5e6}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const INTRO=2.2,OUTRO=3.2,total=INTRO+imgs.length*PER+OUTRO;
+  const mime=vidPick(!!ac);if(!mime||!c.captureStream)throw new Error("This browser can't make videos. Try Chrome or Safari on your phone.");
+  const st=c.captureStream(FPS);let adest=null;if(ac&&/opus|mp4a|webm|mp4/.test(mime)){try{if(ac.state!=="running")await ac.resume();adest=ac.createMediaStreamDestination();adest.stream.getAudioTracks().forEach(t=>st.addTrack(t))}catch(e){adest=null}}
+  const rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:3.5e6}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const INTRO=2.2,OUTRO=3.2,total=INTRO+imgs.length*PER+OUTRO;let music=null;
   const ken=(im,t,k)=>{const z=1.06+0.10*t,sc=Math.max(W/im.width,H/im.height)*z,iw=im.width*sc,ih=im.height*sc,dx=(k%2?-1:1)*(iw-W)*0.25*(t-0.5);x.drawImage(im,(W-iw)/2+dx,(H-ih)/2,iw,ih)};
   const shade=(y0,y1,a0,a1)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,`rgba(20,18,16,${a0})`);g.addColorStop(1,`rgba(20,18,16,${a1})`);x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)};
   const brand=()=>{x.fillStyle="#F28C28";x.font=cvF(800,22,"d");x.fillText("PENINSULA  ·  ORLA PROPERTIES",44,52)};
@@ -5518,22 +5535,24 @@ async function makeUnitVideo(o,onp){await cvFonts();const W=720,H=1280,FPS=30,PE
     cvCircle(x,face,W/2,H/2-170,110,6);x.textAlign="center";x.fillStyle="#fff";x.font=cvF(800,44,"d");x.fillText(firstName(me.name||"Orla Properties"),W/2,H/2-30);
     x.fillStyle="#F59A3E";x.font=cvF(800,40,"d");x.fillText(ph0(me.phone||""),W/2,H/2+34);x.fillStyle="#E9E3DC";x.font=cvF(500,26,"b");x.fillText("Call or WhatsApp for a viewing",W/2,H/2+96);
     x.fillStyle="#C4BCB2";x.font=cvF(600,24,"b");x.fillText("www.peninsulastars.com",W/2,H-120);x.textAlign="left";x.globalAlpha=1}
-  frame(0);rec.start(500);const t0=performance.now();
+  frame(0);if(adest)music=vidMusic(ac,adest,total+0.3,ac.currentTime+0.05);rec.start(500);const t0=performance.now();
   await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;if(t>=total){frame(total-0.001);res();return}frame(t);if(onp)onp(t/total);setTimeout(tick,1000/FPS)};tick()});
   await new Promise(r=>setTimeout(r,300));const done=new Promise(r=>rec.onstop=r);rec.stop();await done;st.getTracks().forEach(t=>t.stop());
-  const ext=/mp4/.test(mime)?"mp4":"webm";return{blob:new Blob(chunks,{type:mime.split(";")[0]}),ext,secs:Math.round(total)}}
+  try{if(music)music.disconnect()}catch(e){}
+  const ext=/mp4/.test(mime)?"mp4":"webm";return{blob:new Blob(chunks,{type:mime.split(";")[0]}),ext,secs:Math.round(total),music:!!adest}}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-mkvid]");if(!b)return;e.preventDefault();const o=all().find(x=>x.id===b.dataset.mkvid);if(!o)return;
+  const quiet=b.dataset.quiet==="1";let ac=null;if(!quiet)try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(x){ac=null}
   let el=$("#mkvid");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="mkvid" role="dialog" aria-modal="true" aria-labelledby="mkv-t"><div class="mvcard"></div></div>');el=$("#mkvid");el.addEventListener("click",ev=>{if(ev.target===el||ev.target.closest("[data-mv-x]"))el.hidden=true})}
   const card=el.querySelector(".mvcard");card.innerHTML=`<button class="pcx" data-mv-x aria-label="Close">${ic("x")}</button><p class="kick">Video for clients</p><h2 id="mkv-t" style="margin:2px 0 6px">${esc(unitName(o,false))}</h2><p class="lede">Making the video from the photos… keep this screen open.</p><div class="vg-bar"><i id="mkv-p" style="width:0%"></i></div>`;el.hidden=false;b.disabled=true;
-  try{const r=await makeUnitVideo(o,f=>{const i=$("#mkv-p");if(i)i.style.width=Math.round(f*100)+"%"}),url=URL.createObjectURL(r.blob),fname=`Peninsula-${(BLD[o.b]||"home").replace(/\s+/g,"-")}-${(typeOf(o)||"home").replace(/\s+/g,"-")}.${r.ext}`;
+  try{const r=await makeUnitVideo(o,f=>{const i=$("#mkv-p");if(i)i.style.width=Math.round(f*100)+"%"},ac),url=URL.createObjectURL(r.blob),fname=`Peninsula-${(BLD[o.b]||"home").replace(/\s+/g,"-")}-${(typeOf(o)||"home").replace(/\s+/g,"-")}.${r.ext}`;
     card.innerHTML=`<button class="pcx" data-mv-x aria-label="Close">${ic("x")}</button><p class="kick">Video for clients · ${r.secs} seconds</p><h2 id="mkv-t" style="margin:2px 0 8px">${esc(unitName(o,false))}</h2>
       <video src="${url}" controls playsinline style="width:100%;max-height:60vh;border-radius:14px;background:#000;display:block"></video>
-      <p class="src">No unit number in the video. ${r.ext==="webm"?"This browser made a WebM file: on an iPhone, Safari makes MP4, which plays everywhere.":"MP4, plays on every phone."}</p>
-      <div class="actions"><button class="btn primary" data-mv-share>${ic("share")}Send to a client</button><a class="btn" href="${url}" download="${esc(fname)}">${ic("download")}Save</a></div>`;
+      <p class="src">${r.music?"With music made for us (free to post on WhatsApp and Instagram). ":"Without music. "}No unit number in the video. ${r.ext==="webm"?"This browser made a WebM file: on an iPhone, Safari makes MP4, which plays everywhere.":"MP4, plays on every phone."}</p>
+      <div class="actions"><button class="btn primary" data-mv-share>${ic("share")}Send to a client</button><a class="btn" href="${url}" download="${esc(fname)}">${ic("download")}Save</a>${r.music?`<button class="btn ghost" data-mkvid="${esc(o.id)}" data-quiet="1">Make it without music</button>`:`<button class="btn ghost" data-mkvid="${esc(o.id)}">Make it with music</button>`}</div>`;
     card.querySelector("[data-mv-share]").onclick=async()=>{const f=new File([r.blob],fname,{type:r.blob.type});
       try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:`${dayHi()}, here is a quick video of the ${(typeOf(o)||"home").toLowerCase()} in ${BLD[o.b]||"the Peninsula"}. More photos and details: ${homeLink(o)}`});
         else{const a2=document.createElement("a");a2.href=url;a2.download=fname;a2.click();toast("Video saved: attach it in WhatsApp")}}catch(x){if(x.name!=="AbortError")toast(x.message)}}}
-  catch(x){card.innerHTML=`<button class="pcx" data-mv-x aria-label="Close">${ic("x")}</button><h2>Couldn't make the video</h2><p class="lede">${esc(x.message)}</p>`}finally{b.disabled=false}});
+  catch(x){card.innerHTML=`<button class="pcx" data-mv-x aria-label="Close">${ic("x")}</button><h2>Couldn't make the video</h2><p class="lede">${esc(x.message)}</p>`}finally{b.disabled=false;try{if(ac)setTimeout(()=>ac.close(),500)}catch(x){}}});
 function weekHTML(){if(!perf||!perf.agents)return"";const s0=wkStart(WK_OFF),s1=wkStart(WK_OFF+1),fmtD=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
   const cnt=(a,k,s)=>(a[k]||[]).filter(t=>inWk(t,s)).length;
   const rows=perf.agents.filter(a=>AGENTS[a.key]).map(a=>{const w={added:cnt(a,"addedDates",s0),online:cnt(a,"onlineDates",s0),view:cnt(a,"viewingDates",s0)},p={added:cnt(a,"addedDates",s1),online:cnt(a,"onlineDates",s1),view:cnt(a,"viewingDates",s1)};
