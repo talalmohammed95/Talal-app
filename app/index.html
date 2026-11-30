@@ -5513,12 +5513,39 @@ async function wkTeamReport(S){await cvFonts();const A=[...S.agents].sort((p,q)=
       if(kp){const d=a[k]-a[kp];if(d){x.font=cvF(700,20,"b");x.fillStyle=d>0?"#4CC38A":"#E5484D";x.fillText((d>0?"▲":"▼")+Math.abs(d),X+x.measureText(String(a[k])).width*2.1+6,Y+rh/2-12)}}})});
   x.fillStyle="#F28C28";x.fillRect(60,H-110,W-120,4);x.fillStyle="#C4BCB2";x.font=cvF(500,24,"b");x.fillText("For the team only. Real numbers from the website: listings added, viewings booked and deals marked.",60,H-84,W-120);
   return c}
+// Last week's race as an image: the podium, every agent's points and the category leaders (real numbers, same points as the Team page).
+async function wkPodium(){await cvFonts();if(!perf)await loadPerf(true);const rows=raceRows(1),s0=wkStart(1),e0=new Date(s0.getTime()+6*864e5),fd=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="top";
+  const imgs=await Promise.all(rows.map(r=>cvImg(agentPhotoOf(r.a.key,r.a.name))));
+  let g=x.createLinearGradient(0,0,W*0.4,H);g.addColorStop(0,"#1C1A18");g.addColorStop(.7,"#2B1E15");g.addColorStop(1,"#3a2414");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const rg=x.createRadialGradient(W*0.85,0,10,W*0.85,0,620);rg.addColorStop(0,"rgba(245,154,62,.45)");rg.addColorStop(1,"rgba(245,154,62,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
+  x.fillStyle="#F28C28";x.font=cvF(800,24,"d");x.fillText("ORLA PROPERTIES  ·  TEAM RACE",60,56);
+  x.fillStyle="#fff";x.font=cvF(800,66,"d");x.fillText("Last week's podium",60,96);
+  x.fillStyle="rgba(255,255,255,.7)";x.font=cvF(500,28,"b");x.fillText(`${fd(s0)} – ${fd(e0)} · +3 unit · +2 online · +1 viewing`,60,178);
+  const pod=[[1,2,260,90,"#C9CED6",110],[0,1,540,40,"#F5B83E",150],[2,3,820,110,"#CD7F45",90]];x.textAlign="center";
+  for(const [i,place,cx,top,ring,step] of pod){const r=rows[i];if(!r)continue;const rad=place===1?92:74,cy=260+top+rad;
+    cvCircle(x,imgs[i],cx,cy,rad,8);x.strokeStyle=ring;x.lineWidth=8;x.beginPath();x.arc(cx,cy,rad,0,7);x.stroke();
+    if(place===1&&r.pts){x.font="54px serif";x.fillText("👑",cx,cy-rad-62)}
+    x.fillStyle=place===1?"#FFB26E":"#fff";x.font=cvF(800,place===1?42:36,"d");x.fillText(firstName(r.a.name),cx,cy+rad+16);
+    x.fillStyle="#FFD6AE";x.font=cvF(700,28,"b");x.fillText(r.pts+" pts",cx,cy+rad+(place===1?66:60));
+    const sy=760-step;x.fillStyle=place===1?"rgba(245,184,62,.45)":"rgba(255,255,255,.12)";cvRound(x,cx-130,sy,260,step+20,18);x.fill();
+    x.fillStyle="rgba(255,255,255,.9)";x.font=cvF(800,60,"d");x.fillText(String(place),cx,sy+20)}
+  x.textAlign="left";const mx=Math.max(1,...rows.map(r=>r.pts));
+  rows.forEach((r,i)=>{const y=820+i*74;x.fillStyle="rgba(255,255,255,.55)";x.font=cvF(800,30,"d");x.fillText(String(i+1),60,y+14);cvCircle(x,imgs[i],128,y+30,28,0);
+    x.fillStyle="#fff";x.font=cvF(700,30,"b");x.fillText(firstName(r.a.name),172,y+2);x.fillStyle="rgba(255,255,255,.6)";x.font=cvF(500,22,"b");x.fillText(`${r.w.added} added · ${r.w.online} online · ${r.w.view} viewing${r.w.view===1?"":"s"}`,172,y+38);
+    x.fillStyle="rgba(255,255,255,.1)";cvRound(x,560,y+20,380,16,8);x.fill();if(r.pts){const bg=x.createLinearGradient(560,0,940,0);bg.addColorStop(0,"#F28C28");bg.addColorStop(1,"#F5B83E");x.fillStyle=bg;cvRound(x,560,y+20,Math.max(16,380*r.pts/mx),16,8);x.fill()}
+    x.fillStyle="#fff";x.font=cvF(800,36,"d");x.textAlign="right";x.fillText(String(r.pts),1020,y+8);x.textAlign="left"});
+  const cats=[["added","Most units added","🏠"],["view","Most viewings","👀"],["online","Most put online","🌐"]],cw=(W-120-2*16)/3,cyy=H-150;
+  cats.forEach(([k,l,ic2],i)=>{const b=[...rows].sort((p,q)=>q.w[k]-p.w[k])[0],X=60+i*(cw+16);x.fillStyle="rgba(255,255,255,.08)";cvRound(x,X,cyy,cw,96,18);x.fill();
+    x.fillStyle="#fff";x.font="30px serif";x.fillText(ic2,X+16,cyy+30);x.fillStyle="rgba(255,255,255,.65)";x.font=cvF(500,20,"b");x.fillText(l,X+60,cyy+20);x.fillStyle=b&&b.w[k]?"#fff":"#FFD6AE";x.font=cvF(700,26,"b");x.fillText(b&&b.w[k]?firstName(b.a.name)+" · "+b.w[k]:"Up for grabs",X+60,cyy+50)});
+  return c}
 async function weeklyPosts(){const S=await api("team/week-stats?off=1"),me=myKey(),all5=isAdmin||isCEO(),mine=S.agents.filter(a=>all5||a.key===me);
   let el=$("#wkposts");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="wkposts" role="dialog" aria-modal="true" aria-labelledby="wkp-t"><div class="mvcard"></div></div>');el=$("#wkposts");el.addEventListener("click",ev=>{if(ev.target===el||ev.target.closest("[data-wp-x]"))el.hidden=true})}
   el.querySelector(".mvcard").innerHTML=`<button class="pcx" data-wp-x aria-label="Close">${ic("x")}</button><p class="kick">Weekly posts</p><h2 id="wkp-t" style="margin:2px 0 4px">Last week · ${esc(wkRange(S))}</h2><p class="lede">Making the images…</p>`;el.hidden=false;
   const items=[{t:"For clients"+(all5?"":": your post"),list:[]},{t:"For the team only: the real numbers",list:[]}];
   const sorted=[...mine].sort((p,q)=>(q.key===me)-(p.key===me));
   for(const [i,a] of sorted.entries())items[0].list.push({name:firstName(a.name),c:await wkAgentPost(a,S,i)});
+  try{items[1].list.push({name:"Race podium",c:await wkPodium()})}catch(e){}
   items[1].list.push({name:"Team report",c:await wkTeamReport(S)});
   const W=[];el.querySelector(".mvcard").innerHTML=`<button class="pcx" data-wp-x aria-label="Close">${ic("x")}</button><p class="kick">Weekly posts</p><h2 id="wkp-t" style="margin:2px 0 4px">Last week · ${esc(wkRange(S))}</h2>
     <p class="lede">Real numbers only. Agents with a quiet week get a post with their promises instead of a number.</p>
