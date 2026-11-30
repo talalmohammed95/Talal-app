@@ -15,6 +15,7 @@ import { vapidKeys, subscribe, unsubscribe, notifyLead, pushTo } from "../lib/no
 import { runWeekly, buildWeekly, weeklyText, runDaily, greet } from "../lib/weekly.js";
 import { addReminder, listReminders, setDone, snooze, removeReminder, deliverDue, morningBriefing } from "../lib/reminders.js";
 import { cheer, recentCheers } from "../lib/cheers.js";
+import { blobOn, blobClientToken, VIDEO_URL_RE } from "../lib/blob.js";
 import { matchOwners, ownerReport, ownerCandidates } from "../lib/ownermatch.js";
 import { autoFill, autoFillReport } from "../lib/autofill.js";
 
@@ -361,7 +362,7 @@ async function shareListing(listingId, email) {
     price: d.deal === "rent" ? null : price, rent: d.deal === "rent" ? price : null, size: Number(d.size) || null,
     floor: str(d.floor, 40), view: str(d.view, 80) || "On request", furn: str(d.furn, 40) || "—", baths: "—",
     status: SHARE_STATUS[d.status] || "Ready", avail: "Available", agent: str(d.agent, 40) || l.agent_key || "",
-    hl: str(d.shareNote, 500), video: /^\/api\/media\?id=[0-9a-f-]{36}$/.test(String(d.video || "")) ? d.video : undefined, teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent"
+    hl: str(d.shareNote, 500), video: VIDEO_URL_RE.test(String(d.video || "")) ? d.video : undefined, teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent"
   };
   // The agent's own photos (uploaded in My units) go with the shared offer.
   const ph = Array.isArray(d.photos) ? d.photos.filter(p => p && /^\/api\/media\?id=[A-Za-z0-9-]{1,64}$/.test(String(p.u || ""))).slice(0, 30).map(p => ({ u: p.u, c: str(p.c, 80), t: "p" })) : [];
@@ -388,7 +389,7 @@ async function recordHistory(id, prev, next, email) {
 
 // ---------- routes ----------
 const routes = {
-  "GET auth/config": async () => ({ emailEnabled: mailEnabled() }),
+  "GET auth/config": async () => ({ emailEnabled: mailEnabled(), blob: blobOn() }),
 
   "GET auth/me": async c => {
     if (!c.user) fail(401, "Not signed in.", "signed_out");
@@ -1754,6 +1755,17 @@ const routes = {
     const { rows: [m] } = await q("insert into media (mime, data, by_user, size) values ($1, ''::bytea, $2, $3) returning id", [mime === "video/x-m4v" ? "video/mp4" : mime, c.user.id, size]);
     return { id: m.id, part: VIDEO_PART };
   },
+  // Upload permission for one video straight to Vercel Blob (used by the phone's upload; see lib/blob.js).
+  "POST team/blob-token": async c => {
+    requireTeam(c);
+    if (!blobOn()) fail(400, "Video storage isn't set up yet.", "no_blob");
+    await limit("blob:" + c.user.id, 60, 3600);
+    const b = c.body || {};
+    if (b.type !== "blob.generate-client-token") fail(400, "Invalid request.");
+    let clientToken;
+    try { ({ clientToken } = await blobClientToken(c.user, b.payload && b.payload.pathname)); } catch (e) { fail(400, "Invalid video name."); }
+    return { type: "blob.generate-client-token", clientToken };
+  },
   "POST admin/media/video-part": async c => {
     requireTeam(c);
     const id = str(c.body.id, 40), n = parseInt(c.body.n, 10);
@@ -1779,8 +1791,9 @@ const routes = {
   "GET media": async c => {
     const id = new URL(c.req.url, "http://localhost").searchParams.get("id") || "";
     if (!/^[0-9a-f-]{36}$/.test(id)) fail(404, "Not found.");
-    const { rows: [v] } = await q("select mime, parts, size from media where id = $1", [id]);
+    const { rows: [v] } = await q("select mime, parts, size, url from media where id = $1", [id]);
     if (!v) fail(404, "Not found.");
+    if (v.url) { c.res.statusCode = 301; c.res.setHeader("Location", v.url + (/[?&]download=1/.test(c.req.url) ? "?download=1" : "")); c.res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000"); c.res.end(); return RAW; }
     if (v.parts) {
       // A video: served in byte ranges (what phones and browsers ask for), one stored piece at most per answer.
       const size = +v.size, rng = String(c.req.headers.range || "").match(/bytes=(\d*)-(\d*)/), dl = /[?&]download=1/.test(c.req.url);

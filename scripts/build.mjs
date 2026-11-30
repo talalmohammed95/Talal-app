@@ -54,6 +54,9 @@ if (!problems.length && dbUrl) {
       const { seeded } = await migrate();
       console.log(`✔ Database ready${seeded ? ` (loaded ${seeded} starting offers)` : ""}`);
       ok = true;
+      // Videos stored in the database move to Vercel Blob (once; a few minutes at most per deploy).
+      try { const { moveVideosToBlob } = await import("../lib/blob.js"); const r = await moveVideosToBlob(); if (r.moved || r.left) console.log(`✔ Videos moved to Vercel Blob: ${r.moved}${r.left ? `, ${r.left} left for the next deploy` : ""}`); }
+      catch (e) { console.error("! Moving videos to Vercel Blob failed (the app still works): " + e.message); }
     } catch (e) { lastErr = e; console.error("✖ Database setup failed: " + e.message + (e.code ? " [" + e.code + "]" : "")); }
   }
   if (!ok) {
