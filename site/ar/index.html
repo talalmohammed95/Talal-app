@@ -227,16 +227,24 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
 .wcsky img{-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%)}
 
 /* The painting is the backdrop of the whole page: faded behind every section, under cream paper cards */
-:root:not([data-theme="dark"]) body::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(252,246,238,.84) 0%,rgba(252,246,238,.64) 45%,rgba(252,246,238,.46) 100%),url(/img/wc-peninsula.webp) center 75%/cover no-repeat}
-@media (max-width:700px){:root:not([data-theme="dark"]) body::after{background:linear-gradient(180deg,rgba(252,246,238,.86) 0%,rgba(252,246,238,.66) 50%,rgba(252,246,238,.48) 100%),url(/img/wc-peninsula-s.webp) 30% 80%/cover no-repeat}}
+:root:not([data-theme="dark"]) body::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(253,244,235,.30) 0%,rgba(253,244,235,.12) 55%,rgba(253,244,235,0) 100%),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#FDF4EB}
+@media (max-width:700px){:root:not([data-theme="dark"]) body::after{background:linear-gradient(180deg,rgba(253,244,235,.30) 0%,rgba(253,244,235,.12) 55%,rgba(253,244,235,0) 100%),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#FDF4EB}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::after{content:none}}
 :root:not([data-theme="dark"]) body{background:var(--bg)}
 :root:not([data-theme="dark"]) .s.alt{background:linear-gradient(180deg,rgba(228,241,238,.55),rgba(239,246,242,.40))!important}
 :root:not([data-theme="dark"]) .s:not(.alt):not(.hero){background:transparent!important}
 :root:not([data-theme="dark"]) footer{background:rgba(252,246,238,.72)}
 :root:not([data-theme="dark"]) .feat,:root:not([data-theme="dark"]) .place,:root:not([data-theme="dark"]) .bcard,:root:not([data-theme="dark"]) .mrow,:root:not([data-theme="dark"]) .ccard,:root:not([data-theme="dark"]) .hcard,:root:not([data-theme="dark"]) .srcs li{background:rgba(255,253,248,.80)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* Each section is a sheet of the painting's paper floating over the painting, so text is always easy to read */
+:root:not([data-theme="dark"]) main>.s:not(.hero){background:transparent!important;padding-top:18px!important;padding-bottom:18px!important}
+:root:not([data-theme="dark"]) main>.s:not(.hero)>.wrap{background:rgba(253,248,240,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(168,133,79,.25);padding:clamp(22px,4vw,44px) clamp(16px,3.5vw,40px)}
+@media (max-width:720px){:root:not([data-theme="dark"]) main>.s:not(.hero)>.wrap{margin:0 10px;padding:22px 14px}}
+:root:not([data-theme="dark"]) .hero{background:rgba(253,244,235,.62)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+:root:not([data-theme="dark"]) .wcsky{display:none}
+:root:not([data-theme="dark"]) footer{background:rgba(253,248,240,.88)!important}
 </style>
 <style id="ar-rtl">:root{--display:"Cairo","Montserrat",system-ui,sans-serif!important;--body:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif!important}html[dir=rtl] body{font-family:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;letter-spacing:0}html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3{letter-spacing:0;font-family:"Cairo","Montserrat",sans-serif}html[dir=rtl] .kick,html[dir=rtl] [class*=eyebrow]{letter-spacing:0}html[dir=rtl] .num,html[dir=rtl] a[href^="tel:"],html[dir=rtl] .langs,html[dir=rtl] .lpbtn{direction:ltr;unicode-bidi:isolate}</style>
+
 
 
 
@@ -251,8 +259,8 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
 }
 /* Phone: a shorter top so the homes come sooner */
 @media (max-width:720px){
- .hero .wcart{max-height:190px;overflow:hidden;margin:14px 0!important}
- .hero .wcart img{object-fit:cover;width:100%;height:190px}
+ .hero .wcart{margin:14px -8px!important}
+ .hero .wcart img{width:100%;height:auto}
  .hero h1{font-size:clamp(34px,10vw,44px)!important}
  .hero .cta{gap:8px!important}
  .hero .cta .btn.d3{display:none}
@@ -438,6 +446,7 @@ footer{padding-bottom:84px}
 
 
 <script src="/wm.js" defer></script>
+
 
 <script id="ux-js">/* Client-friendly extras: quick search on the homes, "see the homes" on each building, a floating WhatsApp with the agent's face,
    a short "why Orla" strip, and the agent sign-up links in the footer. Texts in the page's language. */
