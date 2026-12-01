@@ -1247,6 +1247,23 @@ body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible
 :root:not([data-theme="dark"]) .panel,:root:not([data-theme="dark"]) .card,:root:not([data-theme="dark"]) .ocard,:root:not([data-theme="dark"]) .lst,:root:not([data-theme="dark"]) .filters{background:rgba(255,253,248,.80)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(168,133,79,.28)!important}
 :root:not([data-theme="dark"]) .pushp,:root:not([data-theme="dark"]) .repbar,:root:not([data-theme="dark"]) .pagehead,:root:not([data-theme="dark"]) h2.teamsec,:root:not([data-theme="dark"]) .fchips:not(:empty),:root:not([data-theme="dark"]) .mh{background:rgba(253,248,240,.86)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:8px 10px!important}
 :root:not([data-theme="dark"]) .view{padding-bottom:24px}
+/* Top bar in the same flow: frosted paper, gold line, the gold-star logo for everyone, one square button style */
+header.top{background:rgba(253,248,240,.90)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(168,133,79,.35)!important;box-shadow:none!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.top{background:rgba(14,35,38,.9)!important}}
+:root[data-theme="dark"] header.top{background:rgba(14,35,38,.9)!important}
+.top .appbar{background:transparent!important;border-bottom:0!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(168,133,79,.35)!important;box-shadow:none!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .top .appbar{background:rgba(14,35,38,.9)!important}}
+:root[data-theme="dark"] .top .appbar{background:rgba(14,35,38,.9)!important}
+@media (max-width:430px){body.visitor .top .mark,body:has(#vlogin-btn:not([hidden])) header .mark{display:block!important;width:34px!important;height:15px!important}}
+.abar-r{gap:8px!important;align-items:center}
+.abar-r .btn.find-btn,.abar-r .find-btn,.abar-r .iconbtn,.abar-r .vlogin{height:42px!important;min-height:42px!important;min-width:42px;border-radius:0!important;border:1px solid rgba(168,133,79,.6)!important;background:transparent!important;color:var(--primary)!important;box-shadow:none!important}
+.abar-r .find-btn .ic,.abar-r .iconbtn .ic{color:var(--accent-ink)!important}
+.abar-r .vlogin{padding:0 14px!important;font-weight:600!important}
+@media (max-width:430px){body.visitor .top .logo .wm b,body.visitor .top .logo b{font-size:20px!important}.abar-r{gap:6px!important}}
+.abar-r .acct{border-radius:50%!important;border:0!important;background:transparent!important;padding:0!important;min-height:0!important;box-shadow:0 0 0 2px #C9A46A!important}
+.abar-r .acct img{width:40px!important;height:40px!important;display:block}
+body.visitor .abar-r .acct{border-radius:0!important;box-shadow:none!important;background:var(--primary)!important;color:#fff!important;height:42px;padding:0 16px!important;border:1px solid var(--primary)!important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .abar-r .find-btn,:root:not([data-theme="light"]) .abar-r .iconbtn,:root:not([data-theme="light"]) .abar-r .vlogin{color:#F2ECE0!important}}
 /* The dark cards are the same painting under a teal wash, instead of city photos and flat dark colours */
 .thero{background:linear-gradient(100deg,rgba(29,78,82,.90) 0%,rgba(29,78,82,.68) 55%,rgba(29,78,82,.30) 100%),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#1D4E52!important}
 .fhero{background:linear-gradient(100deg,rgba(29,78,82,.90),rgba(29,78,82,.62) 60%,rgba(29,78,82,.28)),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#1D4E52!important}
