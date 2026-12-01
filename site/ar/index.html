@@ -164,7 +164,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 .js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}.js .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.slide{transition:opacity .3s}.hero .anim{animation:none!important}.js .reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}html.theming *{transition:none!important}.tt .ic{transition:none}}
 </style><style id="theme-wc">/* Theme: watercolour Peninsula — cream paper, deep teal, gold, elegant serif headings, square buttons */
-:root{--bg:#FBF9F4;--surface:#FFFFFF;--sunk:#F1ECE2;--fg:#173B3F;--muted:#5E6B6A;--line:#E2D8C6;--accent:#A07C45;--accent-ink:#8B6A35;--accent-soft:#F4EDE0;--primary:#173B3F;--primary-hover:#0F2C2F;--on-primary:#fff;--ring:rgba(23,59,63,.18);--appbar:rgba(251,249,244,.92);--mist:#E8EFEC;--gold:#A07C45;
+:root{--bg:#FCF6EE;--surface:#FFFDF8;--sunk:#F2EDE2;--fg:#1D4447;--muted:#5E6B6A;--line:#E4D9C3;--accent:#A8854F;--accent-ink:#8B6A35;--accent-soft:#F4EDE0;--primary:#1D4E52;--primary-hover:#163E41;--on-primary:#fff;--ring:rgba(23,59,63,.18);--appbar:rgba(252,246,238,.92);--mist:#E4F1EE;--gold:#A8854F;
   --display:"Cormorant Garamond","Times New Roman",serif;--caps:"Marcellus","Cormorant Garamond",serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E2326;--surface:#13302F;--sunk:#173A3A;--fg:#F2ECE0;--muted:#B5C0BC;--line:#2A4A49;--accent:#C9A46A;--accent-ink:#D8B87F;--accent-soft:#1E3A37;--primary:#C9A46A;--primary-hover:#D8B87F;--on-primary:#0E2326;--appbar:rgba(14,35,38,.9);--mist:#13302F;--gold:#C9A46A}}
 :root[data-theme="dark"]{--bg:#0E2326;--surface:#13302F;--sunk:#173A3A;--fg:#F2ECE0;--muted:#B5C0BC;--line:#2A4A49;--accent:#C9A46A;--accent-ink:#D8B87F;--accent-soft:#1E3A37;--primary:#C9A46A;--primary-hover:#D8B87F;--on-primary:#0E2326;--appbar:rgba(14,35,38,.9);--mist:#13302F;--gold:#C9A46A}
@@ -211,8 +211,23 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
 @media (max-width:560px){.top #tt{display:none!important}.right{gap:6px!important}.lpbtn{padding:0 8px!important;min-width:0!important}.lpbtn svg:first-child{display:none!important}.logo .wm small{display:none!important}.logo .wm b{font-size:23px!important}.top .bar{gap:8px}}
 @media (max-width:360px){.logo .mark{display:none!important}}
 @media (max-width:560px){.top .logo{min-width:0;flex:0 1 auto;overflow:hidden}.right .login{padding:8px 10px!important}html[dir=rtl] .logo .wm b{font-size:20px!important}}
+
+/* Watercolour flow: the colours of the Peninsula painting (paper, aqua water, soft gold) across the page */
+:root:not([data-theme="dark"]) body{background:var(--bg)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .hero,:root[data-theme="light"] .hero{}}
+:root:not([data-theme="dark"]) .hero{background:radial-gradient(1100px 420px at 78% 0%,rgba(180,221,223,.55),transparent 70%),radial-gradient(700px 360px at 8% 12%,rgba(200,228,229,.45),transparent 70%),var(--bg)!important}
+:root:not([data-theme="dark"]) .s.alt{background:linear-gradient(180deg,#E7F2EF 0%,#EFF6F2 55%,#F6F4EC 100%)!important}
+:root:not([data-theme="dark"]) .s:not(.alt){background:transparent}
+:root:not([data-theme="dark"]) .feat,:root:not([data-theme="dark"]) .place,:root:not([data-theme="dark"]) .bcard,:root:not([data-theme="dark"]) .mrow,:root:not([data-theme="dark"]) .ccard,:root:not([data-theme="dark"]) .hcard{background:rgba(255,253,248,.88)!important;border-color:#E4D9C3!important}
+:root:not([data-theme="dark"]) .fi{background:rgba(180,221,223,.35)!important;color:#1D4E52!important}
+:root:not([data-theme="dark"]) .kicker{color:#A8854F!important}
+/* The painting melts into the page instead of sitting in a frame */
+.wcart{border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important}
+.wcart img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);mask-composite:intersect}
+.wcsky img{-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%)}
 </style>
 <style id="ar-rtl">:root{--display:"Cairo","Montserrat",system-ui,sans-serif!important;--body:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif!important}html[dir=rtl] body{font-family:"IBM Plex Sans Arabic","Inter",system-ui,sans-serif;letter-spacing:0}html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3{letter-spacing:0;font-family:"Cairo","Montserrat",sans-serif}html[dir=rtl] .kick,html[dir=rtl] [class*=eyebrow]{letter-spacing:0}html[dir=rtl] .num,html[dir=rtl] a[href^="tel:"],html[dir=rtl] .langs,html[dir=rtl] .lpbtn{direction:ltr;unicode-bidi:isolate}</style>
+
 
 
 <style id="ux-css">/* Light/dark switch is for the team app, not for visitors */
@@ -237,9 +252,9 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
 .qs{display:flex;flex-direction:column;gap:8px;margin:4px 0 18px}
 .qrow{display:flex;flex-wrap:wrap;gap:6px}
 .qc{border:1px solid var(--line,#d9cfbf);background:var(--card,#fff);color:inherit;font:600 14px/1 inherit;padding:10px 14px;min-height:40px;cursor:pointer}
-.qc.on{background:#173B3F;border-color:#173B3F;color:#fff}
+.qc.on{background:var(--primary,#1D4E52);border-color:var(--primary,#1D4E52);color:#fff}
 .qreal{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;margin-top:2px}
-.qreal input{width:18px;height:18px;accent-color:#173B3F}
+.qreal input{width:18px;height:18px;accent-color:#1D4E52}
 .qnone{grid-column:1/-1;padding:24px;text-align:center;border:1px dashed var(--line,#d9cfbf)}
 /* Why Orla */
 .whyorla{padding-top:34px!important;padding-bottom:34px!important}
@@ -254,7 +269,7 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
 .smap{margin-top:22px}.smap iframe{width:100%;height:320px;border:0;filter:saturate(.85)}
 @media (max-width:720px){.smap iframe{height:240px}}
 /* Floating WhatsApp with the agent's face */
-#wafab{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;background:#173B3F;color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:40px;font:600 14px/1 inherit}
+#wafab{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;background:#1D4E52;color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.22);border-radius:40px;font:600 14px/1 inherit}
 #wafab img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #C9A46A}
 #wafab i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#25D366}
 #wafab svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}
@@ -413,6 +428,7 @@ footer{padding-bottom:84px}
 
 
 <script src="/wm.js" defer></script>
+
 <script id="ux-js">/* Client-friendly extras: quick search on the homes, "see the homes" on each building, a floating WhatsApp with the agent's face,
    a short "why Orla" strip, and the agent sign-up links in the footer. Texts in the page's language. */
 (function(){
