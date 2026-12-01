@@ -1239,6 +1239,18 @@ body.easy .ocard h3{font-size:19px;white-space:normal!important;overflow:visible
 
 /* Theme: watercolour Peninsula (same as the website): cream, deep teal, gold, serif headings, square buttons */
 :root{--primary:#1D4E52;--primary-hover:#163E41;--on-primary:#fff;--ring:rgba(29,78,82,.18);--r:4px;--gold:#A8854F;--aqua:#B4DDDF;--aqua-soft:#E4F1EE}
+/* The Peninsula painting is the backdrop of every screen: soft and faded behind the content, which sits on cream paper cards */
+:root:not([data-theme="dark"]) body::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(252,246,238,.78) 0%,rgba(252,246,238,.50) 45%,rgba(252,246,238,.28) 100%),url(/img/wc-peninsula.webp) center 75%/cover no-repeat}
+@media (max-width:700px){:root:not([data-theme="dark"]) body::after{background:linear-gradient(180deg,rgba(252,246,238,.80) 0%,rgba(252,246,238,.52) 50%,rgba(252,246,238,.30) 100%),url(/img/wc-peninsula-s.webp) 30% 80%/cover no-repeat}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body::after{content:none}}
+:root[data-theme="dark"] body::after{content:none}
+:root:not([data-theme="dark"]) .panel,:root:not([data-theme="dark"]) .card,:root:not([data-theme="dark"]) .ocard,:root:not([data-theme="dark"]) .lst,:root:not([data-theme="dark"]) .filters{background:rgba(255,253,248,.80)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(168,133,79,.28)!important}
+/* The dark cards are the same painting under a teal wash, instead of city photos and flat dark colours */
+.thero{background:linear-gradient(100deg,rgba(29,78,82,.90) 0%,rgba(29,78,82,.68) 55%,rgba(29,78,82,.30) 100%),url(/img/wc-peninsula.webp) center 60%/cover!important}
+.fhero{background:linear-gradient(100deg,rgba(29,78,82,.90),rgba(29,78,82,.62) 60%,rgba(29,78,82,.28)),url(/img/wc-peninsula.webp) center 60%/cover!important}
+.race{background:linear-gradient(165deg,rgba(29,78,82,.93),rgba(24,72,75,.86) 65%,rgba(29,78,82,.70)),url(/img/wc-peninsula.webp) center bottom/cover!important}
+.dhead{background:linear-gradient(120deg,rgba(29,78,82,.94),rgba(29,78,82,.75)),url(/img/wc-peninsula.webp) center 65%/cover!important}
+.mvcard,.sstar{background:linear-gradient(160deg,rgba(29,78,82,.95),rgba(24,72,75,.90)),url(/img/wc-peninsula-s.webp) center bottom/cover!important}
 /* Watercolour flow, as on the website: the painting's paper, aqua sky and water, soft gold */
 :root:not([data-theme="dark"]) body{background:radial-gradient(1200px 520px at 85% -120px,rgba(180,221,223,.50),transparent 70%),radial-gradient(900px 420px at -10% 0,rgba(200,228,229,.38),transparent 70%),var(--bg) fixed}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background:var(--bg)}}
@@ -1258,7 +1270,7 @@ h1,h2,h3,.pagehead h1{font-weight:600!important;letter-spacing:0!important}
 
 /* The watercolour of the Peninsula: welcome banner and sign-in screen */
 .shero .sh-img{object-position:center 40%}
-.shero .sh-shade{background:linear-gradient(180deg,rgba(14,35,38,.5) 0%,rgba(14,35,38,.62) 45%,rgba(14,35,38,.92) 100%)!important}.shero h2,.shero p,.shero .sh-eye{text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.shero .sh-shade{background:linear-gradient(180deg,rgba(29,78,82,.08) 0%,rgba(29,78,82,.42) 42%,rgba(29,78,82,.90) 100%)!important}.shero h2,.shero p,.shero .sh-eye{text-shadow:0 1px 12px rgba(0,0,0,.35)}
 .gate{background:linear-gradient(180deg,rgba(14,35,38,.55),rgba(14,35,38,.88)),url(/img/wc-peninsula.webp) center/cover no-repeat,#0E2326!important}
 
 /* Inside the iPhone app (App Store version): no "add to home screen" card */
