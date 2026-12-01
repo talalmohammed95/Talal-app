@@ -343,7 +343,7 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
   var M={"offer":{"p3-studio-410":"p3-studio","p3-studio-425-sale":"p3-canal-sunset","p3-studio-f6":"p3-studio-pool-view","p3-studio-69":"p3-studio","p3-studio-33":"p3-pooldeck","p3-1bed-674":"p3-living","p3-1bed-685-sale":"p3-skyline-night","p3-1bed-685-rent":"p3-bedroom","p3-2bed-945":"p3-aerial","p3-2bed-1011":"p3-living2","p3-2bed-925-rent":"p3-living2","p2-1bed-688":"p2-1bed-living","p2-studio-80":"p1-promenade","p4-1bed-553":"p4-kitchen","p4-1bed-861":"p4-1bed-view","p4-studio-100":"p4b-studio-room","p4-2bed-1453":"p4-living","p5-2bed-1307":"p5-living","p5-studio-120":"p5-sunset","p1-3bed-maid":"p1-waterfront"},"plan":["p3-1bed-674","p2-1bed-688"],"real":["p3-studio-f6","p4-studio-100","p2-1bed-688","p4-1bed-861"],"bld":{"1":"p1-waterfront","2":"p1-promenade","3":"p3-canal-sunset","4":"p4-plaza","5":"p5-sunset"}},T=["Studio","1 Schlafzimmer","2 Schlafzimmer","3 Schlafzimmer"],N=["","One","Two","Three","Four","Five"];
   function sh(n){return n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,"")+"M":Math.round(n/1e3)+"k"}
   function e(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  fetch("/api/public/top").then(function(r){return r.ok?r.json():null}).then(function(d){var t=d&&d.top;if(!t||!t.phone)return;var f=t.name.split(" ")[0],ph=t.phone.replace(/[^0-9]/g,"").replace(/^00/,"").replace(/^0(?=[1-9]\d{7,8}$)/,"971");
+  fetch("/api/public/top").then(function(r){return r.ok?r.json():null}).then(function(d){var t=d&&d.top;if(window.__ref)return;if(!t||!t.phone)return;var f=t.name.split(" ")[0],ph=t.phone.replace(/[^0-9]/g,"").replace(/^00/,"").replace(/^0(?=[1-9]\d{7,8}$)/,"971");
     var im=document.getElementById("tc-img");im.src="/img/agent-"+t.key+".webp";im.onerror=function(){im.onerror=null;im.src="/icon-192.png"};
     document.getElementById("tc-name").textContent=t.name;document.getElementById("tc-text").textContent=f+" hat gerade die meisten Wohnungen in der Peninsula bei uns ("+t.units+"). Sprechen Sie mit "+f+", um die besten Angebote zuerst zu sehen.";
     document.getElementById("tc-ph").textContent=t.phone;document.getElementById("tc-wa").href="https://wa.me/"+ph+"?text="+encodeURIComponent("Hallo "+f+", ich suche eine Wohnung in der Peninsula, Business Bay. Können Sie mir helfen?");
@@ -362,5 +362,22 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
 })();
 </script>
 <script src="/track.js" defer></script>
-</body>
+<script id="ref-js">
+/* The agent who shared this website: remembered on this device for 30 days; their photo, name, phone and WhatsApp
+   replace the general contacts on the page, and every link to the homes keeps them. */
+(function(){var k="";try{var q=new URLSearchParams(location.search).get("a");if(q&&/^[a-z0-9_-]{2,30}$/i.test(q)){k=q;localStorage.setItem("orla.ref",JSON.stringify({k:k,at:Date.now()}))}else{var r=JSON.parse(localStorage.getItem("orla.ref")||"null");if(r&&r.k&&Date.now()-r.at<30*864e5)k=r.k}}catch(e){}
+if(!k)return;window.__ref=k;
+function links(){document.querySelectorAll('a[href^="/app/"],a[href^="/places/"]').forEach(function(a){var h=a.getAttribute("href");if(/[?&]a=/.test(h))return;a.setAttribute("href",h+(h.indexOf("?")>=0?"&":"?")+"a="+encodeURIComponent(k))})}
+links();new MutationObserver(links).observe(document.documentElement,{childList:true,subtree:true});
+fetch("/api/public/settings").then(function(r){return r.ok?r.json():null}).then(function(d){var a=d&&d.settings&&d.settings.agents&&d.settings.agents[k];if(!a||!a.phone)return;
+  var f=String(a.name||"").split(" ")[0],wa=String(a.phone).replace(/[^0-9]/g,"").replace(/^00/,"").replace(/^0(?=[1-9]\d{7,8}$)/,"971"),tel=String(a.phone).replace(/[^0-9+]/g,"").replace(/^\+(?=0)/,""),msg='Hallo {f}, ich suche eine Wohnung in der Peninsula, Business Bay. Können Sie mir helfen?'.replace("{f}",f);
+  var waUrl="https://wa.me/"+wa+"?text="+encodeURIComponent(msg),img=a.photo||("/img/agent-"+k+".webp");
+  var tc=document.getElementById("topcard");if(tc){var im=document.getElementById("tc-img");if(im){im.src=img;im.onerror=function(){im.onerror=null;im.src="/icon-192.png"}}
+    var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v};set("tc-name",a.name);set("tc-text",'Ich schicke Ihnen zuerst die besten Wohnungen und organisiere Ihre Besichtigungen. Schreiben Sie mir auf WhatsApp.');set("tc-ph",a.phone);
+    var lbl=tc.querySelector(".kicker,.tc-lbl,.kick");if(lbl)lbl.textContent="★ "+'Ihr Peninsula-Spezialist';
+    var w=document.getElementById("tc-wa");if(w)w.href=waUrl;var c=document.getElementById("tc-call");if(c)c.href="tel:"+tel;tc.hidden=false}
+  var cc=document.querySelector(".ccard");if(cc){var b=cc.querySelector("b");if(b)b.textContent=a.name;var ph=cc.querySelector(".ph");if(ph)ph.textContent=a.phone;
+    cc.querySelectorAll('a[href^="https://wa.me/"]').forEach(function(x){x.href=waUrl});cc.querySelectorAll('a[href^="tel:"]').forEach(function(x){x.href="tel:"+tel})}
+  document.querySelectorAll('a[href^="https://wa.me/971501209933"]').forEach(function(x){x.href=waUrl})}).catch(function(){})})();
+</script></body>
 </html>

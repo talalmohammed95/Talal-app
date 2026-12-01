@@ -553,6 +553,8 @@ const routes = {
     const { rows: [prev] } = await q("select user_id, data from listings where id = $1", [id]);
     if (prev && prev.user_id !== c.user.id && c.user.role !== "admin") fail(403, "This listing belongs to another agent.");
     if (typeof data.phone === "string") data.phone = cleanPhone(data.phone);
+    // A unit is always listed under the agent who saves it; only the admin (or the CEO) can list it under someone else.
+    if (!seesAll(c.user)) { data.agent = c.user.agent_key || (prev && prev.data.agent) || ""; }
     // The owner's account is linked only by the invitation (team/invite), never by a save.
     if (prev && prev.data.ownerUserId) data.ownerUserId = prev.data.ownerUserId; else delete data.ownerUserId;
     // Price approval (see reviewFor). An agent can't approve their own price; changing the price asks again.
@@ -1633,7 +1635,10 @@ const routes = {
       offerId ? q("select count(*)::int as n, count(distinct vid)::int as people from visits where offer_id = $1", [offerId]) : Promise.resolve({ rows: [{ n: 0, people: 0 }] }),
       offerId ? q("select count(*)::int as n from leads where offer_id = $1", [offerId]) : Promise.resolve({ rows: [{ n: 0 }] }),
       q("select data from settings where id = 'app'")]);
-    const agents = (st && st.data && st.data.agents) || {}, a = agents[agentKey] || {};
+    const agents = (st && st.data && st.data.agents) || {};
+    // A buyer link shared by an agent shows that agent (the one who invited the client), not the listing agent.
+    if (t.buyer) { const ra = String(new URL(c.req.url, "http://localhost").searchParams.get("a") || ""); if (/^[a-z0-9_-]{2,30}$/i.test(ra) && agents[ra]) agentKey = ra; }
+    const a = agents[agentKey] || {};
     const num = x => Number(String(x ?? "").replace(/[^0-9.]/g, "")) || null;
     const deal = d.deal === "rent" ? "rent" : d.deal === "both" ? "both" : "sale";
     const photos = (Array.isArray(d.photos) && d.photos.length ? d.photos : (pub && pub.photos) || []).filter(p => p && /^\/(api\/media\?id=|img\/)/.test(String(p.u || p.k || ""))).slice(0, 30).map(p => ({ u: p.u || p.k, c: str(p.c, 80) }));

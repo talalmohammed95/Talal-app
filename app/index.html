@@ -1882,8 +1882,12 @@ const allFresh=()=>{const live=new Set(OFFERS.map(o=>o.id));
   const sh={};mine.concat(teamListings).forEach(m=>{if(m.sharedOffer)sh[m.sharedOffer]=m});
   const offers=OFFERS.map(o=>{const m=sh[o.id];return m?Object.assign({},o,{unit:m.unit||o.unit,owner:m.owner||o.owner,ownerPhone:m.phone||o.ownerPhone,plan:o.plan||m.plan,tour:o.tour||m.tour,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:o.photos,tower:o.tower||m.tower,listingId:m.id,priceReview:m.priceReview}):o});
   return offers.concat(mine.concat(teamListings).filter(m=>!(m.sharedOffer&&live.has(m.sharedOffer))).map(mineToOffer)).map(fillUnit).map(enrich)};
-const refKey=()=>{try{if(!(VISITOR||ROLE==="client"))return""}catch(e){return""}const k=ssGet("orla.ref");return k&&AGENTS[k]?k:""};
-const agentOf=o=>AGENTS[refKey()]||AGENTS[o.agent]||Object.values(AGENTS)[0]||{name:"Orla Properties",phone:""};
+function refGet(){let k=ssGet("orla.ref");if(!k){try{const r=JSON.parse(localStorage.getItem("orla.ref")||"null");if(r&&r.k&&Date.now()-r.at<30*864e5)k=r.k}catch(e){}}return k||""}
+function refSet(k){if(!/^[a-z0-9_-]{2,30}$/i.test(k||""))return;try{sessionStorage.setItem("orla.ref",k)}catch(e){}try{localStorage.setItem("orla.ref",JSON.stringify({k,at:Date.now()}))}catch(e){}}
+const refKey=()=>{try{if(!(VISITOR||ROLE==="client"))return""}catch(e){return""}const k=refGet();return k&&AGENTS[k]?k:""};
+// The agent shown with a home: the inviting agent for a visitor who came from an agent's link, otherwise the listing agent.
+// It always carries its key, so the photo, the name and the phone are of the same person.
+const agentOf=o=>{const r=refKey(),k=r||(o&&AGENTS[o.agent]?o.agent:"")||Object.keys(AGENTS)[0]||"";return AGENTS[k]?Object.assign({},AGENTS[k],{key:k}):{name:"Orla Properties",phone:"",key:""}};
 const dldLabel=()=>"DLD registration ("+(+(FEES.dld*100).toFixed(2))+"%)";
 const keyPrice=o=>o.deal==="rent"?o.rent:o.price;
 // A client sees one home per agent and type at its lowest price ("From AED X"); the agent shares the others.
@@ -1949,7 +1953,7 @@ function cardHTML(o,cur){const ph=photosOf(o)[0],x=o.x||{},a=agentOf(o),team=isT
       <p class="oc-loc">${esc([team&&o.unit&&fl?fl:"",extraTitle(o)].filter(Boolean).join(" · "))}</p>
       <div class="oc-specs">${specs.map(([i,t])=>`<span>${i}${esc(t)}</span>`).join("")}</div>
       <div class="oc-price"><b class="num">${fromW(o)?'<i>From</i> ':""}${price?aed(price):"Price on request"}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>
-      ${team||ocTags(o)?`<div class="oc-foot">${team?`<span class="oc-who"><img src="${esc(agentPhotoOf(o.agent,a.name))}" alt="">${esc(who)}</span>`:""}<span class="oc-tags">${ocTags(o)}</span></div>`:""}
+      ${team||ocTags(o)?`<div class="oc-foot">${team?`<span class="oc-who"><img src="${esc(agentPhotoOf(a.key,a.name))}" alt="">${esc(who)}</span>`:""}<span class="oc-tags">${ocTags(o)}</span></div>`:""}
     </div>
   </button>`;
 }
@@ -2439,7 +2443,7 @@ $("#m-photos").addEventListener("click",e=>{const b=e.target.closest("[data-mph]
 $("#m-up").addEventListener("change",async e=>{const f=[...e.target.files];e.target.value="";if(!f.length)return;if(!SRV){toast("Uploading needs the online version of the app");return}const st=$("#m-ph-note");
   for(const [n,x] of f.entries()){st.textContent=`Uploading ${n+1} of ${f.length}…`;try{const data=await shrink(x,1600),r=await api("admin/media",{mime:"image/jpeg",data});mPh.push({u:r.url,c:"",t:"p"});mPhDraw()}catch(err){toast(err.message||"A photo couldn't be uploaded")}}
   st.textContent=`${mPh.length} photo${mPh.length===1?"":"s"}. Tap Save listing to keep them.`});
-function resetMineForm(){mPh=[];vupShow("m","");setTimeout(mPhDraw,0);$("#mine-form").reset();mFillTypes(0,"");drawOnlineBoxes({});$("#m-id").value="";$("#m-save").textContent="Save listing";$("#m-cancel").hidden=true;try{$("#m-date").valueAsDate=new Date()}catch(e){}const k=myKey();if(k&&AGENTS[k])$("#m-agent").value=k}
+function resetMineForm(){mPh=[];vupShow("m","");setTimeout(mPhDraw,0);$("#mine-form").reset();mFillTypes(0,"");drawOnlineBoxes({});$("#m-id").value="";$("#m-save").textContent="Save listing";$("#m-cancel").hidden=true;try{$("#m-date").valueAsDate=new Date()}catch(e){}const k=myKey();if(k&&AGENTS[k])$("#m-agent").value=k;else if(!isAdmin&&!isCEO())$("#m-agent").value=""}
 $("#m-cancel").onclick=()=>{resetMineForm();muClose()};
 function muOpen(edit){const f=$("#mu-form");f.hidden=false;$(".mu-grid").classList.add("open");$("#mu-form-t").textContent=edit?"Edit unit":"New unit";setTimeout(()=>{f.scrollIntoView({block:"start"});window.scrollBy(0,-70);if(!edit){const u=$("#m-unit");if(u)u.focus()}},60)}
 function muClose(){const f=$("#mu-form");if(f)f.hidden=true;const g=$(".mu-grid");if(g)g.classList.remove("open")}
@@ -2479,7 +2483,7 @@ function teamSquaresHTML(){if(!perf||!perf.agents)return"";const g=perf.goal,s0=
 // The top achiever: first in the team ranking (online, then units), once they have a unit.
 let topPub=null;
 async function loadTop(){try{topPub=(await api("public/top")).top}catch(e){}}
-function topAgent(){if(!perf)return topPub?{key:topPub.key,name:topPub.name,phone:topPub.phone,listings:topPub.units,online:topPub.online}:null;const a=[...perf.agents].sort((x,y)=>y.online-x.online||y.listings-x.listings)[0];return a&&a.listings?a:null}
+function topAgent(){{const r=refKey();if(r){const a=AGENTS[r];return{key:r,name:a.name,phone:a.phone,listings:0,online:0,ref:true}}}if(!perf)return topPub?{key:topPub.key,name:topPub.name,phone:topPub.phone,listings:topPub.units,online:topPub.online}:null;const a=[...perf.agents].sort((x,y)=>y.online-x.online||y.listings-x.listings)[0];return a&&a.listings?a:null}
 const topStar=k=>{const t=topAgent();return t&&t.key===k?'<span class="topstar" title="Top achiever">★</span>':""};
 function welcomeTop(){const t=topAgent();if(!t||t.key!==myKey())return;try{if(sessionStorage.getItem("orla.topwelcome"))return;sessionStorage.setItem("orla.topwelcome","1")}catch(e){}
   setTimeout(()=>toast("★ You're #1 on the team, "+t.name.split(" ")[0]+"!"),900)}
@@ -3312,6 +3316,7 @@ async function enterServer(u){if(entering)return;entering=true;
 async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("loading");
   try{const cf=await api("auth/config");emailOn=!!cf.emailEnabled;BLOB_ON=!!cf.blob}catch(e){}
   const qs=new URLSearchParams(location.search),vt=qs.get("verify"),rt=qs.get("reset");
+  if(qs.get("a"))refSet(qs.get("a"));
   if(qs.get("own")){ownerPage(qs.get("own"));return}
   if(qs.get("media")){try{sessionStorage.setItem("orla.media",qs.get("media"))}catch(e){}history.replaceState(null,"",location.pathname)}
   if(qs.get("weekly")==="1"){try{sessionStorage.setItem("orla.weekly","1")}catch(e){}history.replaceState(null,"",location.pathname)}
@@ -3323,7 +3328,7 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   if(qs.get("find")==="1")try{sessionStorage.removeItem("orla.wiz")}catch(e){}
   if(as){const r=document.querySelector(`input[name="g-role"][value="${as==="team"?"agent":as==="agent"?"broker":as}"]`);if(r)r.checked=true}
   const home=qs.get("home"),find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}
-  if(/^[a-z0-9_-]{2,30}$/i.test(qs.get("a")||"")){try{sessionStorage.setItem("orla.ref",qs.get("a"))}catch(e){}}
+  
   {const dl=qs.get("deal"),ty=qs.get("type"),pm=qs.get("pmax");if(dl==="rent"||dl==="sale"){state.deal=dl;state.bld="";state.agent=""}if(/^[0-3]$/.test(ty||""))state.type=ty;if(/^\d{4,9}$/.test(pm||""))state.pmax=pm;if(dl||ty||pm){state.hide=true;try{syncFilters()}catch(e){}}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="best"}if(home||homes||guide||qs.get("a")||qs.get("deal"))history.replaceState(null,"",location.pathname);
   await enterServer();if((wantSignup||as)&&!uid){setAuthGate("signup");return}
   // From the public website: a home opens straight on its page; "Get 3 options" opens the questions.
@@ -3355,7 +3360,7 @@ const mediaRank=o=>hasRealPhotos(o)?0:o.video?1:2;
 function coverHTML(o,ph,small,alt){if(videoFirst(o))return `<video class="cvid" src="${esc(o.video)}#t=0.5" muted playsinline preload="metadata" aria-label="Video of this home"></video><span class="cvid-b">${ic("play")}Video</span>`;
   return ph?`<img loading="lazy" src="${esc(imgSrc(ph.k,small))}" alt="${esc(alt||"")}">`:""}
 const KIND={r:"Developer render",p:"Photo of this home",f:"Floor plan",b:"Building photo"};
-const agentImg=o=>{const a=agentOf(o),k=a.photo||MEDIA.agent[o.agent];return k?imgSrc(k):initialsAvatar(a.name)};
+const agentImg=o=>{const a=agentOf(o);return agentPhotoOf(a.key,a.name)};
 
 // Roles: admin and team see everything; brokers (other agencies) and clients get the simple showroom, without unit numbers.
 let ROLE="admin";
@@ -3402,7 +3407,7 @@ function lstHero(o,p){const m=mediaOf(o),ph=m.filter(x=>x.t!=="f"),pl=m.find(x=>
     <div class="lst-tiles">${tiles.map(([k,v,sub])=>`<div><span>${esc(k)}</span><b class="num">${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:""}</div>`).join("")}</div>
     ${o.hl?`<div class="lst-desc"><h4>Description</h4><p>${esc(o.hl)}</p></div>`:extraTitle(o)?`<div class="lst-desc"><h4>Description</h4><p>${esc(extraTitle(o))}</p></div>`:""}
     <div class="lst-am">${am.map(([t,i])=>`<span>${ic(i)}${esc(t)}</span>`).join("")}</div>
-    <div class="lst-ag"><img src="${esc(agentPhotoOf(o.agent,a.name))}" alt=""><div><b>${esc(a.name||"Orla Properties")}</b><span>Orla Properties · Verified</span></div>${a.phone?`<a class="btn" href="${esc(waTo(a.phone,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a>`:""}</div>
+    <div class="lst-ag"><img src="${esc(agentPhotoOf(a.key,a.name))}" alt=""><div><b>${esc(a.name||"Orla Properties")}</b><span>Orla Properties · Verified</span></div>${a.phone?`<a class="btn" href="${esc(waTo(a.phone,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a>`:""}</div>
   </div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lst-open]");if(!b)return;e.preventDefault();openLightbox(state.sel,+b.dataset.lstOpen)});
 function galleryHTML(o,cls=""){const m=mediaOf(o);if(!m.length)return"";const f=m[0];
@@ -3850,7 +3855,7 @@ $("#team").addEventListener("change",async e=>{const oc=e.target.closest("[data-
 
 /* ---------------- Viewings and full details go through the listing agent ---------------- */
 // The home's own link goes with every message about it, so the agent opens exactly that home (with its unit number, for them).
-const homeLink=o=>location.origin+"/app/?home="+encodeURIComponent(o.id);
+const homeLink=o=>location.origin+"/app/?home="+encodeURIComponent(o.id)+(isTeam()&&myKey()&&AGENTS[myKey()]?"&a="+encodeURIComponent(myKey()):"");
 function leadMsg(o,kind){return leadMsg0(o,kind)+"\n\n"+homeLink(o)}
 function leadMsg0(o,kind){const a=agentOf(o),f=String(a.name||"").split(" ")[0],what=bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+" ("+dealWord(o).toLowerCase()+", AED "+(o.deal==="rent"?fmt(o.rent)+" a year":fmt(o.price))+")",ref="Ref "+lstRef(o);
   if(ROLE==="broker")return kind==="viewing"?`Hello ${f}, I'm ${(meInfo&&meInfo.name)||"an agent"}${profile&&profile.company?" from "+profile.company:""}. I have a client for the ${what}. Can we book a viewing? ${ref}`:`Hello ${f}, I'm ${(meInfo&&meInfo.name)||"an agent"}${profile&&profile.company?" from "+profile.company:""}. Could you send me the floor plan, exact floor and availability of the ${what}? ${ref}`;
@@ -3877,7 +3882,7 @@ function bookOpen(id){const o=all().find(x=>x.id===id);if(!o)return;const a=agen
   const ph=(profile&&profile.phone)||"";
   el.querySelector(".pccard").innerHTML=`<button class="pcx" data-bk-close aria-label="Close">${ic("x")}</button>
     <h2>Book a viewing</h2><p class="lede">${unitNameHTML(o)} · ${esc(priceTxt(o))}</p>
-    <div class="bkagent"><img src="${esc(agentPhotoOf(o.agent,a.name))}" alt=""><span>With <b>${esc(a.name)}</b>, Orla Properties</span></div>
+    <div class="bkagent"><img src="${esc(agentPhotoOf(a.key,a.name))}" alt=""><span>With <b>${esc(a.name)}</b>, Orla Properties</span></div>
     <h4 class="mh">Which day?</h4><div class="bkrow">${days.map((d,i)=>`<button type="button" class="bkchip" data-bk-day="${d.v}" aria-pressed="${i===1}"><b>${d.t}</b><span>${d.n}</span></button>`).join("")}</div>
     <h4 class="mh">What time suits you?</h4><div class="bkrow slots">${BOOK_SLOTS.map(([k,t])=>`<button type="button" class="bkchip" data-bk-slot="${k}" aria-pressed="false"><b>${k}</b><span>${t}</span></button>`).join("")}</div>
     <div class="fgrid" style="margin-top:12px">${uid?"":`<div class="field wide"><label for="bk-name">Your name</label><input id="bk-name" autocomplete="name" placeholder="First and last name"></div>`}<div class="field wide"><label for="bk-phone">Your mobile (WhatsApp)</label><input id="bk-phone" inputmode="tel" autocomplete="tel" value="${esc(ph)}" placeholder="+971 50 123 4567"></div>
@@ -4049,7 +4054,7 @@ const soFloor=f=>{const m=String(f||"").match(/\d{1,2}/);if(!m||/low|mid|high|po
 let soState=null;
 function loadScriptOnce(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){const w=()=>window.html2canvas&&window.jspdf?ok():setTimeout(w,50);return w()}const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("The PDF maker couldn't load. Check your connection."));document.head.appendChild(s)})}
 async function soLibs(){await loadScriptOnce("/vendor/html2canvas-1.4.1.min.js");await loadScriptOnce("/vendor/jspdf-2.5.1.umd.min.js")}
-function soPage(o,opt){const x=o.x||{},a=AGENTS[opt.agent]||agentOf(o),photos=withAmen(o,photosOf(o)).map((p,i)=>[p,i]).sort((a,b)=>({p:0,b:1}[a[0].t]??2)-({p:0,b:1}[b[0].t]??2)||a[1]-b[1]).map(z=>z[0]),plan=opt.plan?planOf(o):null,sale=o.deal!=="rent";
+function soPage(o,opt){const x=o.x||{},a=opt.agent&&AGENTS[opt.agent]?Object.assign({},AGENTS[opt.agent],{key:opt.agent}):agentOf(o),photos=withAmen(o,photosOf(o)).map((p,i)=>[p,i]).sort((a,b)=>({p:0,b:1}[a[0].t]??2)-({p:0,b:1}[b[0].t]??2)||a[1]-b[1]).map(z=>z[0]),plan=opt.plan?planOf(o):null,sale=o.deal!=="rent";
   const row=(k,v)=>v?`<div class="so-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:"";
   const fl=opt.exactFloor?(known(o.floor)?String(o.floor):""):soFloor(o.floor);
   const details=row("Unit type",typeOf(o)+" apartment")+row("Size",o.size?fmt(o.size)+" sq ft ("+(o.size*0.092903).toFixed(1)+" m²)":"")+(o.balcony?row("Balcony",o.balcony+" sq ft"):"")
@@ -4074,7 +4079,7 @@ function soPage(o,opt){const x=o.x||{},a=AGENTS[opt.agent]||agentOf(o),photos=wi
       ${pics.length||plan?`<div class="so-pics">${pics.map(p=>fig(p.k,p.c||KIND[p.t])).join("")}${plan?fig(plan.k,"Floor plan","plan"):""}</div>`:""}
       <div class="so-bld"><h3>THE BUILDING</h3><p>${esc(TOWER[o.b])}</p><div class="so-chips">${AMEN[o.b].map(t=>`<span>${esc(t)}</span>`).join("")}</div></div>
       <div class="so-dist"><div><b>7 min</b><span>Dubai Mall / Burj Khalifa</span></div><div><b>7 min</b><span>Business Bay Metro</span></div><div><b>12 min</b><span>DIFC</span></div><div><b>16 min</b><span>DXB Airport</span></div></div>
-      <div class="so-agent"><div class="so-who"><img src="${esc(agentPhotoOf(opt.agent||o.agent,a.name))}" crossorigin="anonymous" alt=""><div><b>${esc(a.name)}</b><span>Orla Properties L.L.C</span><span>Licensed broker · BRN 41837</span></div></div>
+      <div class="so-agent"><div class="so-who"><img src="${esc(agentPhotoOf(a.key,a.name))}" crossorigin="anonymous" alt=""><div><b>${esc(a.name)}</b><span>Orla Properties L.L.C</span><span>Licensed broker · BRN 41837</span></div></div>
         <div class="so-call"><div><b>${esc(a.phone||"")}</b><span>Call or WhatsApp</span></div><img src="/img/qr-brn-41837.png" alt=""></div></div>
       <p class="so-note">${sale&&opt.invest?"*Mortgage at "+MORT.down*100+"% down, "+(MORT.rate*100).toFixed(1)+"%, "+MORT.years+" years. ":""}Images are developer renders for illustration${photos.slice(0,4).some(p=>p.t==="p")?", except photos of the home":""}${photos.slice(0,4).some(p=>p.t==="b")?(photos.slice(0,4).some(p=>p.t==="p")?" and":", except")+" photos of the building":""}. Market figures: DLD-registered deals, ${esc(MKT.asOf||"Aug–Nov 2026")}. Prices and availability subject to confirmation.</p>
     </div></div>`}
@@ -5303,7 +5308,7 @@ function ovSimilar(S,h,buyer){const card=x=>{const o={id:x.id,b:x.b,beds:x.beds,
     ${same.length?`<h3 class="ovsub">${esc(t.charAt(0).toUpperCase()+t.slice(1))}s in ${esc(BLD[h.b]||"your building")} · ${same.length}</h3>${!buyer&&avg&&me?`<p class="src">Their average asking ${h.deal==="rent"?"rent":"price"} is ${esc(aed(avg))}${h.deal==="rent"?" a year":""}; yours is ${esc(aed(me))}.</p>`:""}<div class="ovsims">${same.map(card).join("")}</div>`:""}
     ${oth.length?`<h3 class="ovsub">${esc(t.charAt(0).toUpperCase()+t.slice(1))}s in the other Peninsula buildings</h3><div class="ovsims">${oth.map(card).join("")}</div>`:""}
     <p class="src">Asking prices on our website today. Tap a home to see it.</p></section>`}
-async function ownerPage(tok){let R;try{R=await (await fetch("/api/public/owner-view?t="+encodeURIComponent(tok))).json()}catch(e){R={error:"Couldn't open the page. Check your connection."}}
+async function ownerPage(tok){let R;try{R=await (await fetch("/api/public/owner-view?t="+encodeURIComponent(tok)+(refGet()?"&a="+encodeURIComponent(refGet()):""))).json()}catch(e){R={error:"Couldn't open the page. Check your connection."}}
   document.querySelectorAll("#gate,.gate,[role=dialog]").forEach(x=>x.hidden=true);
   let el=$("#ownerv");if(!el){document.body.insertAdjacentHTML("beforeend",'<main id="ownerv"></main>');el=$("#ownerv")}document.body.classList.add("ownermode");
   if(!R||R.error||!R.home){el.innerHTML=`<div class="ovw"><h1>Peninsula · Orla Properties</h1><p class="lede">${esc((R&&R.error)||"This link isn't valid. Ask your agent for a new one.")}</p><a class="btn primary" href="/">See the Peninsula homes</a></div>`;return}
@@ -5349,7 +5354,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-shar
   el.querySelector(".mvcard").innerHTML=`<button class="pcx" data-sh-x aria-label="Close">${ic("x")}</button><p class="kick">Share</p><h2 id="sh-t" style="margin:2px 0 4px">${unitNameHTML(o)}</h2><p class="lede">No sign-in needed. Works now, even before every detail is filled.</p>
     <div class="shopt"><div><b>${ic("home")}For the owner</b><span>How we list their home: photos, floor plan, where it's listed, the listing progress and the interest so far.</span></div><div class="actions"><button class="btn primary sm" data-sh-go="owner">${ic("chat")}WhatsApp${phone?"":" (choose contact)"}</button><button class="btn sm" data-sh-copy="owner">${ic("copy")}Copy link</button><button class="btn sm ghost" data-sh-open="owner">${ic("eye")}Preview</button></div></div>
     <div class="shopt"><div><b>${ic("users")}For a buyer or tenant</b><span>The home's page as buyers see it: photos, price, facts and you. No unit number, no owner details.</span></div><div class="actions"><button class="btn primary sm" data-sh-go="buyer">${ic("chat")}WhatsApp</button><button class="btn sm" data-sh-copy="buyer">${ic("copy")}Copy link</button><button class="btn sm ghost" data-sh-open="buyer">${ic("eye")}Preview</button></div></div>`;
-  el.hidden=false;const cache={};const link=async f=>cache[f]||(cache[f]=(await api("team/owner-link",{kind,id,for:f})).url);
+  el.hidden=false;const cache={};const link=async f=>cache[f]||(cache[f]=(await api("team/owner-link",{kind,id,for:f})).url+(f==="buyer"&&myKey()&&AGENTS[myKey()]?"&a="+encodeURIComponent(myKey()):""));
   const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=`${(typeOf(o)||"home").toLowerCase()} in ${BLD[o.b]||"the Peninsula"}`;
   const msg=(f,u)=>f==="owner"?`${dayHi()}${o.owner?" "+greetOf(o.owner):""}, this is ${me} from Orla Properties. Here is your ${what}${o.unit?" (unit "+o.unit+")":""} as we present it to buyers, with the listing progress and the interest so far. No sign-in needed:\n\n${u}`:`${dayHi()}, this is ${me} from Orla Properties. Here is the ${what} I mentioned: photos, price and details. No sign-in needed:\n\n${u}\n\nShall I arrange a viewing?`;
   el.querySelector(".mvcard").onclick=async ev=>{const g=ev.target.closest("[data-sh-go],[data-sh-copy],[data-sh-open]");if(!g)return;const f=g.dataset.shGo||g.dataset.shCopy||g.dataset.shOpen;g.disabled=true;
@@ -5467,7 +5472,7 @@ async function monthImage(){const M=await api("team/month-stats"),A=all(),live=n
   const span=`${d0.getUTCDate()} – ${d1.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})}`;
   // Only figures above zero are shown, in this order, at most 6.
   const T=[[M.homeViews,"views of our homes"],[M.people,"people visited our website"],[M.viewings,"viewings booked"],[M.added,"new homes listed"],[M.live,"homes on the market"],[real,"homes with real photos"],[vids,"homes with video"],[M.deals,"homes sold or rented"],[M.countries,"countries our visitors came from"],[M.clients,"new clients registered"]].filter(x=>x[0]>0).slice(0,6);
-  const RP=L.filter(o=>hasRealPhotos(o)).flatMap(o=>photosOf(o).filter(p=>p.t==="p")),cover=RP.find(p=>/view|pool|balcony|burj/i.test(p.c||""))||RP[0]||{k:"p3-canal-sunset"};
+  const RP=L.filter(o=>hasRealPhotos(o)&&(!myKey()||o.agent===myKey())).flatMap(o=>photosOf(o).filter(p=>p.t==="p")),cover=RP.find(p=>/view|pool|balcony|burj/i.test(p.c||""))||RP[0]||{k:"wc-peninsula"};
   const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=imgSrc(cover.k)});
   try{await document.fonts.load("700 40px \"Cormorant Garamond\"");await document.fonts.load("600 20px Inter")}catch(e){}
@@ -5515,7 +5520,7 @@ function cvWrap(x,t,X,Y,maxW,lh){const words=String(t).split(" ");let line="",y=
 async function cvFonts(){try{await document.fonts.load("700 40px \"Cormorant Garamond\"");await document.fonts.load("600 20px Inter")}catch(e){}}
 function wkRange(S){const f=d=>new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});return f(S.start)+" – "+f(S.end)}
 // A real photo of one of our homes for the background (a view, a pool or a balcony first).
-function wkBg(i){const RP=all().filter(o=>hasRealPhotos(o)).flatMap(o=>withAmen(o,photosOf(o)).filter(p=>p.t==="p"||p.t==="b")),V=RP.filter(p=>/view|pool|balcony|burj|canal/i.test(p.c||""));const L=V.length?V:RP;return L.length?L[i%L.length].k:"p3-canal-sunset"}
+function wkBg(i,key){const own=all().filter(o=>o.agent===key&&hasRealPhotos(o)),RP=(own.length?own:[]).concat([]).filter(o=>hasRealPhotos(o)).flatMap(o=>withAmen(o,photosOf(o)).filter(p=>p.t==="p"||p.t==="b")),V=RP.filter(p=>/view|pool|balcony|burj|canal/i.test(p.c||""));const L=V.length?V:RP;return L.length?L[i%L.length].k:"wc-peninsula"}
 // The agent's best real number last week, as the post's headline.
 function wkPick(a,S){const first=firstName(a.name),tot=S.agents.reduce((m,x)=>Math.max(m,x.total),0),most=a.total>0&&a.total===tot&&S.agents.filter(x=>x.total===tot).length===1;
   if(a.deals>0)return{head:a.deals===1?"A home sold or rented last week":`${a.deals} homes sold or rented last week`,n:a.deals,lab:a.deals===1?"deal closed last week":"deals closed last week"};
@@ -5525,7 +5530,7 @@ function wkPick(a,S){const first=firstName(a.name),tot=S.agents.reduce((m,x)=>Ma
   if(a.total>=3)return{head:`${a.total} Peninsula homes ready to view`,n:a.total,lab:"homes listed with "+first};
   return{head:"Let’s find your home in the Peninsula",n:null,lab:""}}
 async function wkAgentPost(a,S,i){await cvFonts();const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="top";
-  const [bg,me,...others]=await Promise.all([cvImg(imgSrc(wkBg(i))),cvImg(agentPhotoOf(a.key,a.name)),...S.agents.filter(o=>o.key!==a.key).map(o=>cvImg(agentPhotoOf(o.key,o.name)))]);
+  const [bg,me,...others]=await Promise.all([cvImg(imgSrc(wkBg(i,a.key))),cvImg(agentPhotoOf(a.key,a.name)),...S.agents.filter(o=>o.key!==a.key).map(o=>cvImg(agentPhotoOf(o.key,o.name)))]);
   const pick=wkPick(a,S),first=firstName(a.name),teamN=S.agents.reduce((n,o)=>n+o.total,0);
   x.fillStyle="#0E2326";x.fillRect(0,0,W,H);cvCover(x,bg,0,0,W,620);
   let g=x.createLinearGradient(0,0,0,620);g.addColorStop(0,"rgba(14,35,38,.7)");g.addColorStop(.35,"rgba(14,35,38,.1)");g.addColorStop(.7,"rgba(14,35,38,.55)");g.addColorStop(1,"#0E2326");x.fillStyle=g;x.fillRect(0,0,W,621);
@@ -5677,7 +5682,7 @@ function vidPick(audio){for(const t of[...(audio?["video/mp4;codecs=avc1.42E01E,
 async function makeUnitVideo(o,onp,ac,style){await cvFonts();const W=720,H=1280,FPS=30,FADE=0.4,MAXS=15; // videos are 15 seconds at most
   const ph=withAmen(o,photosOf(o)).filter(x=>x.t!=="f"),items=[...ph.filter(x=>x.t==="p"),...ph.filter(x=>x.t==="b"),...ph.filter(x=>x.t!=="p"&&x.t!=="b")].slice(0,5);
   const imgs=(await Promise.all(items.map(x=>cvImg(imgSrc(x.k))))).filter(Boolean);if(!imgs.length)throw new Error("This unit has no photos yet");
-  const a=agentOf(o),me=AGENTS[myKey()]||a,face=await cvImg(agentPhotoOf(AGENTS[myKey()]?myKey():o.agent,me.name));
+  const a=agentOf(o),me=AGENTS[myKey()]||a,face=await cvImg(agentPhotoOf(AGENTS[myKey()]?myKey():a.key,me.name));
   const rent=o.deal==="rent"||rentFirst(o),price=rent?aed(o.rent)+" / year":aed(o.price),band=o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]:"";
   const name=(BLD[o.b]||"The Peninsula"),type=+o.beds===0?"Studio":typeOf(o),facts=[o.size?fmt(o.size)+" sq ft":"",known(o.view)?shortView(o.view)+" view":"",band,/furnish/i.test(o.furn||"")?"Furnished":""].filter(Boolean);
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.textBaseline="top";
