@@ -714,7 +714,7 @@ table.utable .pr{color:var(--accent-ink);font-weight:700;white-space:nowrap}
 .so-top{height:52px;background:#A8854F;display:flex;align-items:center;justify-content:space-between;padding:0 36px;flex:none}
 .so-top span{font-size:13px;font-weight:700;letter-spacing:3px;color:#1D4E52}.so-top em{font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:2px;color:#fff;background:#1D4E52;padding:7px 13px;border-radius:4px}
 .so-for{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 36px;background:#FCF6EE;font-size:14px;color:#1D4E52;flex:none}.so-for b{font-weight:800}.so-for span{font-size:11.5px;color:#5E6B6A}
-.so-hero{width:794px;height:198px;object-fit:cover;display:block;flex:none}
+.so-hero{width:794px;height:198px;object-fit:cover;display:block;flex:none}.so-heroW{position:relative;flex:none}.so-tag{position:absolute;left:36px;bottom:12px;background:rgba(29,78,82,.88);color:#fff;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px}.so-tag.r{background:rgba(253,248,240,.92);color:#86683A}
 .so-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 36px 14px}
 .so-title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}.so-k{font-size:11px;font-weight:700;letter-spacing:2px;color:#4F5E5C}
 .so-title h1{margin:2px 0 0;font-size:28px;font-weight:800;line-height:1.05;color:#1D4E52}.so-title p{margin:3px 0 0;font-size:12.5px;color:#4F5E5C}
@@ -4111,6 +4111,10 @@ const soFloor=f=>{const m=String(f||"").match(/\d{1,2}/);if(!m||/low|mid|high|po
 let soState=null;
 function loadScriptOnce(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`)){const w=()=>window.html2canvas&&window.jspdf?ok():setTimeout(w,50);return w()}const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("The PDF maker couldn't load. Check your connection."));document.head.appendChild(s)})}
 async function soLibs(){await loadScriptOnce("/vendor/html2canvas-1.4.1.min.js");await loadScriptOnce("/vendor/jspdf-2.5.1.umd.min.js")}
+// The sales offer says what the pictures are: real photos of the home (or the building), or developer renders.
+function soPhotoNote(used){used=used.filter(Boolean);const P=used.some(p=>p.t==="p"),B=used.some(p=>p.t==="b"),R=used.some(p=>p.t==="r");
+  const real=P&&B?"the home and the building":P?"the home":"the building";
+  if(!R&&(P||B))return `Photos: real photos of ${real}.`;if(R&&!P&&!B)return "Images: developer renders for illustration.";if(R)return `Real photos of ${real}; the other images are developer renders for illustration.`;return ""}
 function soPage(o,opt){const x=o.x||{},a=opt.agent&&AGENTS[opt.agent]?Object.assign({},AGENTS[opt.agent],{key:opt.agent}):agentOf(o),photos=withAmen(o,photosOf(o)).map((p,i)=>[p,i]).sort((a,b)=>({p:0,b:1}[a[0].t]??2)-({p:0,b:1}[b[0].t]??2)||a[1]-b[1]).map(z=>z[0]),plan=opt.plan?planOf(o):null,sale=o.deal!=="rent";
   const row=(k,v)=>v?`<div class="so-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`:"";
   const fl=opt.exactFloor?(known(o.floor)?String(o.floor):""):soFloor(o.floor);
@@ -4127,7 +4131,7 @@ function soPage(o,opt){const x=o.x||{},a=opt.agent&&AGENTS[opt.agent]?Object.ass
   return `<div class="so-page">
     <div class="so-top"><span>${esc(BLDFULL[o.b].toUpperCase())} · BUSINESS BAY</span><em>${o.deal==="rent"?"FOR RENT":o.deal==="both"?"FOR SALE OR RENT":"FOR SALE"}</em></div>
     ${opt.client?`<div class="so-for"><span class="pf">Prepared for <b>${esc(opt.client)}</b></span><span>${esc(date)} · Ref ${esc(o.id.toUpperCase())}</span></div>`:`<div class="so-for"><span>${esc(date)} · Ref ${esc(o.id.toUpperCase())}</span></div>`}
-    <img class="so-hero" src="${esc(imgSrc(photos[0].k))}" crossorigin="anonymous" alt="">
+    <div class="so-heroW"><img class="so-hero" src="${esc(imgSrc(photos[0].k))}" crossorigin="anonymous" alt=""><span class="so-tag${photos[0].t==="r"?" r":""}">${photos[0].t==="r"?"Developer render":"Real photo"}</span></div>
     <div class="so-body">
       <div class="so-title"><div><span class="so-k">${esc(o.hlTitle||"SPECIAL "+(o.deal==="rent"?"RENTAL":"SALE")+" OFFER")}</span><h1>${unitNameHTML(o,false)}</h1><p>${esc(o.title)}</p></div>
         <div class="so-price"><b>${esc(sale?aed(o.price):aed(o.rent))}</b><span>${sale?(o.size?"AED "+fmt(o.price/o.size)+" / sq ft":""):"per year"}${o.deal==="both"?" · or rent "+esc(aed(o.rent))+" / yr":""}</span></div></div>
@@ -4138,7 +4142,7 @@ function soPage(o,opt){const x=o.x||{},a=opt.agent&&AGENTS[opt.agent]?Object.ass
       <div class="so-dist"><div><b>7 min</b><span>Dubai Mall / Burj Khalifa</span></div><div><b>7 min</b><span>Business Bay Metro</span></div><div><b>12 min</b><span>DIFC</span></div><div><b>16 min</b><span>DXB Airport</span></div></div>
       <div class="so-agent"><div class="so-who"><img src="${esc(agentPhotoOf(a.key,a.name))}" crossorigin="anonymous" alt=""><div><b>${esc(a.name)}</b><span>Orla Properties L.L.C</span><span>Licensed broker · BRN 41837</span></div></div>
         <div class="so-call"><div><b>${esc(a.phone||"")}</b><span>Call or WhatsApp</span></div><img src="/img/qr-brn-41837.png" alt=""></div></div>
-      <p class="so-note">${sale&&opt.invest?"*Mortgage at "+MORT.down*100+"% down, "+(MORT.rate*100).toFixed(1)+"%, "+MORT.years+" years. ":""}Images are developer renders for illustration${photos.slice(0,4).some(p=>p.t==="p")?", except photos of the home":""}${photos.slice(0,4).some(p=>p.t==="b")?(photos.slice(0,4).some(p=>p.t==="p")?" and":", except")+" photos of the building":""}. Market figures: DLD-registered deals, ${esc(MKT.asOf||"Aug–Nov 2026")}. Prices and availability subject to confirmation.</p>
+      <p class="so-note">${sale&&opt.invest?"*Mortgage at "+MORT.down*100+"% down, "+(MORT.rate*100).toFixed(1)+"%, "+MORT.years+" years. ":""}${soPhotoNote([photos[0]].concat(pics))} Market figures: DLD-registered deals, ${esc(MKT.asOf||"Aug–Nov 2026")}. Prices and availability subject to confirmation.</p>
     </div></div>`}
 let SO_EXTRA=[];const soAll=()=>all().concat(SO_EXTRA.map(enrich));
 function openSalesOffer(ids,client){ids=ids.filter(id=>soAll().some(o=>o.id===id));if(!ids.length){toast("Nothing to put in the offer");return}
