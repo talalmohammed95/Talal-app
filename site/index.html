@@ -347,7 +347,7 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
   function sh(n){return n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,"")+"M":Math.round(n/1e3)+"k"}
   function e(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   fetch("/api/public/top").then(function(r){return r.ok?r.json():null}).then(function(d){var t=d&&d.top;if(window.__ref)return;if(!t||!t.phone)return;var f=t.name.split(" ")[0],ph=t.phone.replace(/[^0-9]/g,"").replace(/^00/,"").replace(/^0(?=[1-9]\d{7,8}$)/,"971");
-    var im=document.getElementById("tc-img");im.src="/img/agent-"+t.key+".webp";im.onerror=function(){im.onerror=null;im.src="/icon-192.png"};
+    var im=document.getElementById("tc-img");im.src="/img/agent-"+t.key+".webp?v=2";im.onerror=function(){im.onerror=null;im.src="/icon-192.png"};
     document.getElementById("tc-name").textContent=t.name;document.getElementById("tc-text").textContent=f+" has the most homes in the Peninsula with us right now ("+t.units+"). Talk to "+f+" to see the best options first.";
     document.getElementById("tc-ph").textContent=t.phone;document.getElementById("tc-wa").href="https://wa.me/"+ph+"?text="+encodeURIComponent("Hello "+f+", I'm looking for a home at the Peninsula, Business Bay. Can you help me?");
     document.getElementById("tc-call").href="tel:"+String(t.phone||"").replace(/[^0-9+]/g,"");document.getElementById("topcard").hidden=false}).catch(function(){});
@@ -374,7 +374,7 @@ function links(){document.querySelectorAll('a[href^="/app/"],a[href^="/places/"]
 links();new MutationObserver(links).observe(document.documentElement,{childList:true,subtree:true});
 fetch("/api/public/settings").then(function(r){return r.ok?r.json():null}).then(function(d){var a=d&&d.settings&&d.settings.agents&&d.settings.agents[k];if(!a||!a.phone)return;
   var f=String(a.name||"").split(" ")[0],wa=String(a.phone).replace(/[^0-9]/g,"").replace(/^00/,"").replace(/^0(?=[1-9]\d{7,8}$)/,"971"),tel=String(a.phone).replace(/[^0-9+]/g,"").replace(/^\+(?=0)/,""),msg="Hello {f}, I'm looking for a home at the Peninsula, Business Bay. Can you help me?".replace("{f}",f);
-  var waUrl="https://wa.me/"+wa+"?text="+encodeURIComponent(msg),img=a.photo||("/img/agent-"+k+".webp");
+  var waUrl="https://wa.me/"+wa+"?text="+encodeURIComponent(msg),img=a.photo||("/img/agent-"+k+".webp?v=2");
   var tc=document.getElementById("topcard");if(tc){var im=document.getElementById("tc-img");if(im){im.src=img;im.onerror=function(){im.onerror=null;im.src="/icon-192.png"}}
     var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v};set("tc-name",a.name);set("tc-text","I'll send you the best homes first and arrange your viewings. Message me on WhatsApp.");set("tc-ph",a.phone);
     var lbl=tc.querySelector(".kicker,.tc-lbl,.kick");if(lbl)lbl.textContent="★ "+'Your Peninsula specialist';
