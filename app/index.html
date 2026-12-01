@@ -2260,7 +2260,7 @@ function renderDetail(){
       ${(isAdmin||isCEO())&&o.priceReview&&o.priceReview.status==="pending"?reviewTop(o):""}
       ${isTeam()&&o.priceReview?reviewBox(o):""}
       ${isTeam()?unitClientsHTML(o):""}
-      ${isTeam()?`<div class="qbar">${mediaKey(o)?`<button class="btn primary" data-media="${esc(mediaKey(o))}">${ic("plus")}${hasRealPhotos(o)?"Photos: add or change":"Add photos & video"}</button>`:""}${(o.mine||o.listingId)&&SRV?`<button class="btn" data-qa="edit" data-id="${esc(o.listingId||o.id)}">${ic("pen")}Edit listing</button>`:""}<button class="btn primary" data-mkvid="${esc(o.id)}">${ic("play")}Make a video</button><button class="btn" data-log-view="${esc(o.listingId||o.id)}">${ic("eye")}Log a viewing</button><button class="btn" data-qa="dl" data-id="${esc(o.id)}">${ic("download")}Download ${photosOf(o).length>1?"all "+photosOf(o).length+" photos":"photo"}</button>${o.video?`<a class="btn" href="${esc(/^\/api\//.test(o.video)?o.video+"&download=1":o.video)}" download>${ic("download")}Download the video</a>`:""}${shareable(o)?`<button class="btn" data-share-unit="${o.listingId||o.mine?"listing":"offer"}" data-id="${esc(o.listingId||o.id)}">${ic("share")}Share</button>`:""}</div>`:""}
+      ${isTeam()?`<div class="qbar">${mediaKey(o)?`<button class="btn primary" data-media="${esc(mediaKey(o))}">${ic("plus")}${hasRealPhotos(o)?"Photos: add or change":"Add photos & video"}</button>`:""}${(o.mine||o.listingId)&&SRV?`<button class="btn" data-qa="edit" data-id="${esc(o.listingId||o.id)}">${ic("pen")}Edit listing</button>`:""}<button class="btn primary" data-mkvid="${esc(o.id)}">${ic("play")}Make a video</button><button class="btn" data-log-view="${esc(o.listingId||o.id)}">${ic("eye")}Log a viewing</button><button class="btn" data-qa="dl" data-id="${esc(o.id)}">${ic("download")}Download ${photosOf(o).length>1?"all "+photosOf(o).length+" photos":"photo"}</button>${o.video?`<button type="button" class="btn" data-vdl="${esc(o.video)}">${ic("download")}Download the video</button>`:""}${shareable(o)?`<button class="btn" data-share-unit="${o.listingId||o.mine?"listing":"offer"}" data-id="${esc(o.listingId||o.id)}">${ic("share")}Share</button>`:""}</div>`:""}
       ${isTeam()?planBlock((()=>{const p=planOf(o);return p&&p.t==="f"?{u:imgSrc(p.k),c:p.c,type:p.c.replace(/^Floor plan · /,"").split(" · ")[0],mark:p.mark}:null})(),o.unit,o.id):""}
       ${tourCard(o)}
       ${sunCard(o)}
@@ -4013,6 +4013,7 @@ const docName=d=>String(d.title).replace(/[^\w\s.-]+/g,"").trim().replace(/\s+/g
 // Photos to the phone: one share sheet with every photo ("Save images" on iPhone), or downloads one by one on a computer.
 async function toJpeg(blob){if(blob.type==="image/jpeg")return blob;try{const bm=await createImageBitmap(blob),c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);
   return await new Promise(ok=>c.toBlob(b=>ok(b||blob),"image/jpeg",.9))}catch(e){return blob}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vdl]");if(!b)return;e.preventDefault();const o=all().find(x=>x.id===state.sel);if(window.orlaSaveVideo)orlaSaveVideo(b.dataset.vdl,o?photoBase(o)+"-video":"");else toast("Try again in a moment")});
 // The Orla logo goes on every photo that is saved or downloaded (wm.js, shared with the website).
 {const w=document.createElement("script");w.src="/wm.js";w.async=true;document.head.appendChild(w)}
 async function savePhotos(items,base){if(!items.length){toast("No photos to download");return}toast(`Preparing ${items.length} photo${items.length>1?"s":""}…`);
@@ -5487,7 +5488,7 @@ function mediaSheet(key,first){const h=mediaFind(key);if(!h){toast("This home is
   el.querySelector(".mvcard").onclick=async ev=>{const rm=ev.target.closest("[data-med-rm]"),rv=ev.target.closest("[data-med-rmv]"),dl=ev.target.closest("[data-med-dl]"),cv=ev.target.closest("[data-med-cov]");
     if(cv){const i=+cv.dataset.medCov;photos.unshift(photos.splice(i,1)[0]);try{await mediaSave(mediaFind(key)||h,photos,video);draw("Cover changed")}catch(x){toast(x.message)}return}
     if(rm||rv){if(rm)photos.splice(+rm.dataset.medRm,1);else video="";try{await mediaSave(mediaFind(key)||h,photos,video);draw("Saved")}catch(x){toast(x.message)}return}
-    if(dl){const items=photos.map((p,i)=>({u:p.u,name:`photo-${i+1}.jpg`}));try{if(items.length)await savePhotos(photoItems(Object.assign({},h.o,{photos})),photoBase(h.o))}catch(x){}if(video){const a=document.createElement("a");a.href=video+"&download=1";a.download="video.mp4";document.body.appendChild(a);a.click();a.remove()}}}}
+    if(dl){const items=photos.map((p,i)=>({u:p.u,name:`photo-${i+1}.jpg`}));try{if(items.length)await savePhotos(photoItems(Object.assign({},h.o,{photos})),photoBase(h.o))}catch(x){}if(video){if(window.orlaSaveVideo)orlaSaveVideo(video,photoBase(h.o)+"-video");else toast("Try again in a moment")}}}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-media]");if(!b)return;e.preventDefault();mediaSheet(b.dataset.media)});
 document.addEventListener("change",e=>{const f=e.target.closest("[data-med-quick]");if(!f||!f.files.length)return;const files=[...f.files];f.value="";mediaSheet(f.dataset.medQuick,files)});
 // The link from WhatsApp: open the home's Photos & video once the agent is signed in.
@@ -5740,6 +5741,8 @@ async function makeUnitVideo(o,onp,ac,style){await cvFonts();const W=720,H=1280,
     cvCircle(x,face,W/2,H/2-170,110,6);x.textAlign="center";x.fillStyle="#fff";x.font=cvF(800,44,"d");x.fillText(firstName(me.name||"Orla Properties"),W/2,H/2-30);
     x.fillStyle="#B8935A";x.font=cvF(800,40,"d");x.fillText(ph0(me.phone||""),W/2,H/2+34);x.fillStyle="#E4EBE8";x.font=cvF(500,26,"b");x.fillText("Call or WhatsApp for a viewing",W/2,H/2+96);
     x.fillStyle="#B9C6C2";x.font=cvF(600,24,"b");x.fillText("www.peninsulastars.com",W/2,H-120);x.textAlign="left";x.globalAlpha=1}
+  // The Orla logo in the corner of every frame.
+  {let wmL=null;try{wmL=window.orlaLogo?await orlaLogo():null}catch(e){}if(wmL){const F0=frame,cw=92,ch=cw*wmL.height/wmL.width;frame=t=>{F0(t);x.save();x.globalAlpha=.92;x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=8;x.drawImage(wmL,W-cw-34,H-ch-34,cw,ch);x.restore()}}}
   frame(0);if(adest)music=song?vidSong(ac,adest,total+0.3,ac.currentTime+0.05,song.buf,song.start):(style==="calm"?vidMusic:vidHouse)(ac,adest,total+0.3,ac.currentTime+0.05);rec.start(500);const t0=performance.now();
   await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;if(t>=total){frame(total-0.001);res();return}frame(t);if(onp)onp(t/total);setTimeout(tick,1000/FPS)};tick()});
   await new Promise(r=>setTimeout(r,150));const done=new Promise(r=>rec.onstop=r);rec.stop();await done;st.getTracks().forEach(t=>t.stop());
