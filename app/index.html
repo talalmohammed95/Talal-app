@@ -4013,8 +4013,10 @@ const docName=d=>String(d.title).replace(/[^\w\s.-]+/g,"").trim().replace(/\s+/g
 // Photos to the phone: one share sheet with every photo ("Save images" on iPhone), or downloads one by one on a computer.
 async function toJpeg(blob){if(blob.type==="image/jpeg")return blob;try{const bm=await createImageBitmap(blob),c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0);
   return await new Promise(ok=>c.toBlob(b=>ok(b||blob),"image/jpeg",.9))}catch(e){return blob}}
+// The Orla logo goes on every photo that is saved or downloaded (wm.js, shared with the website).
+{const w=document.createElement("script");w.src="/wm.js";w.async=true;document.head.appendChild(w)}
 async function savePhotos(items,base){if(!items.length){toast("No photos to download");return}toast(`Preparing ${items.length} photo${items.length>1?"s":""}…`);
-  const files=[];for(const [i,it] of items.entries()){try{const r=await fetch(it.u,{credentials:"same-origin"});if(!r.ok)continue;const b=await toJpeg(await r.blob());files.push(new File([b],`${base}-${i+1}.jpg`,{type:"image/jpeg"}))}catch(e){}}
+  const files=[];for(const [i,it] of items.entries()){try{const r=await fetch(it.u,{credentials:"same-origin"});if(!r.ok)continue;const raw=await r.blob();const b=window.orlaStamp?await orlaStamp(raw).catch(()=>toJpeg(raw)):await toJpeg(raw);files.push(new File([b],`${base}-${i+1}.jpg`,{type:"image/jpeg"}))}catch(e){}}
   if(!files.length){toast("The photos couldn't be loaded. Check your connection.");return}
   if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:base.replace(/-/g," ")});return}catch(e){if(e.name==="AbortError")return}}
   for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();await new Promise(r=>setTimeout(r,350));URL.revokeObjectURL(a.href);a.remove()}
