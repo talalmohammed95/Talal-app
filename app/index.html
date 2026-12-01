@@ -1277,6 +1277,12 @@ body.visitor .abar-r .acct{border-radius:0!important;box-shadow:none!important;b
 @media (max-width:600px){.pagehead{flex-wrap:wrap}.pagehead .ph-add{width:100%;justify-content:center;margin-left:0}}
 .belowsec{background:rgba(255,253,248,.86)!important;border:1px solid rgba(168,133,79,.28)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .c3thumb img{object-fit:cover;object-position:60% 60%}
+body.ext [data-c3d]{display:none!important}
+.sh-worth{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 18px}
+.sh-worth>div{border:1px solid rgba(232,201,142,.55);background:rgba(14,35,38,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:9px 14px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.sh-worth b{font:600 22px/1.15 var(--display);color:#E8C98E}
+.sh-worth span{font-size:12px;color:#E4EBE8}
+@media (max-width:700px){.sh-worth{gap:6px}.sh-worth>div{flex:1 1 40%;padding:7px 10px}.sh-worth b{font-size:18px}.sh-worth span{font-size:11px}}
 /* Bottom menu bar in the same flow: frosted paper, gold line, square selected tab with a gold mark */
 .bnav{background:rgba(253,248,240,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(168,133,79,.38)!important;box-shadow:0 -6px 20px rgba(29,78,82,.06)!important}
 .bnav .tab,.bnav .bn-more{border-radius:0!important;color:#4F6664!important;position:relative;font-weight:600!important;letter-spacing:.01em}
@@ -2208,12 +2214,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tour-go]")
 // (the same formulas as Sun & views) casting real shadows. Heights are approximate. three.js loads only when it's opened.
 const C3V="/vendor/three-0.170.0/";let C3=null;const C3S={m:new Date(Date.now()+4*3600e3).getUTCMonth(),h:16,mi:0,cat:"all"};
 const C3CAT=[["all","Everything","globe"],["food","Cafés & dining","chat"],["shops","Shops & services","bag"],["sports","Sports","target"],["parks","Parks & walks","tree"],["around","Getting around","pin"]];
-function c3dCard(){return `<div class="panel c3card"><button type="button" class="c3thumb" data-c3d aria-label="Explore the Peninsula in 3D"><img loading="lazy" src="/img/wc-peninsula-s.webp" alt=""><span>${ic("building")}Explore in 3D</span></button>
+function c3dCard(){if(ROLE==="broker")return"";return `<div class="panel c3card"><button type="button" class="c3thumb" data-c3d aria-label="Explore the Peninsula in 3D"><img loading="lazy" src="/img/wc-peninsula-s.webp" alt=""><span>${ic("building")}Explore in 3D</span></button>
   <div><h3>${ic("globe")}Your guide to the Peninsula</h3><p class="lede">Explore the whole community in 3D: where the shops, cafés, courts, parks and the canal promenade are, and how the sun moves through the day.</p>
     <div class="c3cats">${C3CAT.slice(1).map(([k,t,i])=>`<button type="button" class="chip" data-c3d data-c3-cat="${k}">${ic(i)}${esc(t)}</button>`).join("")}</div>
     <div class="actions"><button type="button" class="btn primary" data-c3d>${ic("building")}Open the 3D guide</button><button type="button" class="btn" data-c3d data-c3-gmap>${ic("pin")}Google Maps around us</button></div></div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-c3d]");if(b){e.preventDefault();C3S.cat=b.dataset.c3Cat||"all";c3dOpen().then(()=>{if(b.hasAttribute("data-c3-gmap"))c3dMap("cafe");else c3dModel()})}});
-async function c3dOpen(){let el=$("#c3d");
+async function c3dOpen(){if(ROLE==="broker"){toast("The 3D guide is for Orla clients");return}let el=$("#c3d");
   if(!el){const mn=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     document.body.insertAdjacentHTML("beforeend",`<div id="c3d" role="dialog" aria-modal="true" aria-labelledby="c3d-t"><div class="c3bar"><b id="c3d-t">The Peninsula</b><div class="c3views" role="group" aria-label="View"><button type="button" data-c3-view="3d" aria-pressed="true">${ic("building")}3D guide</button><button type="button" data-c3-view="map" aria-pressed="false">${ic("pin")}Google Maps</button></div><span class="c3hint">Drag to turn · pinch to zoom</span><button class="pcx" data-c3-x aria-label="Close">${ic("x")}</button></div>
       <div class="c3stage"><canvas></canvas><div class="c3labels"></div><div class="c3filter" role="group" aria-label="Show">${C3CAT.map(([k,t,i])=>`<button type="button" class="chip" data-c3-f="${k}">${ic(i)}${esc(t)}</button>`).join("")}<button type="button" class="chip c3guidebtn" data-c3-guide>${ic("list")}Guide</button></div>
@@ -3160,7 +3166,7 @@ const ic=(n,cls="")=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="tr
 const PAGES={acts:["share","Activities","Guides and links to send to your clients, by WhatsApp"],appr:["shield","Approvals","Prices above the market, waiting for your decision"],dash:["home","Dashboard",""],offers:["building","Offers","Browse, filter, compare and present every unit"],analysis:["chart","Analysis","How your offers compare with each other and the market"],
   reports:["file","Reports","Portfolio report and Excel-ready downloads"],shortlist:["star","Shortlist","Offers you've starred, ready to present or send"],clients:["users","Clients","Buyers, investors and tenants you're working with"],
   calc:["calc","Deal calculator","Purchase costs, yield, resale return and mortgage"],market:["trend","Market data","Registered sales and rents in the Peninsula"],docs:["folder","Brochures & plans","Brochures, floor plans, price lists and photos for every building. Open, download or share them on WhatsApp."],team:["target","Team performance","Our goal: 15 listings each, online on every platform, by the end of the year. Only the Orla team sees this."],visitors:["eye","Users and visitors","Who uses the app (Orla agents, external agents, clients) and who visits the website each day: where they come from and what they look at."],review:["tasks","Agent review","Each agent's performance, how they register their units, and the tasks you give them. Only the admin and the CEO see this page."],train:["spark","AI training","Teach the AI assistant: rules to follow, knowledge from experience, and quick questions for the team. The CEO and the admin can edit; the whole team benefits."],chat:["chat2","Team chat","The Orla team and the CEO, in one place. Only the team sees it."],assist:["spark","AI assistant","Type a client's phone number or a unit number: see the person and the unit, make a sales offer, and get the listing written for Bayut and Property Finder."],mine:["list","My units","Your own units with the owners' details. Only you and the admin can see them."],admin:["shield","Admin","Users, offers, market data, fees and agents"]};
-function setPageHead(v){const p=PAGES[v]||PAGES.dash,h=new Date().getHours(),first=hello();
+function setPageHead(v){document.body.classList.toggle("ext",ROLE==="broker");const p=PAGES[v]||PAGES.dash,h=new Date().getHours(),first=hello();
   const sub=v==="dash"?(first?`Good ${h<12?"morning":h<18?"afternoon":"evening"}, ${first}. Here's your portfolio today.`:"Your portfolio at a glance"):p[2];
   const add=v==="offers"&&SRV&&isTeam()&&!isCEO()?`<button type="button" class="btn primary ph-add" data-add-unit>${ic("plus")}<span>Add a new unit<small>Create a listing</small></span></button>`:"";
   $("#pagehead").innerHTML=`<div class="phi">${ic(p[0])}</div><div class="ph-t"><h1>${esc(p[1])}</h1><p>${esc(sub)}</p></div>${add}`}
@@ -3633,6 +3639,8 @@ function renderShowroom(){const A=all().filter(o=>!isDone(o)),first=hello();
     <div class="sh-in"><span class="sh-eye">${ic("pin")}Business Bay · Dubai Canal</span>
       <h2>${first?"Welcome, "+esc(first)+".":"Welcome to the Peninsula."}<br><em>${A.length} homes</em> on the water.</h2>
       <p>${broker?"Browse every home we can offer your clients, with photos, floor plans and full costs. Unit numbers are shared by the listing agent when you book a viewing.":"Five waterfront buildings by Select Group, seven minutes from Downtown Dubai. Tell us what you need and we'll pick three homes for you."}</p>
+      ${broker?"":(()=>{const L=A.filter(o=>!isDone(o)),sv=L.filter(o=>(o.deal==="sale"||o.deal==="both")&&+o.price>0).reduce((t,o)=>t+(+o.price),0),rv=L.filter(o=>(o.deal==="rent"||o.deal==="both")&&+o.rent>0).reduce((t,o)=>t+(+o.rent),0),m=v=>v>=1e9?(v/1e9).toFixed(2)+"B":v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1e3)+"k";
+        return sv||rv?`<div class="sh-worth">${sv?`<div><b>AED ${m(sv)}</b><span>worth of homes for sale</span></div>`:""}${rv?`<div><b>AED ${m(rv)}</b><span>of homes for rent, per year</span></div>`:""}<div><b>${L.length}</b><span>homes available now</span></div></div>`:""})()}
       <div class="sh-cta"><button class="btn primary big" data-find>${ic("star")}${broker?"Find 3 options for a client":"Find my home in 4 questions"}</button><button class="btn big ghost" data-goto="offers">${ic("building")}See all homes</button></div></div>
   </section>
   ${topAgentCard(broker)}
