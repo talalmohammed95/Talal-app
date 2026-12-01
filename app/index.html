@@ -3339,7 +3339,7 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
 
 /* ---------------- Photos, floor plans and who is signed in ---------------- */
 const IMGMAP=CFG.imgMap||null,IMGDIR=String(CFG.img||"/img").replace(/\/+$/,"");
-function imgSrc(k,small){if(!k)return"";if(/^(https?:|data:|blob:|\/api\/|\/img\/plans\/)/.test(k))return small&&/peninsula-master-plan\.webp$/.test(k)?k.replace(".webp","-s.webp"):k;if(IMGMAP)return IMGMAP[k+(small?"-s":"")]||IMGMAP[k]||"";return IMGDIR+"/"+k+(small?"-s":"")+".webp"}
+function imgSrc(k,small){if(!k)return"";if(/^\/img\/u\d{3,5}-[a-z-]+\.webp$/.test(k))return small?k.replace(/\.webp$/,"-s.webp"):k;if(/^(https?:|data:|blob:|\/api\/|\/img\/plans\/)/.test(k))return small&&/peninsula-master-plan\.webp$/.test(k)?k.replace(".webp","-s.webp"):k;if(IMGMAP)return IMGMAP[k+(small?"-s":"")]||IMGMAP[k]||"";return IMGDIR+"/"+k+(small?"-s":"")+".webp"}
 const toItem=a=>({k:a[0],c:a[1],t:a[2]});
 /* Building amenity videos (real footage), shown on a home when it has no video of its own. */
 const BLD_VIDEO={3:{u:"/video/p3-amenities.mp4",c:"Pool & gym video"}};

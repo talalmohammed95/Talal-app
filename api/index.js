@@ -365,7 +365,7 @@ async function shareListing(listingId, email) {
     hl: str(d.shareNote, 500), video: VIDEO_URL_RE.test(String(d.video || "")) ? d.video : undefined, teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent"
   };
   // The agent's own photos (uploaded in My units) go with the shared offer.
-  const ph = Array.isArray(d.photos) ? d.photos.filter(p => p && /^\/api\/media\?id=[A-Za-z0-9-]{1,64}$/.test(String(p.u || ""))).slice(0, 30).map(p => ({ u: p.u, c: str(p.c, 80), t: "p" })) : [];
+  const ph = Array.isArray(d.photos) ? d.photos.filter(p => p && /^(\/api\/media\?id=[A-Za-z0-9-]{1,64}|\/img\/u\d{3,5}-[a-z-]{2,30}\.webp)$/.test(String(p.u || ""))).slice(0, 30).map(p => ({ u: p.u, c: str(p.c, 80), t: "p" })) : [];
   if (ph.length) offer.photos = ph;
   if (d.priceReview && d.priceReview.status !== "approved") { offer.teamOnly = true; offer.pricePending = true; } else offer.pricePending = undefined;
   const { rows: [prev] } = await q("select data from offers where id = $1", [d.sharedOffer]);
