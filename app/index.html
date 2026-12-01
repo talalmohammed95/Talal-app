@@ -648,8 +648,8 @@ table.utable .pr{color:var(--accent-ink);font-weight:700;white-space:nowrap}
 @media (max-width:1240px){.tabs .tab .ic{display:inline-block}}
 .thero{position:relative;border-radius:24px;overflow:hidden;color:#fff;background:linear-gradient(100deg,rgba(10,30,32,.88) 0%,rgba(10,30,32,.6) 55%,rgba(10,30,32,.25) 100%),var(--rb) center/cover;padding:clamp(20px,3.5vw,36px);animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
 .thero .kick{color:#D8B87F}.thero h2{margin:4px 0 18px;font:800 clamp(24px,3.4vw,38px)/1.1 var(--display);letter-spacing:-.01em}
-.th-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:720px;margin-bottom:20px}
-@media (max-width:640px){.th-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.th-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:900px;margin-bottom:20px}
+@media (max-width:640px){.th-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.th-stats>:nth-child(5):last-child{grid-column:1/-1}}
 .th-stats div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .th-stats b{display:block;font:800 26px var(--display)}.th-stats b small{font-size:15px;opacity:.75}.th-stats span{font-size:12.5px;color:rgba(255,255,255,.8)}
 .th-cta{display:flex;gap:10px;flex-wrap:wrap}.th-cta .btn.big{width:auto;padding:12px 18px;border-radius:14px}
@@ -1264,6 +1264,7 @@ header.top{background:rgba(253,248,240,.90)!important;-webkit-backdrop-filter:bl
 .abar-r .acct img{width:40px!important;height:40px!important;display:block}
 body.visitor .abar-r .acct{border-radius:0!important;box-shadow:none!important;background:var(--primary)!important;color:#fff!important;height:42px;padding:0 16px!important;border:1px solid var(--primary)!important}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .abar-r .find-btn,:root:not([data-theme="light"]) .abar-r .iconbtn,:root:not([data-theme="light"]) .abar-r .vlogin{color:#F2ECE0!important}}
+@media (min-width:861px) and (max-width:1180px){.tabs .tab{padding-left:7px!important;padding-right:7px!important;font-size:13.5px!important;gap:5px!important}.tabs .tab .ic{width:17px;height:17px}.tabs{gap:0!important;min-width:0}}
 /* Bottom menu bar in the same flow: frosted paper, gold line, square selected tab with a gold mark */
 .bnav{background:rgba(253,248,240,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(168,133,79,.38)!important;box-shadow:0 -6px 20px rgba(29,78,82,.06)!important}
 .bnav .tab,.bnav .bn-more{border-radius:0!important;color:#4F6664!important;position:relative;font-weight:600!important;letter-spacing:.01em}
@@ -1951,7 +1952,10 @@ let clients=store.get("orla.clients",[]);
 const STATUS=["Available","Reserved","Under offer","Sold","Rented"];
 const isDone=o=>o.avail==="Sold"||o.avail==="Rented";
 /* Home: what the inventory is worth today. Admin and CEO see the whole team and each agent; an agent sees their own and the team total. */
-function worthHTML(){if(!isTeam())return"";const L=all().filter(o=>!isDone(o)),mk=myKey(),boss=isAdmin||isCEO();
+// One figure for everyone in the team: the value of all available homes for sale (shown next to "days left").
+function invWorthStat(stat){if(!isTeam())return"";const v=all().filter(o=>!isDone(o)&&(o.deal==="sale"||o.deal==="both")&&+o.price>0).reduce((a,o)=>a+(+o.price),0);if(!v)return"";
+  return stat(v>=1e9?(v/1e9).toFixed(2)+"<small>B</small>":(v/1e6).toFixed(1)+"<small>M</small>","inventory worth (AED)")}
+function worthHTML(){if(!isTeam()||!(isAdmin||isCEO()))return"";const L=all().filter(o=>!isDone(o)),mk=myKey(),boss=isAdmin||isCEO();
   const sum=l=>{const sale=l.filter(o=>(o.deal==="sale"||o.deal==="both")&&+o.price>0),rent=l.filter(o=>(o.deal==="rent"||o.deal==="both")&&+o.rent>0);
     return{n:l.length,sale:sale.reduce((a,o)=>a+(+o.price),0),ns:sale.length,rent:rent.reduce((a,o)=>a+(+o.rent),0),nr:rent.length}};
   const T=sum(L),M=mk?sum(L.filter(o=>o.agent===mk)):null;if(!T.n)return"";
@@ -2660,7 +2664,7 @@ function teamHero(){const h=new Date().getHours(),first=hello(),k=myKey();
     <p class="kick">Good ${h<12?"morning":h<18?"afternoon":"evening"}${first?", "+esc(first):""}${isTop?' <span class="topstar">★</span>':""}</p>
     <h2>${isTop?"You're the team's top achiever. Well done!":"Here's your day at the Peninsula."}</h2>
     ${top&&!isTop?`<p class="th-top"><span class="topstar">★</span> Top achiever: <b>${esc(top.name.split(" ")[0])}</b> with ${top.listings} unit${top.listings===1?"":"s"}${top.online?" · "+top.online+" online":""}</p>`:""}
-    <div class="th-stats">${stat(units,"your units")}${stat((me?me.online:0)+"<small>/"+g.target+"</small>","online, team goal")}${rank?stat("#"+rank,"team ranking"):""}${stat(days,"days left")}</div>
+    <div class="th-stats">${stat(units,"your units")}${stat((me?me.online:0)+"<small>/"+g.target+"</small>","online, team goal")}${rank?stat("#"+rank,"team ranking"):""}${stat(days,"days left")}${invWorthStat(stat)}</div>
     <div class="th-cta"><button class="btn primary big" data-find>${ic("star")}New client request</button><button class="btn big ghost aicta" data-goto="assist">${ic("spark")}AI assistant</button><button class="btn big ghost" data-invite>${ic("users")}Invite a client</button><button class="btn big ghost" data-goto="docs">${ic("folder")}Brochures &amp; plans</button></div></div></section>`}
 function renderMyListings(){const k=myKey();const l=OFFERS.filter(o=>k&&AGENTS[k]&&o.agent===k&&(o.teamUnit||o.fromListing)).concat(SRV?mine.map(mineToOffer):[]).map(enrich).sort((a,b)=>a.b-b.b||a.beds-b.beds);if(!l.length)return"";
   const withOwner=l.filter(o=>o.ownerPhone).length;
@@ -4646,7 +4650,7 @@ function ceoHome(){const h=new Date().getHours(),first=hello(),g=perf?perf.goal:
   return `<section class="thero" style="--rb:url('${imgSrc("p1-promenade-night")}')"><div class="th-in">
     <div class="ceohead"><img src="${CEO_IMG}" alt=""><div><p class="kick">Good ${h<12?"morning":h<18?"afternoon":"evening"}${first?", "+esc(first):""}</p><h2>Here's the Orla team today.</h2></div></div>
     ${top?`<p class="th-top"><span class="topstar">★</span> Top achiever: <b>${esc(top.name.split(" ")[0])}</b> with ${top.listings} unit${top.listings===1?"":"s"}${top.online?" · "+top.online+" online":""}</p>`:""}
-    <div class="th-stats">${stat(sum("listings"),"team units")}${stat(sum("online")+"<small>/"+goal+"</small>","online, team goal")}${stat(L.reduce((t,x)=>t+x.week,0),"client requests this week")}${stat(days,"days left")}</div>
+    <div class="th-stats">${stat(sum("listings"),"team units")}${stat(sum("online")+"<small>/"+goal+"</small>","online, team goal")}${stat(L.reduce((t,x)=>t+x.week,0),"client requests this week")}${stat(days,"days left")}${invWorthStat(stat)}</div>
     <div class="th-cta"><button class="btn primary big" data-weekly>${ic("file")}Weekly summary</button><button class="btn big ghost" data-goto="team">${ic("target")}Team performance</button><button class="btn big ghost" data-goto="chat">${ic("chat2")}Team chat</button><button class="btn big ghost" data-goto="assist">${ic("spark")}AI assistant</button><button class="btn big ghost" data-goto="train">${ic("spark")}Train the AI</button><button class="btn big ghost" data-goto="offers">${ic("building")}All offers</button></div></div></section>${leadsHTML()}
   ${weeklyPanel()}${visitorsPanel()}<div class="panel"><h2>The team</h2><p class="lede">Tap an agent to see their units, how they're registered, and their tasks. Units, platforms, client requests (last 30 days) and clients invited to the website, per agent. Goal: ${g.target} listings each online on ${esc(g.platforms.map(p=>p.n).join(" and "))} by ${esc(new Date(g.deadline+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"}))}.</p>
     <div class="tablewrap"><table class="ceotab"><tr><th>Agent</th><th>Units</th><th>Online</th><th>Partly</th><th>Off market</th><th>Requests</th><th>Invited</th><th>Pace</th><th>Goal</th></tr>${ag.map(a=>{const l=lead(a.key),v=inv(a),pc=Math.min(100,Math.round(a.online/g.target*100));
