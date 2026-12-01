@@ -1076,7 +1076,7 @@ body.ownermode>*:not(#ownerv):not(script):not(style){display:none!important}#own
 @media (max-width:600px){
   .pagehead{margin:4px 0 12px;gap:10px}.pagehead .phi{width:40px;height:40px;border-radius:12px}.pagehead .phi .ic{width:20px;height:20px}.pagehead p{display:none}.pagehead h1{font-size:24px}
   .fhstats{display:none}.fhin{padding:14px;gap:8px}.fhnote{font-size:13px}
-  .lst-tiles b{font-size:clamp(14px,3.9vw,18px);line-height:1.2;white-space:nowrap}.lst-tiles div{padding:9px 11px}
+  .lst-tiles b{font-size:clamp(14px,3.9vw,18px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.lst-tiles div{padding:9px 11px}
   .th-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.th-cta .btn.big,.th-cta .btn{width:100%;justify-content:center;padding:12px 10px;font-size:14px;white-space:normal;text-align:center;line-height:1.2}
   .btn{min-height:44px}.btn.sm{min-height:38px}
   .panel{padding:16px}
@@ -1288,7 +1288,7 @@ html.native .a2ban,html.native #a2hs{display:none!important}
       <button class="btn primary big" type="submit" id="gate-go">Continue</button>
     </form>
     <div class="glinks" id="g-links"></div>
-    <p class="src">Orla Properties L.L.C · Licensed broker · BRN 41837</p>
+    <p class="src">Orla Properties L.L.C · Licensed broker · BRN 41837 · <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a></p>
   </div>
 </div>
 
@@ -1305,7 +1305,7 @@ html.native .a2ban,html.native #a2hs{display:none!important}
     <div class="mhead"><span class="userchip" id="userchip"></span></div>
     <div class="mlabel">Appearance</div>
     <div class="themeseg" id="themeseg" role="group" aria-label="Theme"><button data-theme="auto" aria-pressed="true">Auto</button><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></div>
-    <a class="mitem" href="/" id="menu-site"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Peninsula website</a>
+    <a class="mitem" href="/" id="menu-site"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>Peninsula website</a><a class="mitem" href="/privacy/" target="_blank" rel="noopener"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Privacy policy</a>
     <button class="mitem" id="lock"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock this device</button>
     <button class="mitem" id="signout" hidden><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
   </div>

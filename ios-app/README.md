@@ -57,15 +57,16 @@ For the Orla Properties team: manage listings, clients, viewings and weekly perf
 
 **Privacy:** the app collects contact info (name, email, phone) when people create an account or book a
 viewing, used only to contact them about homes; no tracking, no advertising.
-Privacy policy URL: add one at www.peninsulastars.com/privacy (ask Claude to create the page).
+Privacy policy URL: **https://www.peninsulastars.com/privacy/**
 
 **Review notes for Apple:** give a demo agent account (email and password) so the reviewer can see the team
 features: listings, clients, photos and video uploads, viewing requests.
 
 ## Screenshots Apple needs
 
-6.9" iPhone (1320 × 2868) and 13" iPad (2064 × 2752): 3 to 5 each. Take them on the phone (Home, Homes,
-a home page, Find my home) or ask Claude to make them.
+Ready in `store-screenshots/`: 5 for the 6.9" iPhone (1320 × 2868) and 5 for the 13" iPad (2064 × 2752), in this order:
+welcome, homes (real photos first), a home page, Find my home, and the team race. Drag them into App Store Connect in that order.
+Retake them once your real homes are back, so they show your current listings.
 
 ## Good to know
 
