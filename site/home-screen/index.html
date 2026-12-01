@@ -7,8 +7,8 @@
 <meta name="description" content="How to add the Peninsula Offers app to your iPhone or Android home screen in 20 seconds.">
 <meta property="og:title" content="Put Peninsula on your home screen">
 <meta property="og:description" content="One tap to open it, like an app. It takes 20 seconds.">
-<meta property="og:image" content="/img/home-screen-guide.jpg">
-<meta name="theme-color" content="#1C1A18">
+<meta property="og:image" content="/img/home-screen-guide.jpg?v=2">
+<meta name="theme-color" content="#1D4E52">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
@@ -30,6 +30,29 @@ h1{font:800 clamp(24px,6vw,34px)/1.15 system-ui,-apple-system,"Segoe UI",sans-se
 .pic{width:100%;height:auto;border-radius:18px;display:block;border:1px solid var(--line)}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Marcellus&display=swap">
+<style id="wc-flow">/* Same flow as the website: the Peninsula watercolour palette (paper, aqua, soft gold, teal), serif headings, square buttons */
+:root{--bg:#FCF6EE;--fg:#1D4447;--muted:#5E6B6A;--card:#FFFDF8;--line:#E4D9C3;--accent:#A8854F;--ink:#86683A;--soft:#E4F1EE;--dark:#1D4E52;--onDark:#FCF6EE}
+@media (prefers-color-scheme:dark){:root{--bg:#0E2326;--fg:#F2ECE0;--muted:#B5C0BC;--card:#13302F;--line:#2A4A49;--accent:#C9A46A;--ink:#D8B87F;--soft:#173A3A;--dark:#13302F;--onDark:#F2ECE0}}
+body{background:radial-gradient(1000px 420px at 85% -80px,rgba(180,221,223,.5),transparent 70%),var(--bg)!important;color:var(--fg)!important}
+@media (prefers-color-scheme:dark){body{background:var(--bg)!important}}
+h1,h2,h3,.top h3,.agent .n{font-family:"Cormorant Garamond","Times New Roman",serif!important;font-weight:600!important;letter-spacing:0!important}
+h2{text-transform:none!important;font-size:22px!important}
+.ey,.agent .k{font-family:"Marcellus","Cormorant Garamond",serif!important;font-weight:400!important;letter-spacing:.2em!important;color:var(--accent)!important}
+header{background:linear-gradient(rgba(29,78,82,.55),rgba(29,78,82,.78)),url(/img/wc-peninsula-s.webp) center/cover!important;color:#fff!important}
+header .lead{color:#EAF2EF!important}
+.top{background:var(--dark)!important}
+.num{background:var(--accent)!important;color:#fff!important;font-family:"Marcellus",serif!important}
+.agent,.pl,.steps,.route{border-radius:2px!important}
+.agent img{border-color:var(--accent)!important}
+.wa,.go,.cta,.btn,.go.or{border-radius:0!important}
+.wa,.go.or,.cta,.btn.primary{background:var(--dark)!important;color:#fff!important}
+.go{background:transparent!important;color:var(--dark)!important;border:1px solid var(--dark)!important}
+@media (prefers-color-scheme:dark){.go{color:var(--fg)!important;border-color:var(--fg)!important}.wa,.go.or,.cta,.btn.primary{background:var(--accent)!important;color:#0E2326!important}}
+.chip{border-radius:2px!important;background:var(--soft)!important;color:var(--fg)!important}
+.route{background:var(--soft)!important}
+.pic{border-radius:2px!important}
+</style>
 </head>
 <body>
 <main>
@@ -37,7 +60,7 @@ h1{font:800 clamp(24px,6vw,34px)/1.15 system-ui,-apple-system,"Segoe UI",sans-se
   <div class="steps" id="ios" hidden><h2>On your iPhone</h2><ol><li>Tap <b>Open Peninsula</b> below. It opens in Safari.</li><li>Tap <b>Share</b> (the square with an arrow). On newer iPhones, tap <b>•••</b> first.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
   <div class="steps" id="android" hidden><h2>On your Android phone</h2><ol><li>Tap <b>Install Peninsula</b> below, if you see it. Or tap <b>Open Peninsula</b>.</li><li>In Chrome, tap <b>⋮</b> at the top right.</li><li>Tap <b>Add to home screen</b> (or <b>Install app</b>), then <b>Install</b>.</li></ol></div>
   <div class="actions"><button class="btn primary" id="install" hidden>Install Peninsula</button><a class="btn primary" id="open" href="/app/">Open Peninsula</a></div>
-  <img class="pic" src="/img/home-screen-guide.jpg" width="1080" height="2279" alt="Steps with pictures. iPhone, in Safari: tap Share, then Add to Home Screen, then Add. Android, in Chrome: tap the three-dot menu, then Add to home screen or Install app, then Install.">
+  <img class="pic" src="/img/home-screen-guide.jpg?v=2" width="1080" height="2279" alt="Steps with pictures. iPhone, in Safari: tap Share, then Add to Home Screen, then Add. Android, in Chrome: tap the three-dot menu, then Add to home screen or Install app, then Install.">
 </main>
 <script>
 const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua);
