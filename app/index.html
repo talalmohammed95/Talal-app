@@ -1264,6 +1264,16 @@ header.top{background:rgba(253,248,240,.90)!important;-webkit-backdrop-filter:bl
 .abar-r .acct img{width:40px!important;height:40px!important;display:block}
 body.visitor .abar-r .acct{border-radius:0!important;box-shadow:none!important;background:var(--primary)!important;color:#fff!important;height:42px;padding:0 16px!important;border:1px solid var(--primary)!important}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .abar-r .find-btn,:root:not([data-theme="light"]) .abar-r .iconbtn,:root:not([data-theme="light"]) .abar-r .vlogin{color:#F2ECE0!important}}
+/* Bottom menu bar in the same flow: frosted paper, gold line, square selected tab with a gold mark */
+.bnav{background:rgba(253,248,240,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(168,133,79,.38)!important;box-shadow:0 -6px 20px rgba(29,78,82,.06)!important}
+.bnav .tab,.bnav .bn-more{border-radius:0!important;color:#4F6664!important;position:relative;font-weight:600!important;letter-spacing:.01em}
+.bnav .tab .ic,.bnav .bn-more .ic{color:#5E7472}
+.bnav .tab[aria-selected="true"],.bnav .bn-more.on{background:rgba(180,221,223,.30)!important;color:var(--primary)!important}
+.bnav .tab[aria-selected="true"] .ic,.bnav .bn-more.on .ic{color:#A8854F!important}
+.bnav .tab[aria-selected="true"]::before,.bnav .bn-more.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;background:#A8854F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bnav{background:rgba(14,35,38,.92)!important;border-top-color:rgba(201,164,106,.3)!important}:root:not([data-theme="light"]) .bnav .tab,:root:not([data-theme="light"]) .bnav .bn-more{color:#B5C0BC!important}:root:not([data-theme="light"]) .bnav .tab[aria-selected="true"],:root:not([data-theme="light"]) .bnav .bn-more.on{background:rgba(201,164,106,.12)!important;color:#F2ECE0!important}}
+:root[data-theme="dark"] .bnav{background:rgba(14,35,38,.92)!important}
+#more-sheet .sheet,#more-sheet>div{border-radius:0!important;background:rgba(253,248,240,.97)!important;border-top:1px solid rgba(168,133,79,.38)}
 /* The dark cards are the same painting under a teal wash, instead of city photos and flat dark colours */
 .thero{background:linear-gradient(100deg,rgba(29,78,82,.90) 0%,rgba(29,78,82,.68) 55%,rgba(29,78,82,.30) 100%),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#1D4E52!important}
 .fhero{background:linear-gradient(100deg,rgba(29,78,82,.90),rgba(29,78,82,.62) 60%,rgba(29,78,82,.28)),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#1D4E52!important}
