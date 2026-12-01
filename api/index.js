@@ -1798,6 +1798,8 @@ const routes = {
     if (!/^[0-9a-f-]{36}$/.test(id)) fail(404, "Not found.");
     const { rows: [v] } = await q("select mime, parts, size, url from media where id = $1", [id]);
     if (!v) fail(404, "Not found.");
+    // ?same=1: the same video through this website's own address (/vblob/...), so the app can add the Orla logo to it.
+    if (v.url && /[?&]same=1/.test(c.req.url)) { const m = String(v.url).match(/^https:\/\/([a-z0-9]+)\.public\.blob\.vercel-storage\.com\/(videos\/[A-Za-z0-9._-]+)$/); if (m) { c.res.statusCode = 302; c.res.setHeader("Location", "/vblob/" + m[1] + "/" + m[2]); c.res.setHeader("Cache-Control", "private, max-age=3600"); c.res.end(); return RAW; } }
     if (v.url) { c.res.statusCode = 301; c.res.setHeader("Location", v.url + (/[?&]download=1/.test(c.req.url) ? "?download=1" : "")); c.res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000"); c.res.end(); return RAW; }
     if (v.parts) {
       // A video: served in byte ranges (what phones and browsers ask for), one stored piece at most per answer.

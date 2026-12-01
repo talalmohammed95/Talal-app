@@ -21,9 +21,11 @@
   window.orlaStamp=stamp;window.orlaSavePhoto=save;
   /* Videos: played once into a canvas with the logo on top and recorded again (takes as long as the video). */
   function vmime(){var L=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];for(var i=0;i<L.length;i++){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(L[i]))return L[i]}catch(e){}}return ""}
+  // Blob videos load through the website's own address (/vblob/...), so the browser lets the logo be drawn on them.
+  function same(u){u=String(u||"").split("#")[0];var m=u.match(/^https:\/\/([a-z0-9]+)\.public\.blob\.vercel-storage\.com\/(videos\/[A-Za-z0-9._-]+)/);if(m)return "/vblob/"+m[1]+"/"+m[2];if(/^\/api\/media\?id=/.test(u)&&!/[?&]same=1/.test(u))return u+"&same=1";return u}
   function stampVideo(url,onp){return loadLogo().then(function(lg){return new Promise(function(ok,no){
     var mime=vmime();if(!mime)return no(new Error("This browser can't prepare the video. Try Chrome or Safari."));
-    var v=document.createElement("video");v.crossOrigin="anonymous";v.playsInline=true;v.preload="auto";v.src=url;
+    var v=document.createElement("video");v.crossOrigin="anonymous";v.playsInline=true;v.preload="auto";v.src=same(url);
     v.onerror=function(){no(new Error("The video couldn't be loaded."))};
     v.onloadedmetadata=function(){var w=v.videoWidth||720,h=v.videoHeight||1280,sc=Math.min(1,1280/Math.max(w,h));w=Math.round(w*sc/2)*2;h=Math.round(h*sc/2)*2;
       var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d"),s=Math.min(w,h),lw=s*0.3,lh=lw*lg.height/lg.width,cw=s*0.12,ch=cw*lg.height/lg.width,m=s*0.03;

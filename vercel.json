@@ -78,6 +78,19 @@
           "value": "no-cache"
         }
       ]
+    },
+    {
+      "source": "/vblob/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; sandbox"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
     }
   ],
   "redirects": [
@@ -88,6 +101,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/vblob/:store([a-z0-9]+)/videos/:file([A-Za-z0-9._-]+\\.(?:mp4|mov|webm|m4v))",
+      "destination": "https://:store.public.blob.vercel-storage.com/videos/:file"
+    },
     {
       "source": "/api/:path*",
       "destination": "/api/index?route=:path*"
