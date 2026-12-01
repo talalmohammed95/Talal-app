@@ -1956,12 +1956,12 @@ function worthHTML(){if(!isTeam())return"";const L=all().filter(o=>!isDone(o)),m
     return{n:l.length,sale:sale.reduce((a,o)=>a+(+o.price),0),ns:sale.length,rent:rent.reduce((a,o)=>a+(+o.rent),0),nr:rent.length}};
   const T=sum(L),M=mk?sum(L.filter(o=>o.agent===mk)):null;if(!T.n)return"";
   const big=v=>v>=1e9?"AED "+(v/1e9).toFixed(2)+"B":v>=1e6?"AED "+(v/1e6).toFixed(v>=1e8?0:1)+"M":"AED "+fmt(Math.round(v/1e3))+"k";
-  const comm=Math.round(T.sale*0.02+T.rent*0.05);
+  const commLo=Math.round(T.sale*0.02+T.rent*0.05),commHi=Math.round(T.sale*0.02+T.rent*0.07);
   const tile=(lab,v,sub)=>`<div class="wtile"><span>${lab}</span><b>${v}</b><small>${sub}</small></div>`;
   let rows="";if(boss){const by={};L.forEach(o=>{if(!o.agent)return;(by[o.agent]=by[o.agent]||[]).push(o)});
     rows=Object.entries(by).map(([k,l])=>[k,sum(l)]).sort((a,b)=>b[1].sale+b[1].rent*10-(a[1].sale+a[1].rent*10)).map(([k,w])=>`<div class="wrow"><img src="${esc(agentPhotoOf(k))}" alt=""><b>${esc(firstName((AGENTS[k]||{}).name||k))} <span>· ${w.n}</span></b><em>${w.sale?big(w.sale):"—"}</em><em>${w.rent?big(w.rent):"—"}</em></div>`).join("")}
   return `<details class="panel fold worth" id="worth"${window.__worthOpen?" open":""} ontoggle="window.__worthOpen=this.open"><summary><h3>${ic("star")}Inventory worth</h3><span class="fold-n"><b>${big(T.sale)}</b> for sale · <b>${big(T.rent)}/yr</b> rent · ${T.n} homes<i class="fold-tap">Tap to see</i></span></summary>
-    <div class="wtiles">${tile("For sale",big(T.sale),T.ns+" homes")}${tile("For rent",big(T.rent)+" / yr",T.nr+" homes")}${tile("Commission potential",big(comm),"2% sales · 5% rents (estimate)")}${M&&!boss?tile("Your homes",M.sale?big(M.sale):"—",(M.rent?big(M.rent)+"/yr rent · ":"")+M.n+" homes"):""}</div>
+    <div class="wtiles">${tile("For sale",big(T.sale),T.ns+" homes")}${tile("For rent",big(T.rent)+" / yr",T.nr+" homes")}${tile("Commission potential",big(commLo)+" – "+big(commHi).replace("AED ",""),"2% sales · 5% to 7% rents (estimate)")}${M&&!boss?tile("Your homes",M.sale?big(M.sale):"—",(M.rent?big(M.rent)+"/yr rent · ":"")+M.n+" homes"):""}</div>
     ${rows?`<div class="wrows"><div class="wrow wh"><i></i><b>Agent · homes</b><em>For sale</em><em>Rent / yr</em></div>${rows}</div>`:""}
     <p class="src">Available homes only (sold and rented are left out). Homes for sale or rent count in both.</p></details>`}
 const FDEF={deal:"all",type:"",bld:"",sort:"price-asc",q:"",pmin:"",pmax:"",smin:"",smax:"",view:"",furn:"",band:"",avail:"",agent:"",ymin:"",value:false,checkOnly:false,starOnly:false,hide:true,reduced:false};
