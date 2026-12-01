@@ -1275,6 +1275,8 @@ body.visitor .abar-r .acct{border-radius:0!important;box-shadow:none!important;b
 .pagehead .ph-add span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .pagehead .ph-add small{font-size:12px;font-weight:400;opacity:.85}
 @media (max-width:600px){.pagehead{flex-wrap:wrap}.pagehead .ph-add{width:100%;justify-content:center;margin-left:0}}
+.belowsec{background:rgba(255,253,248,.86)!important;border:1px solid rgba(168,133,79,.28)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.c3thumb img{object-fit:cover;object-position:60% 60%}
 /* Bottom menu bar in the same flow: frosted paper, gold line, square selected tab with a gold mark */
 .bnav{background:rgba(253,248,240,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(168,133,79,.38)!important;box-shadow:0 -6px 20px rgba(29,78,82,.06)!important}
 .bnav .tab,.bnav .bn-more{border-radius:0!important;color:#4F6664!important;position:relative;font-weight:600!important;letter-spacing:.01em}
@@ -2206,7 +2208,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tour-go]")
 // (the same formulas as Sun & views) casting real shadows. Heights are approximate. three.js loads only when it's opened.
 const C3V="/vendor/three-0.170.0/";let C3=null;const C3S={m:new Date(Date.now()+4*3600e3).getUTCMonth(),h:16,mi:0,cat:"all"};
 const C3CAT=[["all","Everything","globe"],["food","Cafés & dining","chat"],["shops","Shops & services","bag"],["sports","Sports","target"],["parks","Parks & walks","tree"],["around","Getting around","pin"]];
-function c3dCard(){return `<div class="panel c3card"><button type="button" class="c3thumb" data-c3d aria-label="Explore the Peninsula in 3D"><img loading="lazy" src="${esc(imgSrc("/img/plans/peninsula-master-plan.webp",true))}" alt=""><span>${ic("building")}Explore in 3D</span></button>
+function c3dCard(){return `<div class="panel c3card"><button type="button" class="c3thumb" data-c3d aria-label="Explore the Peninsula in 3D"><img loading="lazy" src="/img/wc-peninsula-s.webp" alt=""><span>${ic("building")}Explore in 3D</span></button>
   <div><h3>${ic("globe")}Your guide to the Peninsula</h3><p class="lede">Explore the whole community in 3D: where the shops, cafés, courts, parks and the canal promenade are, and how the sun moves through the day.</p>
     <div class="c3cats">${C3CAT.slice(1).map(([k,t,i])=>`<button type="button" class="chip" data-c3d data-c3-cat="${k}">${ic(i)}${esc(t)}</button>`).join("")}</div>
     <div class="actions"><button type="button" class="btn primary" data-c3d>${ic("building")}Open the 3D guide</button><button type="button" class="btn" data-c3d data-c3-gmap>${ic("pin")}Google Maps around us</button></div></div></div>`}
