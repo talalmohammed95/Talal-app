@@ -79,7 +79,7 @@ footer{font-size:12px;color:var(--muted);padding:0 18px 30px;text-align:center}
 // The agent who sent the link: /places/?a=giulia (or #giulia). Name and number come from the website's agent list.
 (function(){var q=new URLSearchParams(location.search),k=(q.get("a")||location.hash.slice(1)||"").toLowerCase();if(k==="liubov")k="love";if(!/^[a-z0-9_-]{2,30}$/.test(k))return;
   fetch("/api/public/settings").then(function(r){return r.ok?r.json():null}).then(function(d){var a=d&&d.settings&&d.settings.agents&&d.settings.agents[k];if(!a)return;
-    var ph=String(a.phone||"").replace(/\D/g,"").replace(/^00/,"").replace(/^0(?=[1-9]\d{7,8}$)/,"971");document.getElementById("aname").textContent=a.name;document.getElementById("aimg").src="/img/agent-"+k+".webp?v=2";
+    var ph=String(a.phone||"").replace(/\D/g,"").replace(/^00/,"").replace(/^0(?=[1-9]\d{7,8}$)/,"971");document.getElementById("aname").textContent=a.name;document.getElementById("aimg").src="/img/agent-"+k+".webp?v=3";
     var t=document.getElementById("atel");t.textContent=a.phone||"";t.href="tel:"+String(a.phone||"").replace(/[^0-9+]/g,"");document.getElementById("awa").href="https://wa.me/"+ph+"?text="+encodeURIComponent("Hello "+String(a.name).split(" ")[0]+", I saw the Places to see in Peninsula. Can we arrange a viewing?")}).catch(function(){});
 })();
 </script>
