@@ -242,6 +242,26 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:0!impo
 :root:not([data-theme="dark"]) .hero{background:rgba(253,244,235,.62)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 :root:not([data-theme="dark"]) .wcsky{display:none}
 :root:not([data-theme="dark"]) footer{background:rgba(253,248,240,.88)!important}
+
+/* Dark mode in the same flow: the painting under a deep teal night wash, frosted dark cards */
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) body::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(11,30,33,.94) 0%,rgba(11,30,33,.80) 50%,rgba(11,30,33,.58) 100%),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#0B1E21}
+:root:not([data-theme="light"]) body{background:#0B1E21!important}
+:root:not([data-theme="light"]) main>.s:not(.hero)>.wrap,:root:not([data-theme="light"]) .feat,:root:not([data-theme="light"]) .place,:root:not([data-theme="light"]) .bcard,:root:not([data-theme="light"]) .mrow,:root:not([data-theme="light"]) .ccard,:root:not([data-theme="light"]) .hcard,:root:not([data-theme="light"]) .srcs li,:root:not([data-theme="light"]) .qc,:root:not([data-theme="light"]) .wgrid>div{background:rgba(16,42,45,.82)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(201,164,106,.22)!important;color:var(--fg)!important}
+:root:not([data-theme="light"]) header.top,:root:not([data-theme="light"]) .top .appbar,:root:not([data-theme="light"]) .bnav,:root:not([data-theme="light"]) .top{background:rgba(11,30,33,.88)!important;border-color:rgba(201,164,106,.28)!important}
+:root:not([data-theme="light"]) .bnav .tab[aria-selected="true"],:root:not([data-theme="light"]) .bnav .bn-more.on{background:rgba(201,164,106,.14)!important;color:#F2ECE0!important}
+:root:not([data-theme="light"]) .abar-r .find-btn,:root:not([data-theme="light"]) .abar-r .iconbtn,:root:not([data-theme="light"]) .abar-r .vlogin{color:#F2ECE0!important;border-color:rgba(201,164,106,.55)!important}
+:root:not([data-theme="light"]) .s.alt,:root:not([data-theme="light"]) .hero,:root:not([data-theme="light"]) main>.s{background:transparent!important}
+:root:not([data-theme="light"]) footer{background:rgba(11,30,33,.86)!important}
+}
+:root[data-theme="dark"] body::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(11,30,33,.94) 0%,rgba(11,30,33,.80) 50%,rgba(11,30,33,.58) 100%),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#0B1E21}
+:root[data-theme="dark"] body{background:#0B1E21!important}
+:root[data-theme="dark"] main>.s:not(.hero)>.wrap,:root[data-theme="dark"] .feat,:root[data-theme="dark"] .place,:root[data-theme="dark"] .bcard,:root[data-theme="dark"] .mrow,:root[data-theme="dark"] .ccard,:root[data-theme="dark"] .hcard,:root[data-theme="dark"] .srcs li,:root[data-theme="dark"] .qc,:root[data-theme="dark"] .wgrid>div{background:rgba(16,42,45,.82)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(201,164,106,.22)!important;color:var(--fg)!important}
+:root[data-theme="dark"] header.top,:root[data-theme="dark"] .top .appbar,:root[data-theme="dark"] .bnav,:root[data-theme="dark"] .top{background:rgba(11,30,33,.88)!important;border-color:rgba(201,164,106,.28)!important}
+:root[data-theme="dark"] .bnav .tab[aria-selected="true"],:root[data-theme="dark"] .bnav .bn-more.on{background:rgba(201,164,106,.14)!important;color:#F2ECE0!important}
+:root[data-theme="dark"] .abar-r .find-btn,:root[data-theme="dark"] .abar-r .iconbtn,:root[data-theme="dark"] .abar-r .vlogin{color:#F2ECE0!important;border-color:rgba(201,164,106,.55)!important}
+:root[data-theme="dark"] .s.alt,:root[data-theme="dark"] .hero,:root[data-theme="dark"] main>.s{background:transparent!important}
+:root[data-theme="dark"] footer{background:rgba(11,30,33,.86)!important}
 </style>
 
 
