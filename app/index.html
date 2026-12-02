@@ -2639,7 +2639,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const isDue=c=>c.follow&&c.follow<=today()&&c.status!=="Closed"&&c.status!=="Lost";
 /* Each part of a screen is built on its own: if one fails with real data, it's skipped (and reported) and the rest still shows. */
 const SAFE_ERR=[];function safe(name,fn){try{return fn()||""}catch(e){console.error("section "+name,e);SAFE_ERR.push(name+": "+(e&&e.message||e));try{if(isAdmin)return `<div class="notice" style="font-size:13px">Couldn't show “${esc(name)}”: ${esc(String(e&&e.message||e).slice(0,140))}</div>`}catch(x){}return""}}
-function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",c3dCard()+bestHTML())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamSquaresHTML()+myRemindersHTML())}return}renderTeamDash();
+function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",c3dCard()+(window.__bldHTML||"")+bestHTML())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamSquaresHTML()+myRemindersHTML())}return}renderTeamDash();
   // Home stays clean: the nicest homes, then the team competition; only what needs action today around them.
   $("#dash").innerHTML=[["New from the team",newsHTML],["Pace",paceBarHTML],["Your day",teamHero],["Worth of inventory",worthHTML],["Guide",c3dCard],["Approvals",apprBanner],["Viewings",viewGoalHTML],["Best homes",bestHTML],["Team competition",teamSquaresHTML],["Reminders",myRemindersHTML],["Requests",leadsHTML],["Tasks",myTasksHTML],["Notifications",pushSlot]].map(([n,f])=>safe(n,f)).join("")}
 /* The team competition on Home: one square per agent, simple. */
@@ -3656,6 +3656,8 @@ function renderShowroom(){const A=all().filter(o=>!isDone(o)),first=hello();
   const feat=[...A].sort((a,b)=>(hasRealPhotos(b)-hasRealPhotos(a))||(!!planOf(b)-!!planOf(a))||((keyPrice(a)||0)-(keyPrice(b)||0))).slice(0,6);
   const blds=[1,2,3,4,5].map(b=>({b,n:A.filter(o=>o.b===b).length,c:toItem(MEDIA.bld[b].cover)}));
   const broker=ROLE==="broker";
+  window.__bldHTML=`<section class="spanel"><div class="shead"><div><p class="kick">Five residences</p><h3>Choose your building</h3></div></div>
+    <div class="bgrid">${blds.map(x=>`<button class="btile" data-bld="${x.b}"><img loading="lazy" src="${esc(imgSrc(x.c.k,true))}" alt="${esc(x.c.c)}"><span><b>${esc(BLD[x.b])}</b><small>${x.n} home${x.n===1?"":"s"} available</small></span></button>`).join("")}</div></section>`;
   $("#dash").innerHTML=`
   <section class="shero"><img class="sh-img on" src="/img/wc-peninsula.webp" srcset="/img/wc-peninsula-s.webp 800w, /img/wc-peninsula.webp 1448w" sizes="(max-width:800px) 100vw, 1100px" alt="The Peninsula on the Dubai Canal, watercolour">
     <div class="sh-shade"></div>
@@ -3672,8 +3674,6 @@ function renderShowroom(){const A=all().filter(o=>!isDone(o)),first=hello();
     <div class="types">${types.map(t=>`<button class="tcard" data-type="${t.b}"><b>${esc(t.b===0?"Studios":t.b+" bedrooms")}</b>${t.s?`<span>Buy from <strong class="num">AED ${short(t.s)}</strong></span>`:""}${t.r?`<span>Rent from <strong class="num">AED ${short(t.r)}</strong> / yr</span>`:""}</button>`).join("")}</div></section>
   <section class="spanel"><div class="shead"><div><p class="kick">With real photos</p><h3>Homes you can see inside</h3></div><button class="btn" data-goto="offers">See all ${A.length}${ic("arrowr")}</button></div>
     <div class="hgrid">${feat.map(o=>homeCard(o)).join("")}</div></section>
-  <section class="spanel"><div class="shead"><div><p class="kick">Five residences</p><h3>Choose your building</h3></div></div>
-    <div class="bgrid">${blds.map(x=>`<button class="btile" data-bld="${x.b}"><img loading="lazy" src="${esc(imgSrc(x.c.k,true))}" alt="${esc(x.c.c)}"><span><b>${esc(BLD[x.b])}</b><small>${x.n} home${x.n===1?"":"s"} available</small></span></button>`).join("")}</div></section>
   <details class="spanel explain fold"><summary><h3>How we work out the prices</h3><span class="fold-n">Simple explanations and where the prices come from<i class="fold-tap">Tap to see</i></span></summary>
     <div class="egrid">
       <div><b>Price per sq ft</b><p>The price divided by the size, so you can compare a small home with a big one.</p></div>
