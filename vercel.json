@@ -71,7 +71,7 @@
       ]
     },
     {
-      "source": "/:lang(ru|de|it|ar)/",
+      "source": "/:lang(ru|de|it|ar|es)/",
       "headers": [
         {
           "key": "Cache-Control",
