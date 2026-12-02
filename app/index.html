@@ -3839,6 +3839,9 @@ function ceoWa(o){const me=(meInfo&&meInfo.name)||"",price=o.deal==="rent"?aed(o
     o.owner?"Owner: "+o.owner+(o.ownerPhone?" · "+o.ownerPhone:""):"",o.avail&&o.avail!=="Available"?"Status: "+o.avail:"",
     "",`Open it in the app (photos, floor plan, owner, market check): ${location.origin}/app/?home=${encodeURIComponent(o.id)}`,"",firstName(me)||"Orla Properties"].filter((x,i,a)=>x!==""||a[i-1]!=="");
   return "https://wa.me/"+waNum((CEO_C&&CEO_C.phone)||CEO_PHONE)+"?text="+encodeURIComponent(L.join("\n"))}
+// Tap: open WhatsApp at once. In the home-screen app (iPhone/iPad) a new window can be refused, so the page itself goes to WhatsApp.
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-share-ceo]");if(!a)return;e.preventDefault();e.stopPropagation();const o=all().find(x=>x.id===a.dataset.shareCeo),u=o?ceoWa(o):a.href;
+  const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(standalone){location.href=u;return}const w=window.open(u,"_blank","noopener");if(!w)location.href=u},true);
 const ceoBtn=o=>SRV&&isTeam()&&!isCEO()?`<a class="btn" data-share-ceo="${esc(o.id)}" href="${esc(ceoWa(o))}" target="_blank" rel="noopener">${ic("share")}Send to ${esc(mrCeo())}</a>`:"";
 function ownerActs(o){const kind=o.mine?"listing":o.listingId?"listing":"offer",id=o.mine?o.id:(o.listingId||o.id),track=SRV&&shareable(o);
   if(!o.ownerPhone&&!track&&!ceoBtn(o))return"";
