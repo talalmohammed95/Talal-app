@@ -1286,6 +1286,7 @@ body.ext [data-c3d]{display:none!important}
 /* Small labels on the dark teal cards: bright light gold, easy to read */
 .thero .kick,.thero .kicker,.thero .eyebrow,.fhero .kick,.fhero .kicker,.race .kick,.race .kicker,.dhead .kick,.mvcard .kick,.sstar .kick,.shero .kick,.sh-eye{color:#F3DDAE!important;text-shadow:0 1px 8px rgba(10,28,30,.65)!important;font-size:13px!important;letter-spacing:.18em!important;opacity:1!important}
 .thero .kick,.fhero .kick{font-size:14px!important}
+@media (max-width:700px){div.ocard:has(.ow){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;grid-template-columns:none!important}div.ocard:has(.ow) .actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}div.ocard:has(.ow) .actions .btn{width:100%;justify-content:center;min-height:46px;font-size:14px}div.ocard:has(.ow) .actions .btn.primary{grid-column:1/-1}}
 /* Bottom menu bar in the same flow: frosted paper, gold line, square selected tab with a gold mark */
 .bnav{background:rgba(253,248,240,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(168,133,79,.38)!important;box-shadow:0 -6px 20px rgba(29,78,82,.06)!important}
 .bnav .tab,.bnav .bn-more{border-radius:0!important;color:#4F6664!important;position:relative;font-weight:600!important;letter-spacing:.01em}
@@ -3496,12 +3497,16 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   const wantSignup=qs.get("signup")==="1",as=qs.get("as");if(wantSignup||as||qs.get("find"))history.replaceState(null,"",location.pathname);
   if(qs.get("find")==="1")try{sessionStorage.removeItem("orla.wiz")}catch(e){}
   if(as){const r=document.querySelector(`input[name="g-role"][value="${as==="team"?"agent":as==="agent"?"broker":as}"]`);if(r)r.checked=true}
-  const home=qs.get("home"),find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}
+  let home=qs.get("home");const find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}
   
   {const dl=qs.get("deal"),ty=qs.get("type"),pm=qs.get("pmax");if(dl==="rent"||dl==="sale"){state.deal=dl;state.bld="";state.agent=""}if(/^[0-3]$/.test(ty||""))state.type=ty;if(/^\d{4,9}$/.test(pm||""))state.pmax=pm;if(dl||ty||pm){state.hide=true;try{syncFilters()}catch(e){}}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="best"}if(home||homes||guide||qs.get("a")||qs.get("deal"))history.replaceState(null,"",location.pathname);
   await enterServer();if((wantSignup||as)&&!uid){setAuthGate("signup");return}
   // From the public website: a home opens straight on its page; "Get 3 options" opens the questions.
   {const bq=qs.get("b");if(/^[1-5]$/.test(bq||"")){state.bld=bq;try{syncFilters();renderList()}catch(e){}}}
+  // A shared link can point at a listing that is still loading (e.g. the CEO's view of the team's units): wait for it.
+  if(home&&!all().some(o=>o.id===home||o.listingId===home||o.fromListing===home)){let n=0;const t=setInterval(()=>{const o=all().find(o=>o.id===home||o.listingId===home||o.fromListing===home);
+    if(o){clearInterval(t);state.sel=o.id;store.set("orla.sel",o.id);show("offers");try{renderDetail()}catch(x){}setTimeout(()=>{const d=document.querySelector("#detail");if(d)d.scrollIntoView({block:"start"})},250)}else if(++n>40)clearInterval(t)},300)}
+  {const H=home&&all().find(o=>o.id===home||o.listingId===home||o.fromListing===home);if(H)home=H.id}
   if(home&&all().some(o=>o.id===home)){if(!isTeam())document.body.classList.add("solo");state.sel=home;store.set("orla.sel",home);show("offers");try{renderDetail()}catch(x){}setTimeout(()=>{if(document.body.classList.contains("solo")&&matchMedia("(max-width:860px)").matches){scrollTo(0,0);return}const t=document.querySelector("#detail");if(t)t.scrollIntoView({block:"start"})},250)}
   else if(find&&VISITOR)setTimeout(openWizard,400);
   else if(homes)show("offers");
@@ -3822,10 +3827,27 @@ function ownerWa(o){const me=(meInfo&&meInfo.name)||"your agent";
   const msg=`${dayHi()}${o.owner?" "+String(o.owner).split(" ")[0]:""}, this is ${me} from Orla Properties. About your ${typeOf(o).toLowerCase()} in ${BLD[o.b]}${o.unit?" (unit "+o.unit+")":""}: I have a client interested. When would suit you for a viewing?`;
   return "https://wa.me/"+waNum(o.ownerPhone)+"?text="+encodeURIComponent(msg)}
 /* The owner's buttons on a unit: call, ask for a viewing, and send the owner's tracking page (their home, the progress, the interest and similar homes). */
+// "Send to Mr Munir": the unit with every detail and a link that opens it inside the app, where the CEO sees everything.
+const mrCeo=n=>"Mr "+String(n||CEO_NAME).replace(/^\s*mr\.?\s+/i,"").trim().split(/\s+/)[0];
+const ceoBtn=o=>SRV&&isTeam()&&!isCEO()?`<button class="btn" data-share-ceo="${esc(o.id)}">${ic("share")}Send to ${esc(mrCeo())}</button>`:"";
+let CEO_C=null;setTimeout(()=>{if(SRV&&isTeam()&&!isCEO())api("team/ceo").then(r=>CEO_C=r).catch(()=>{})},4000);
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-share-ceo]");if(!b)return;e.preventDefault();const o=all().find(x=>x.id===b.dataset.shareCeo);if(!o)return;
+  const w=window.open("","_blank");
+  try{if(!CEO_C)CEO_C=await api("team/ceo")}catch(x){CEO_C={name:CEO_NAME,phone:""}}
+  const me=(meInfo&&meInfo.name)||"",price=o.deal==="rent"?aed(o.rent)+" / year":o.deal==="both"?aed(o.price)+" (or "+aed(o.rent)+" / year)":aed(o.price);
+  const L=[`${dayHi()} ${mrCeo(CEO_C.name)},`,"",`${unitName(o,true)}`,
+    [o.deal==="rent"?"For rent":o.deal==="both"?"For sale or rent":"For sale",price].join(" · "),
+    [o.size?fmt(o.size)+" sq ft":"",known(o.floor)?o.floor:"",known(o.view)?shortView(o.view)+" view":"",known(o.furn)?o.furn:""].filter(Boolean).join(" · "),
+    o.owner?"Owner: "+o.owner+(o.ownerPhone?" · "+o.ownerPhone:""):"",
+    o.avail&&o.avail!=="Available"?"Status: "+o.avail:"",
+    "",`Open it in the app (photos, floor plan, owner, market check): ${location.origin}/app/?home=${encodeURIComponent(o.id)}`,"",firstName(me)||"Orla Properties"].filter((x,i,a)=>x!==""||a[i-1]!=="");
+  const url="https://wa.me/"+(CEO_C.phone?waNum(CEO_C.phone):"")+"?text="+encodeURIComponent(L.join("\n"));
+  if(w)w.location=url;else location.href=url;
+  if(!CEO_C.phone)toast("Choose "+mrCeo()+" in WhatsApp. Add his phone number in Admin, Users, to send it straight to him.")});
 function ownerActs(o){const kind=o.mine?"listing":o.listingId?"listing":"offer",id=o.mine?o.id:(o.listingId||o.id),track=SRV&&shareable(o);
-  if(!o.ownerPhone&&!track)return"";
-  return `<div class="actions">${o.ownerPhone?`<a class="btn primary" href="tel:${esc(telOf(o.ownerPhone))}">${ic("phone")}Call owner</a><a class="btn" href="${esc(ownerWa(o))}" target="_blank" rel="noopener">${ic("chat")}Ask for a viewing</a>`:""}${track?`<button class="btn" data-own-track="${kind}" data-id="${esc(id)}">${ic("chart")}Send the owner's tracking page</button>`:""}</div>
-    ${track?`<p class="src">The owner's private page: their home as buyers see it, the listing progress, views and viewing requests, and similar homes in ${esc(BLD[o.b]||"the Peninsula")}. No sign-in.</p>`:""}`}
+  if(!o.ownerPhone&&!track&&!ceoBtn(o))return"";
+  return `<div class="actions">${o.ownerPhone?`<a class="btn primary" href="tel:${esc(telOf(o.ownerPhone))}">${ic("phone")}Call owner</a><a class="btn" href="${esc(ownerWa(o))}" target="_blank" rel="noopener">${ic("chat")}Ask for a viewing</a>`:""}${track?`<button class="btn" data-own-track="${kind}" data-id="${esc(id)}">${ic("chart")}Send to owner</button>`:""}${ceoBtn(o)}</div>
+    ${track?`<p class="src"><b>Send to owner</b>: their private tracking page (their home as buyers see it, views, viewing requests, similar homes). <b>Send to ${esc(mrCeo())}</b>: every detail of this unit and a link that opens it in the app.</p>`:""}`}
 /* Phones (iPhone Safari) block a window opened after waiting for the server: open it on the tap, then send it to WhatsApp. */
 function openLater(){let w=null;try{w=window.open("about:blank","_blank")}catch(x){}const go=u=>{if(w&&!w.closed){try{w.location.href=u;return}catch(x){}}location.href=u};go.cancel=()=>{try{w&&w.close()}catch(x){}};return go}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-own-track]");if(!b)return;e.preventDefault();b.disabled=true;const go=openLater();
@@ -3834,8 +3856,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-own-
     const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=`${(typeOf(m)||"home").toLowerCase()} in ${BLD[m.b]||"the Peninsula"}`;
     const msg=`${dayHi()}${m.owner?" "+greetOf(m.owner):""}, this is ${me} from Orla Properties. Here is your private page to track your ${what}${m.unit?" (unit "+m.unit+")":""}: how buyers see it, where it's listed, the views and viewing requests, and similar homes on the market. No sign-in needed:\n\n${u}`;
     go(phone?waTo(phone,msg):"https://wa.me/?text="+encodeURIComponent(msg))}catch(x){go.cancel();toast(x.message)}finally{b.disabled=false}});
-function ownerCard(o){if(!isTeam()||(o.mine&&!SRV))return"";const a=agentOf(o);
-  if(o.fromListing&&!o.mine){const L=mine.concat(teamListings).find(m=>m.id===o.fromListing);if(L)return ownerCard(mineToOffer(L))+shareBox(mineToOffer(L),o)}
+function ownerCard(o){const h=ownerCard0(o);if(!h||h.includes("data-share-ceo")||!ceoBtn(o))return h;return h.replace(/<\/div>\s*$/,`<div class="actions">${ceoBtn(o)}</div></div>`)}
+function ownerCard0(o){if(!isTeam()||(o.mine&&!SRV))return"";const a=agentOf(o);
+  if(o.fromListing&&!o.mine){const L=mine.concat(teamListings).find(m=>m.id===o.fromListing);if(L)return ownerCard0(mineToOffer(L))+shareBox(mineToOffer(L),o)}
   if(o.mine){if(!o.owner&&!o.ownerPhone&&!o.unit&&!(SRV&&shareable(o)))return"";const who=o.by?(o.by.name||o.by.email):"you";
     const L0=mine.concat(teamListings).find(x=>x.id===o.id),inv=SRV&&L0&&L0.phone&&(o.own!==false||isAdmin)?ownerInviteBox(L0):"";
     return inv+`<div class="ocard"><div class="ow"><span class="ok">${o.deal==="rent"?"Landlord":"Owner"}${o.unit?" · Unit "+esc(o.unit):""}</span><b>${esc(o.owner||"Owner's name not added")}</b>${o.ownerPhone?`<span class="num">${esc(ph0(o.ownerPhone))}</span>`:""}<small>${o.by?"Added by "+esc(who)+". Only they, the admin and the CEO can see it.":"Your own listing. Only you and the admin can see it."}</small></div>

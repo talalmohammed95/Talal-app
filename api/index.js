@@ -793,6 +793,12 @@ const routes = {
   },
 
   // The team chat. Everyone on the team and the CEO; the newest 200 messages, or those after the last one seen.
+  // The CEO's name and WhatsApp number, for "Send to Mr Munir" on a unit.
+  "GET team/ceo": async c => {
+    requireStaff(c);
+    const { rows: [u] } = await q("select name, phone from users where role = 'ceo' and status = 'active' order by created_at limit 1");
+    return { name: u ? u.name : "", phone: u ? u.phone || "" : "" };
+  },
   "GET team/chat": async c => {
     requireStaff(c);
     const after = Math.max(0, parseInt(new URL(c.req.url, "http://localhost").searchParams.get("after") || "0", 10) || 0);
