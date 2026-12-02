@@ -2440,7 +2440,7 @@ function renderDetail(){
         <div class="qrow3"><button class="btn" title="Make a video for clients" data-mkvid="${esc(o.id)}">${ic("play")}Video</button><button class="btn" title="Log a viewing" data-log-view="${esc(o.listingId||o.id)}">${ic("eye")}Viewing</button>${shareable(o)?`<button class="btn" data-share-unit="${o.listingId||o.mine?"listing":"offer"}" data-id="${esc(o.listingId||o.id)}">${ic("share")}Share</button>`:""}</div></div>`:""}
       ${isTeam()?planBlock((()=>{const p=planOf(o);return p&&p.t==="f"?{u:imgSrc(p.k),c:p.c,type:p.c.replace(/^Floor plan · /,"").split(" · ")[0],mark:p.mark}:null})(),o.unit,o.id):""}
       ${tourCard(o)}
-      ${sunCard(o)}
+      ${isTeam()?"":sunCard(o)}
       ${isTeam()?"":askBox(o)}
       <div class="actions dacts">
         ${canEditOffer(o)?'<button class="btn" id="d-oedit">'+ic("pen")+'Edit this home</button>':""}
@@ -2452,11 +2452,11 @@ function renderDetail(){
         ${(o.mine||o.listingId)&&SRV?'<button class="btn" id="d-edit">'+ic("file")+'Edit listing</button>':""}${o.mine?'<button class="btn" id="d-del">Delete listing</button>':""}
       </div>
       ${ownerCard(o)}${o.mine&&SRV?shareBox(o):""}
-      <div class="metrics">${M}</div>
+      ${isTeam()?"":`<div class="metrics">${M}</div>`}
       
       ${o.hl?`<p class="hl">${esc(o.hl)}</p>`:""}
       ${check}
-      <div class="dsec"><h4>Unit</h4>${tags?`<div class="tagrow">${tags}</div>`:""}<div class="cols"><div>${unit.slice(0,Math.ceil(unit.length/2)).map(f=>kv(f[0],f[1])).join("")}</div><div>${unit.slice(Math.ceil(unit.length/2)).map(f=>kv(f[0],f[1])).join("")}</div></div></div>
+      ${isTeam()?"":`<div class="dsec"><h4>Unit</h4>${tags?`<div class="tagrow">${tags}</div>`:""}<div class="cols"><div>${unit.slice(0,Math.ceil(unit.length/2)).map(f=>kv(f[0],f[1])).join("")}</div><div>${unit.slice(Math.ceil(unit.length/2)).map(f=>kv(f[0],f[1])).join("")}</div></div></div>`}
       <div class="dsec"><div class="cols">${money}${inv}</div></div>
       ${(mrows||compT)&&x.value==="below"?`<div class="dsec"><h4><span class="pill below" style="margin-right:6px">Below market</span>Market in ${esc(BLD[o.b])} · ${esc(typeOf(o))}</h4>${mrows}${compT}</div>`:""}
       <div class="dsec team-only"><h4>History</h4><p class="hl" style="margin-bottom:6px">${x.listed?"Listed "+esc(dateS(x.listed))+" · "+x.dom+" day"+(x.dom===1?"":"s")+" on the market":"Listing date not recorded"}${x.pc.length?" · "+x.pc.length+" price change"+(x.pc.length===1?"":"s"):""}</p>${x.hist.length?histRows(x.hist,false):""}</div>
@@ -2467,14 +2467,14 @@ function renderDetail(){
         ${o.deal!=="rent"?`<div class="field"><label for="e-price">Sale price (AED)</label><input id="e-price" inputmode="numeric" value="${fmt(o.price)}"></div>`:""}
         ${o.deal!=="sale"?`<div class="field"><label for="e-rent">Rent (AED / yr)</label><input id="e-rent" inputmode="numeric" value="${fmt(o.rent)}"></div>`:""}
         <div class="wide actions"><button class="btn primary" id="e-save">Save for everyone</button><button class="btn" id="e-full">Edit all details</button></div></div></details>`:""}
-      <div class="agent"><div class="who"><img class="aph" src="${esc(agentImg(o))}" alt=""><div><b>${esc(a.name)}${topStar(o.agent)}</b><span>Orla Properties L.L.C · BRN 41837</span></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="phone num">${esc(a.phone)}</span>${isTeam()?"":`<a class="btn primary" ${leadAttrs(o,"viewing")}>${ic("chat")}Book a viewing</a>`}<button class="btn" id="d-phone">Copy number</button></div></div>
+      ${isTeam()?"":`<div class="agent"><div class="who"><img class="aph" src="${esc(agentImg(o))}" alt=""><div><b>${esc(a.name)}${topStar(o.agent)}</b><span>Orla Properties L.L.C · BRN 41837</span></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="phone num">${esc(a.phone)}</span>${isTeam()?"":`<a class="btn primary" ${leadAttrs(o,"viewing")}>${ic("chat")}Book a viewing</a>`}<button class="btn" id="d-phone">Copy number</button></div></div>`}
       ${!isTeam()&&topAgent()&&topAgent().key!==o.agent&&topAgent().phone?`<p class="topnote"><span class="topstar" style="margin:0 6px 0 0">★</span>Prefer our top performer? <a href="${esc(waTo(topAgent().phone,"Hello "+topAgent().name.split(" ")[0]+", I'm interested in the "+bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+". Can you help me?"))}" target="_blank" rel="noopener">WhatsApp ${esc(topAgent().name.split(" ")[0])}</a></p>`:""}
       <p class="src">Source: ${esc(o.src)}. Market: DLD-registered deals, ${esc(MKT.asOf)}. Drive times approx.: Dubai Mall 7 min · Business Bay Metro 7 min · DIFC 12 min · DXB 16 min.</p>
     </div></article>`;
   fillCharts(el);
   $("#d-star").onclick=()=>{toggleStar(o.id)};
   const dcp=$("#d-copy");if(dcp)dcp.onclick=()=>copy(offerText(o));
-  $("#d-phone").onclick=()=>copy(a.phone);
+  ($("#d-phone")||{}).onclick=()=>copy(a.phone);
   $("#d-present").onclick=()=>openPresent(filtered().map(x=>x.id),o.id);
   const es=$("#e-save");if(es)es.onclick=async()=>{const base=OFFERS.find(x=>x.id===o.id);if(!base)return;const n=Object.assign({},base,{avail:$("#e-st").value});if($("#e-price"))n.price=nv("#e-price")||base.price;if($("#e-rent"))n.rent=nv("#e-rent")||base.rent;
     if(await saveOffer(n,`Updated ${BLD[n.b]} · ${n.title}: ${n.avail}${n.deal!=="rent"?", "+aed(n.price):""}${n.deal!=="sale"?", rent "+aed(n.rent):""}`))toast("Offer updated for everyone")};
@@ -2648,7 +2648,7 @@ const isDue=c=>c.follow&&c.follow<=today()&&c.status!=="Closed"&&c.status!=="Los
 const SAFE_ERR=[];function safe(name,fn){try{return fn()||""}catch(e){console.error("section "+name,e);SAFE_ERR.push(name+": "+(e&&e.message||e));try{if(isAdmin)return `<div class="notice" style="font-size:13px">Couldn't show “${esc(name)}”: ${esc(String(e&&e.message||e).slice(0,140))}</div>`}catch(x){}return""}}
 function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",c3dCard()+(window.__bldHTML||"")+bestHTML())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamSquaresHTML()+myRemindersHTML())}return}renderTeamDash();
   // Home stays clean: the nicest homes, then the team competition; only what needs action today around them.
-  $("#dash").innerHTML=[["New from the team",newsHTML],["Pace",paceBarHTML],["Your day",teamHero],["Worth of inventory",worthHTML],["Guide",c3dCard],["Approvals",apprBanner],["Viewings",viewGoalHTML],["Best homes",bestHTML],["Team competition",teamSquaresHTML],["Reminders",myRemindersHTML],["Requests",leadsHTML],["Tasks",myTasksHTML],["Notifications",pushSlot]].map(([n,f])=>safe(n,f)).join("")}
+  $("#dash").innerHTML=[["New from the team",newsHTML],["Your day",teamHero],["Worth of inventory",worthHTML],["Guide",c3dCard],["Approvals",apprBanner],["Viewings",viewGoalHTML],["Best homes",bestHTML],["Reminders",myRemindersHTML],["Requests",leadsHTML],["Tasks",myTasksHTML],["Notifications",pushSlot]].map(([n,f])=>safe(n,f)).join("")}
 /* The team competition on Home: one square per agent, simple. */
 function teamSquaresHTML(){if(!perf||!perf.agents)return"";const g=perf.goal,s0=wkStart(0),mk=myKey();
   const L=perf.agents.filter(a=>AGENTS[a.key]).map(a=>({a,p:paceOf(a.online||0,g),wk:(a.addedDates||[]).filter(t=>inWk(t,s0)).length+(a.onlineDates||[]).filter(t=>inWk(t,s0)).length})).sort((x,y)=>(y.a.online||0)-(x.a.online||0)||y.wk-x.wk||(y.a.listings||0)-(x.a.listings||0));
@@ -2699,7 +2699,7 @@ function teamHero(){const h=new Date().getHours(),first=hello(),k=myKey();
     <h2>${isTop?"You're the team's top achiever. Well done!":"Here's your day at the Peninsula."}</h2>
     ${top&&!isTop?`<p class="th-top"><span class="topstar">★</span> Top achiever: <b>${esc(top.name.split(" ")[0])}</b> with ${top.listings} unit${top.listings===1?"":"s"}${top.online?" · "+top.online+" online":""}</p>`:""}
     <div class="th-stats">${stat(units,"your units")}${stat((me?me.online:0)+"<small>/"+g.target+"</small>","online, team goal")}${rank?stat("#"+rank,"team ranking"):""}${stat(days,"days left")}${invWorthStat(stat)}</div>
-    <div class="th-cta"><button class="btn primary big" data-find>${ic("star")}New client request</button><button class="btn big ghost aicta" data-goto="assist">${ic("spark")}AI assistant</button><button class="btn big ghost" data-invite>${ic("users")}Invite a client</button><button class="btn big ghost" data-goto="docs">${ic("folder")}Brochures &amp; plans</button></div></div></section>`}
+</div></section>`}
 function renderMyListings(){const k=myKey();const l=OFFERS.filter(o=>k&&AGENTS[k]&&o.agent===k&&(o.teamUnit||o.fromListing)).concat(SRV?mine.map(mineToOffer):[]).map(enrich).sort((a,b)=>a.b-b.b||a.beds-b.beds);if(!l.length)return"";
   const withOwner=l.filter(o=>o.ownerPhone).length;
   return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h2>Listed under you</h2><p class="lede">${l.length} offer${l.length===1?"":"s"} in your name${withOwner<l.length?` · ${l.length-withOwner} without an owner's number yet`:""}. Only you can see these owners' contacts.</p></div><button class="btn" data-mine-all>See them in Offers${ic("arrowr")}</button></div>
@@ -3682,19 +3682,9 @@ function renderShowroom(){const A=all().filter(o=>!isDone(o)),first=hello();
         return sv||rv?`<div class="sh-worth">${sv?`<div><b>AED ${m(sv)}</b><span>worth of homes for sale</span></div>`:""}${rv?`<div><b>AED ${m(rv)}</b><span>of homes for rent, per year</span></div>`:""}<div><b>${L.length}</b><span>homes available now</span></div></div>`:""})()}
       <div class="sh-cta"><button class="btn primary big" data-find>${ic("star")}${broker?"Find 3 options for a client":"Help me choose a home"}</button><button class="btn big ghost" data-goto="offers">${ic("building")}See all homes</button></div></div>
   </section>
-  ${topAgentCard(broker)}
-  ${(()=>{const bl=A.map(enrich).filter(o=>o.x&&o.x.value==="below");return bl.length?`<section class="spanel belowsec"><div class="shead"><div><p class="kick">★ Good deals</p><h3>Cheaper than similar homes</h3><p class="lede" style="margin:4px 0 0">${bl.length} home${bl.length===1?" is":"s are"} cheaper than similar homes in the same building.</p></div><button class="btn" data-below>See all${ic("arrowr")}</button></div><div class="hgrid">${bl.map(o=>homeCard(o,"Good deal")).join("")}</div></section>`:""})()}
-  <section class="spanel"><div class="shead"><div><p class="kick">Prices</p><h3>How much each home costs</h3></div></div>
-    <div class="types">${types.map(t=>`<button class="tcard" data-type="${t.b}"><b>${esc(t.b===0?"Studios":t.b+" bedrooms")}</b>${t.s?`<span>Buy from <strong class="num">AED ${short(t.s)}</strong></span>`:""}${t.r?`<span>Rent from <strong class="num">AED ${short(t.r)}</strong> / yr</span>`:""}</button>`).join("")}</div></section>
   <section class="spanel"><div class="shead"><div><p class="kick">With real photos</p><h3>Homes you can see inside</h3></div><button class="btn" data-goto="offers">See all ${A.length}${ic("arrowr")}</button></div>
     <div class="hgrid">${feat.map(o=>homeCard(o)).join("")}</div></section>
-  <details class="spanel explain fold"><summary><h3>How we work out the prices</h3><span class="fold-n">Simple explanations and where the prices come from<i class="fold-tap">Tap to see</i></span></summary>
-    <div class="egrid">
-      <div><b>Price per sq ft</b><p>The price divided by the size, so you can compare a small home with a big one.</p></div>
-      <div><b>Return from rent</b><p>How much rent the home brings each year. 6% means about AED 60,000 a year for every AED 1 million.</p></div>
-      <div><b>Total cost to buy</b><p>The price plus the Dubai Land Department fee (${+(FEES.dld*100).toFixed(2)}%) and the trustee and admin fees. Every home shows it.</p></div>
-      <div><b>Real sold prices</b><p>What homes really sold and rented for, from the Dubai Land Department (the government office that records every deal).</p></div>
-    </div>${sourcesHTML()}</details>`;
+`;
   clearInterval(heroT);const imgs=[...document.querySelectorAll(".shero .sh-img")];let k=0;
   if(imgs.length>1&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const nx=()=>{const n=imgs[(k+1)%imgs.length];if(n&&n.dataset.src&&!n.getAttribute("src"))n.src=n.dataset.src};setTimeout(nx,3500);
     // One photo at a time: the next loads while the current one shows.
