@@ -333,6 +333,8 @@ async function linkKey() {
   return (LINK_KEY = r2.k);
 }
 const linkSig = async t => crypto.createHmac("sha256", await linkKey()).update("own:" + t).digest("base64url").slice(0, 22);
+// A unit link that opens for anyone it is sent to (client or agent), even when the unit is team-only: ?home=<id>&s=<signature>.
+const homeSig = async id => crypto.createHmac("sha256", await linkKey()).update("home:" + id).digest("base64url").slice(0, 16);
 async function ownerToken(kind, id, buyer = false) { const t = (buyer ? "b" : "") + (kind === "listing" ? "l" : "o") + "." + id; return t + "." + await linkSig(t); }
 async function readOwnerToken(tok) {
   const m = String(tok || "").match(/^(b?)([lo])\.([A-Za-z0-9_-]{1,64})\.([A-Za-z0-9_-]{22})$/);
@@ -1597,6 +1599,23 @@ const routes = {
   },
 
   // Available homes for the public website: no unit numbers, owners, agents or internal notes.
+  // The signatures for the team's unit links (so a shared link opens the unit for whoever receives it).
+  "POST team/home-sigs": async c => {
+    requireStaff(c);
+    const ids = (Array.isArray(c.body.ids) ? c.body.ids : []).map(x => str(x, 64)).filter(x => /^[a-z0-9-]{2,64}$/i.test(x)).slice(0, 500);
+    const sigs = {}; for (const id of ids) sigs[id] = await homeSig(id);
+    return { sigs };
+  },
+  // One unit from a signed link: what a client sees on the website (no unit number, no owner), even if it is team-only.
+  "GET public/home": async c => {
+    const u = new URL(c.req.url, "http://localhost"), id = str(u.searchParams.get("id"), 64), sg = str(u.searchParams.get("s"), 40);
+    if (!id || !sg || sg !== await homeSig(id)) fail(404, "This link isn't valid. Ask your agent for a new one.");
+    let { rows: [o] } = await q("select id, data from offers where id = $1", [id]);
+    if (!o && /^l-/.test(id)) { const { rows: [l] } = await q("select data from listings where id = $1", [id]); if (l && l.data.sharedOffer) ({ rows: [o] } = await q("select id, data from offers where id = $1", [l.data.sharedOffer])); }
+    if (!o) fail(404, "This home is no longer listed. Ask your agent for the latest homes.");
+    c.cache = "private, max-age=60";
+    return { offer: { id: o.id, ...forPublic(o.data) } };
+  },
   "GET public/offers": async c => {
     const { rows } = await q("select id, data from offers order by id");
     c.cache = "public, max-age=60, s-maxage=60";

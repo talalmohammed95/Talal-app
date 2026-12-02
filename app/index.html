@@ -1287,6 +1287,7 @@ body.ext [data-c3d]{display:none!important}
 .thero .kick,.thero .kicker,.thero .eyebrow,.fhero .kick,.fhero .kicker,.race .kick,.race .kicker,.dhead .kick,.mvcard .kick,.sstar .kick,.shero .kick,.sh-eye{color:#F3DDAE!important;text-shadow:0 1px 8px rgba(10,28,30,.65)!important;font-size:13px!important;letter-spacing:.18em!important;opacity:1!important}
 .thero .kick,.fhero .kick{font-size:14px!important}
 @media (max-width:700px){div.ocard:has(.ow){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;grid-template-columns:none!important}div.ocard:has(.ow) .actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}div.ocard:has(.ow) .actions .btn{width:100%;justify-content:center;min-height:46px;font-size:14px}div.ocard:has(.ow) .actions .btn.primary{grid-column:1/-1}}
+.teamhint{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:rgba(253,248,240,.97);border:1px solid rgba(168,133,79,.5);box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:13.5px}.teamhint span{flex:1;min-width:160px}
 /* Bottom menu bar in the same flow: frosted paper, gold line, square selected tab with a gold mark */
 .bnav{background:rgba(253,248,240,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(168,133,79,.38)!important;box-shadow:0 -6px 20px rgba(29,78,82,.06)!important}
 .bnav .tab,.bnav .bn-more{border-radius:0!important;color:#4F6664!important;position:relative;font-weight:600!important;letter-spacing:.01em}
@@ -3483,6 +3484,15 @@ async function enterServer(u){if(entering)return;entering=true;
     if(!enterServer.vis){enterServer.vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}})}
     if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!ssGet("orla.easy")&&!/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
   }finally{entering=false}}
+// A unit link opened by someone who isn't logged in: agents can log in and land on the same unit with every detail.
+function teamHint(h,s,gate){ssSet("orla.pendHome",JSON.stringify({h,s,at:Date.now()}));
+  if(gate){setAuthGate("signin");setTimeout(()=>toast("Log in to open this home"),400);return}
+  if(document.querySelector("#teamhint"))return;document.body.insertAdjacentHTML("beforeend",`<div id="teamhint" class="teamhint"><span>Orla team? Log in to see every detail of this home.</span><button class="btn sm primary" data-th-login>Log in</button><button class="btn sm ghost" data-th-x aria-label="Close">✕</button></div>`)}
+document.addEventListener("click",e=>{if(e.target.closest("[data-th-x]")){const t=$("#teamhint");if(t)t.remove();return}if(e.target.closest("[data-th-login]")){const t=$("#teamhint");if(t)t.remove();setAuthGate("signin")}});
+// After logging in, open the unit the link was for.
+setInterval(()=>{if(!SRV||!uid||!isTeam()||!all().length)return;let p=null;try{p=JSON.parse(ssGet("orla.pendHome")||"null")}catch(e){}if(!p||!p.h)return;
+  const o=all().find(x=>x.id===p.h||x.listingId===p.h||x.fromListing===p.h);if(!o){if(Date.now()-(p.at||0)>60000)try{sessionStorage.removeItem("orla.pendHome")}catch(e){}return}
+  try{sessionStorage.removeItem("orla.pendHome")}catch(e){}document.body.classList.remove("solo");state.sel=o.id;show("offers");try{renderList();renderDetail()}catch(x){}setTimeout(()=>{const d=document.querySelector("#detail");if(d)d.scrollIntoView({block:"start"})},250)},1200);
 async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("loading");
   try{const cf=await api("auth/config");emailOn=!!cf.emailEnabled;BLOB_ON=!!cf.blob}catch(e){}
   const qs=new URLSearchParams(location.search),vt=qs.get("verify"),rt=qs.get("reset");
@@ -3497,7 +3507,7 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   const wantSignup=qs.get("signup")==="1",as=qs.get("as");if(wantSignup||as||qs.get("find"))history.replaceState(null,"",location.pathname);
   if(qs.get("find")==="1")try{sessionStorage.removeItem("orla.wiz")}catch(e){}
   if(as){const r=document.querySelector(`input[name="g-role"][value="${as==="team"?"agent":as==="agent"?"broker":as}"]`);if(r)r.checked=true}
-  let home=qs.get("home");const find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}
+  let home=qs.get("home"),hsig=qs.get("s");if(!home){try{const p=JSON.parse(ssGet("orla.pendHome")||"null");if(p&&p.h){home=p.h;hsig=p.s||""}}catch(e){}}const find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}
   
   {const dl=qs.get("deal"),ty=qs.get("type"),pm=qs.get("pmax");if(dl==="rent"||dl==="sale"){state.deal=dl;state.bld="";state.agent=""}if(/^[0-3]$/.test(ty||""))state.type=ty;if(/^\d{4,9}$/.test(pm||""))state.pmax=pm;if(dl||ty||pm){state.hide=true;try{syncFilters()}catch(e){}}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="best"}if(home||homes||guide||qs.get("a")||qs.get("deal"))history.replaceState(null,"",location.pathname);
   await enterServer();if((wantSignup||as)&&!uid){setAuthGate("signup");return}
@@ -3506,7 +3516,11 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   // A shared link can point at a listing that is still loading (e.g. the CEO's view of the team's units): wait for it.
   if(home&&!all().some(o=>o.id===home||o.listingId===home||o.fromListing===home)){let n=0;const t=setInterval(()=>{const o=all().find(o=>o.id===home||o.listingId===home||o.fromListing===home);
     if(o){clearInterval(t);state.sel=o.id;store.set("orla.sel",o.id);show("offers");try{renderDetail()}catch(x){}setTimeout(()=>{const d=document.querySelector("#detail");if(d)d.scrollIntoView({block:"start"})},250)}else if(++n>40)clearInterval(t)},300)}
-  {const H=home&&all().find(o=>o.id===home||o.listingId===home||o.fromListing===home);if(H)home=H.id}
+  {const H=home&&all().find(o=>o.id===home||o.listingId===home||o.fromListing===home);if(H){home=H.id;try{sessionStorage.removeItem("orla.pendHome")}catch(e){}}
+   // Not in this person's homes (a client, or an agent who isn't logged in on this phone): open it from the signed link.
+   else if(home&&!isTeam()){const h0=home;home=null;if(hsig){api("public/home?id="+encodeURIComponent(h0)+"&s="+encodeURIComponent(hsig)).then(r=>{const o=r.offer;if(!OFFERS.some(x=>x.id===o.id))OFFERS.push(o);ALLC=null;
+        document.body.classList.add("solo");state.sel=o.id;show("offers");try{renderList();renderDetail()}catch(x){}scrollTo(0,0);teamHint(h0,hsig)}).catch(x=>{toast(x.message);teamHint(h0,hsig)})}
+     else teamHint(h0,"",true)}}
   if(home&&all().some(o=>o.id===home)){if(!isTeam())document.body.classList.add("solo");state.sel=home;store.set("orla.sel",home);show("offers");try{renderDetail()}catch(x){}setTimeout(()=>{if(document.body.classList.contains("solo")&&matchMedia("(max-width:860px)").matches){scrollTo(0,0);return}const t=document.querySelector("#detail");if(t)t.scrollIntoView({block:"start"})},250)}
   else if(find&&VISITOR)setTimeout(openWizard,400);
   else if(homes)show("offers");
@@ -3837,7 +3851,7 @@ function ceoWa(o){const me=(meInfo&&meInfo.name)||"",price=o.deal==="rent"?aed(o
     [o.deal==="rent"?"For rent":o.deal==="both"?"For sale or rent":"For sale",price].join(" · "),
     [o.size?fmt(o.size)+" sq ft":"",known(o.floor)?o.floor:"",known(o.view)?shortView(o.view)+" view":"",known(o.furn)?o.furn:""].filter(Boolean).join(" · "),
     o.owner?"Owner: "+o.owner+(o.ownerPhone?" · "+o.ownerPhone:""):"",o.avail&&o.avail!=="Available"?"Status: "+o.avail:"",
-    "",`Open it in the app (photos, floor plan, owner, market check): ${location.origin}/app/?home=${encodeURIComponent(o.id)}`,"",firstName(me)||"Orla Properties"].filter((x,i,a)=>x!==""||a[i-1]!=="");
+    "",`Open it in the app (photos, floor plan, owner, market check): ${homeLink(o)}`,"",firstName(me)||"Orla Properties"].filter((x,i,a)=>x!==""||a[i-1]!=="");
   return "https://wa.me/"+waNum((CEO_C&&CEO_C.phone)||CEO_PHONE)+"?text="+encodeURIComponent(L.join("\n"))}
 // Tap: open WhatsApp at once. In the home-screen app (iPhone/iPad) a new window can be refused, so the page itself goes to WhatsApp.
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-share-ceo]");if(!a)return;e.preventDefault();e.stopPropagation();const o=all().find(x=>x.id===a.dataset.shareCeo),u=o?ceoWa(o):a.href;
@@ -4054,7 +4068,12 @@ $("#team").addEventListener("change",async e=>{const oc=e.target.closest("[data-
 
 /* ---------------- Viewings and full details go through the listing agent ---------------- */
 // The home's own link goes with every message about it, so the agent opens exactly that home (with its unit number, for them).
-const homeLink=o=>location.origin+"/app/?home="+encodeURIComponent(o.id)+(isTeam()&&myKey()&&AGENTS[myKey()]?"&a="+encodeURIComponent(myKey()):"");
+// Unit links carry a signature from the server, so they open the unit for whoever receives them (client or agent), even when it is team-only.
+const HS={};let hsT=0;
+function loadSigs(){if(!SRV||!isTeam())return;const ids=[...new Set(all().map(o=>o.id).concat(all().map(o=>o.listingId).filter(Boolean)))].filter(id=>!HS[id]);if(!ids.length)return;
+  api("team/home-sigs",{ids:ids.slice(0,500)}).then(r=>Object.assign(HS,r.sigs||{})).catch(()=>{})}
+setInterval(()=>{if(SRV&&isTeam()&&all().length)loadSigs()},20000);setTimeout(()=>{if(SRV&&isTeam())loadSigs()},2500);setTimeout(()=>{if(SRV&&isTeam())loadSigs()},7000);
+const homeLink=o=>location.origin+"/app/?home="+encodeURIComponent(o.id)+(HS[o.id]?"&s="+HS[o.id]:"")+(isTeam()&&myKey()&&AGENTS[myKey()]?"&a="+encodeURIComponent(myKey()):"");
 function leadMsg(o,kind){return leadMsg0(o,kind)+"\n\n"+homeLink(o)}
 function leadMsg0(o,kind){const a=agentOf(o),f=String(a.name||"").split(" ")[0],what=bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+" ("+dealWord(o).toLowerCase()+", AED "+(o.deal==="rent"?fmt(o.rent)+" a year":fmt(o.price))+")",ref="Ref "+lstRef(o);
   if(ROLE==="broker")return kind==="viewing"?`Hello ${f}, I'm ${(meInfo&&meInfo.name)||"an agent"}${profile&&profile.company?" from "+profile.company:""}. I have a client for the ${what}. Can we book a viewing? ${ref}`:`Hello ${f}, I'm ${(meInfo&&meInfo.name)||"an agent"}${profile&&profile.company?" from "+profile.company:""}. Could you send me the floor plan, exact floor and availability of the ${what}? ${ref}`;
