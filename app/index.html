@@ -1493,7 +1493,7 @@ html.native .a2ban,html.native #a2hs{display:none!important}
             <select id="f-bld" aria-label="Building"><option value="">All buildings</option><option value="1">Peninsula One</option><option value="2">Peninsula Two</option><option value="3">Peninsula Three</option><option value="4">Peninsula Four</option><option value="5">Peninsula Five</option></select>
           </div>
           <div class="frow">
-            <select id="f-sort" aria-label="Sort"><option value="best">Best first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="psf-asc">Best price for the size</option><option value="value">Best deals</option><option value="yield-desc">Best return from rent</option><option value="newest">Newest</option><option value="dom-desc">Listed longest</option><option value="size-desc">Biggest first</option><option value="bld">Building</option></select>
+            <select id="f-sort" aria-label="Sort"><option value="best">Best first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select>
             <input id="f-q" type="search" placeholder="Search view, floor, agent…" aria-label="Search">
           </div>
           <div class="frow fagent"><select id="f-agent" data-f="agent" aria-label="Agent"><option value="">All agents</option></select></div>
@@ -2797,7 +2797,7 @@ $("#cl-form").addEventListener("submit",e=>{e.preventDefault();const g=id=>$(id)
   clients=old?clients.map(x=>x.id===id?c:x):clients.concat(c);persist();resetClientForm();renderAll();toast(old?"Client updated":"Client saved")});
 $("#cl-new").onclick=resetClientForm;
 $("#cl-del").onclick=()=>{const b=$("#cl-del");if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to delete";return}const id=$("#cl-id").value;clients=clients.filter(c=>c.id!==id);if(state.client===id)state.client=null;persist();resetClientForm();renderAll();toast("Client deleted")};
-function syncFilters(){document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.deal===state.deal));$("#f-type").value=state.type;$("#f-bld").value=state.bld;$("#f-sort").value=state.sort;$("#f-q").value=state.q||"";fillAgentFilter();
+function syncFilters(){if(!["best","price-asc","price-desc"].includes(state.sort))state.sort="best";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.deal===state.deal));$("#f-type").value=state.type;$("#f-bld").value=state.bld;$("#f-sort").value=state.sort;$("#f-q").value=state.q||"";fillAgentFilter();
   document.querySelectorAll("[data-f]").forEach(el=>{const v=state[el.dataset.f];if(el.type==="checkbox")el.checked=!!v;else el.value=el.dataset.num&&v?fmt(+v):(v??"")});saveFilters()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const c=clients.find(x=>x.id===b.dataset.cid);if(!c)return;
   if(b.dataset.act==="edit")editClient(c);
