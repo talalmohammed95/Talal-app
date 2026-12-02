@@ -3829,21 +3829,17 @@ function ownerWa(o){const me=(meInfo&&meInfo.name)||"your agent";
 /* The owner's buttons on a unit: call, ask for a viewing, and send the owner's tracking page (their home, the progress, the interest and similar homes). */
 // "Send to Mr Munir": the unit with every detail and a link that opens it inside the app, where the CEO sees everything.
 const mrCeo=n=>"Mr "+String(n||CEO_NAME).replace(/^\s*mr\.?\s+/i,"").trim().split(/\s+/)[0];
-const ceoBtn=o=>SRV&&isTeam()&&!isCEO()?`<button class="btn" data-share-ceo="${esc(o.id)}">${ic("share")}Send to ${esc(mrCeo())}</button>`:"";
-let CEO_C=null;setTimeout(()=>{if(SRV&&isTeam()&&!isCEO())api("team/ceo").then(r=>CEO_C=r).catch(()=>{})},4000);
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-share-ceo]");if(!b)return;e.preventDefault();const o=all().find(x=>x.id===b.dataset.shareCeo);if(!o)return;
-  const w=window.open("","_blank");
-  try{if(!CEO_C)CEO_C=await api("team/ceo")}catch(x){CEO_C={name:CEO_NAME,phone:""}}
-  const me=(meInfo&&meInfo.name)||"",price=o.deal==="rent"?aed(o.rent)+" / year":o.deal==="both"?aed(o.price)+" (or "+aed(o.rent)+" / year)":aed(o.price);
-  const L=[`${dayHi()} ${mrCeo(CEO_C.name)},`,"",`${unitName(o,true)}`,
+const CEO_PHONE="0505059919";
+let CEO_C=null;setTimeout(()=>{if(SRV&&isTeam()&&!isCEO())api("team/ceo").then(r=>CEO_C=r).catch(()=>{})},3000);
+// The WhatsApp link is built right away, so the button is a plain link: it works on every phone, also in the home-screen app.
+function ceoWa(o){const me=(meInfo&&meInfo.name)||"",price=o.deal==="rent"?aed(o.rent)+" / year":o.deal==="both"?aed(o.price)+" (or "+aed(o.rent)+" / year)":aed(o.price);
+  const L=[`${dayHi()} ${mrCeo(CEO_C&&CEO_C.name)},`,"",unitName(o,true),
     [o.deal==="rent"?"For rent":o.deal==="both"?"For sale or rent":"For sale",price].join(" · "),
     [o.size?fmt(o.size)+" sq ft":"",known(o.floor)?o.floor:"",known(o.view)?shortView(o.view)+" view":"",known(o.furn)?o.furn:""].filter(Boolean).join(" · "),
-    o.owner?"Owner: "+o.owner+(o.ownerPhone?" · "+o.ownerPhone:""):"",
-    o.avail&&o.avail!=="Available"?"Status: "+o.avail:"",
+    o.owner?"Owner: "+o.owner+(o.ownerPhone?" · "+o.ownerPhone:""):"",o.avail&&o.avail!=="Available"?"Status: "+o.avail:"",
     "",`Open it in the app (photos, floor plan, owner, market check): ${location.origin}/app/?home=${encodeURIComponent(o.id)}`,"",firstName(me)||"Orla Properties"].filter((x,i,a)=>x!==""||a[i-1]!=="");
-  const url="https://wa.me/"+(CEO_C.phone?waNum(CEO_C.phone):"")+"?text="+encodeURIComponent(L.join("\n"));
-  if(w)w.location=url;else location.href=url;
-  if(!CEO_C.phone)toast("Choose "+mrCeo()+" in WhatsApp. Add his phone number in Admin, Users, to send it straight to him.")});
+  return "https://wa.me/"+waNum((CEO_C&&CEO_C.phone)||CEO_PHONE)+"?text="+encodeURIComponent(L.join("\n"))}
+const ceoBtn=o=>SRV&&isTeam()&&!isCEO()?`<a class="btn" data-share-ceo="${esc(o.id)}" href="${esc(ceoWa(o))}" target="_blank" rel="noopener">${ic("share")}Send to ${esc(mrCeo())}</a>`:"";
 function ownerActs(o){const kind=o.mine?"listing":o.listingId?"listing":"offer",id=o.mine?o.id:(o.listingId||o.id),track=SRV&&shareable(o);
   if(!o.ownerPhone&&!track&&!ceoBtn(o))return"";
   return `<div class="actions">${o.ownerPhone?`<a class="btn primary" href="tel:${esc(telOf(o.ownerPhone))}">${ic("phone")}Call owner</a><a class="btn" href="${esc(ownerWa(o))}" target="_blank" rel="noopener">${ic("chat")}Ask for a viewing</a>`:""}${track?`<button class="btn" data-own-track="${kind}" data-id="${esc(id)}">${ic("chart")}Send to owner</button>`:""}${ceoBtn(o)}</div>
