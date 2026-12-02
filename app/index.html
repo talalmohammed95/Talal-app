@@ -188,6 +188,8 @@ textarea.copybox{width:100%;min-height:140px;border:1px solid var(--line);border
   body.print-present main{display:none!important}
   body.print-present #present{position:static;overflow:visible}
   body.print-present .pbar{display:none}
+  body.print-present::after,body.print-present::before,body.print-present .bnav,body.print-present #wafab{display:none!important}
+  body.print-present #present{background:#fff!important;inset:auto!important;height:auto!important}
 }
 .grid3{align-items:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:980px){.grid3{grid-template-columns:minmax(0,1fr)}}
@@ -2832,7 +2834,11 @@ function renderPresent(){
     <div class="agent"><div class="who"><img class="aph" src="${esc(agentImg(o))}" alt=""><div><b>${esc(a.name)}</b><span>Orla Properties L.L.C · Licensed broker · BRN 41837</span></div></div><span class="phone num">${esc(a.phone)}</span></div>
     <p class="src">Prices and availability subject to confirmation. Drive times approximate.</p>
    </div>`;
-  const pp=$("#p-print");if(pp)pp.onclick=()=>{document.body.classList.add("print-present");window.print()};
+  const pp=$("#p-print");if(pp)pp.onclick=async()=>{
+    // iPhone and iPad can't print from the home-screen app: make the print-ready PDF (the sales offer pages) and open the share sheet, where Print is one tap.
+    if(isIOS()){pp.disabled=true;const t0=pp.textContent;pp.textContent="Preparing…";try{const ids=pres.ids.slice();closePresent();openSalesOffer(ids,"");await new Promise(r=>setTimeout(r,1200));
+        const blob=await soPdfBlob();await shareFile(blob,soFile("pdf"),"Print");toast("Tap Print in the share menu")}catch(x){if(x&&x.name!=="AbortError")toast("Open the PDF and tap Print")}finally{pp.disabled=false;pp.textContent=t0}return}
+    document.body.classList.add("print-present");window.print()};
   $("#p-close").onclick=closePresent;$("#p-prev").onclick=()=>stepPresent(-1);$("#p-next").onclick=()=>stepPresent(1);
 }
 (()=>{let x0=null;const P=$("#present");P.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});P.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)stepPresent(dx<0?1:-1)},{passive:true})})();
@@ -3500,6 +3506,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-th-x]")){const 
 setInterval(()=>{if(!SRV||!uid||!isTeam()||!all().length)return;let p=null;try{p=JSON.parse(ssGet("orla.pendHome")||"null")}catch(e){}if(!p||!p.h)return;
   const o=all().find(x=>x.id===p.h||x.listingId===p.h||x.fromListing===p.h);if(!o){if(Date.now()-(p.at||0)>60000)try{sessionStorage.removeItem("orla.pendHome")}catch(e){}return}
   try{sessionStorage.removeItem("orla.pendHome")}catch(e){}document.body.classList.remove("solo");state.sel=o.id;show("offers");try{renderList();renderDetail()}catch(x){}setTimeout(()=>{const d=document.querySelector("#detail");if(d)d.scrollIntoView({block:"start"})},250)},1200);
+window.addEventListener("afterprint",()=>document.body.classList.remove("print-present"));
 async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("loading");
   try{const cf=await api("auth/config");emailOn=!!cf.emailEnabled;BLOB_ON=!!cf.blob}catch(e){}
   const qs=new URLSearchParams(location.search),vt=qs.get("verify"),rt=qs.get("reset");
