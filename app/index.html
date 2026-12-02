@@ -1493,7 +1493,7 @@ html.native .a2ban,html.native #a2hs{display:none!important}
             <select id="f-bld" aria-label="Building"><option value="">All buildings</option><option value="1">Peninsula One</option><option value="2">Peninsula Two</option><option value="3">Peninsula Three</option><option value="4">Peninsula Four</option><option value="5">Peninsula Five</option></select>
           </div>
           <div class="frow">
-            <select id="f-sort" aria-label="Sort"><option value="best">Best first</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select>
+            <select id="f-sort" aria-label="Sort"><option value="price-desc">Price: high to low</option><option value="price-asc">Price: low to high</option><option value="newest">Newest</option><option value="value">Best deals</option></select>
             <input id="f-q" type="search" placeholder="Search view, floor, agent…" aria-label="Search">
           </div>
           <div class="frow fagent"><select id="f-agent" data-f="agent" aria-label="Agent"><option value="">All agents</option></select></div>
@@ -2797,7 +2797,7 @@ $("#cl-form").addEventListener("submit",e=>{e.preventDefault();const g=id=>$(id)
   clients=old?clients.map(x=>x.id===id?c:x):clients.concat(c);persist();resetClientForm();renderAll();toast(old?"Client updated":"Client saved")});
 $("#cl-new").onclick=resetClientForm;
 $("#cl-del").onclick=()=>{const b=$("#cl-del");if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to delete";return}const id=$("#cl-id").value;clients=clients.filter(c=>c.id!==id);if(state.client===id)state.client=null;persist();resetClientForm();renderAll();toast("Client deleted")};
-function syncFilters(){if(!["best","price-asc","price-desc"].includes(state.sort))state.sort="best";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.deal===state.deal));$("#f-type").value=state.type;$("#f-bld").value=state.bld;$("#f-sort").value=state.sort;$("#f-q").value=state.q||"";fillAgentFilter();
+function syncFilters(){if(!["price-desc","price-asc","newest","value"].includes(state.sort))state.sort="value";document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.deal===state.deal));$("#f-type").value=state.type;$("#f-bld").value=state.bld;$("#f-sort").value=state.sort;$("#f-q").value=state.q||"";fillAgentFilter();
   document.querySelectorAll("[data-f]").forEach(el=>{const v=state[el.dataset.f];if(el.type==="checkbox")el.checked=!!v;else el.value=el.dataset.num&&v?fmt(+v):(v??"")});saveFilters()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const c=clients.find(x=>x.id===b.dataset.cid);if(!c)return;
   if(b.dataset.act==="edit")editClient(c);
@@ -3524,7 +3524,7 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   if(as){const r=document.querySelector(`input[name="g-role"][value="${as==="team"?"agent":as==="agent"?"broker":as}"]`);if(r)r.checked=true}
   let home=qs.get("home"),hsig=qs.get("s");if(!home){try{const p=JSON.parse(ssGet("orla.pendHome")||"null");if(p&&p.h){home=p.h;hsig=p.s||""}}catch(e){}}const find=qs.get("find")==="1",homes=qs.get("homes")==="1",guide=qs.get("guide")==="1";if(qs.get("real")==="1")state.real=true;if(/^(places|easy)$/.test(qs.get("from")||"")){try{sessionStorage.setItem("orla.easy","1")}catch(e){}}
   
-  {const dl=qs.get("deal"),ty=qs.get("type"),pm=qs.get("pmax");if(dl==="rent"||dl==="sale"){state.deal=dl;state.bld="";state.agent=""}if(/^[0-3]$/.test(ty||""))state.type=ty;if(/^\d{4,9}$/.test(pm||""))state.pmax=pm;if(dl||ty||pm){state.hide=true;try{syncFilters()}catch(e){}}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="best"}if(home||homes||guide||qs.get("a")||qs.get("deal"))history.replaceState(null,"",location.pathname);
+  {const dl=qs.get("deal"),ty=qs.get("type"),pm=qs.get("pmax");if(dl==="rent"||dl==="sale"){state.deal=dl;state.bld="";state.agent=""}if(/^[0-3]$/.test(ty||""))state.type=ty;if(/^\d{4,9}$/.test(pm||""))state.pmax=pm;if(dl||ty||pm){state.hide=true;try{syncFilters()}catch(e){}}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="value"}if(home||homes||guide||qs.get("a")||qs.get("deal"))history.replaceState(null,"",location.pathname);
   await enterServer();if((wantSignup||as)&&!uid){setAuthGate("signup");return}
   // From the public website: a home opens straight on its page; "Get 3 options" opens the questions.
   {const bq=qs.get("b");if(/^[1-5]$/.test(bq||"")){state.bld=bq;try{syncFilters();renderList()}catch(e){}}}
