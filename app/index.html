@@ -1295,6 +1295,7 @@ body.ext [data-c3d]{display:none!important}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .wtile{background:rgba(201,164,106,.10)!important;border-color:rgba(201,164,106,.35)!important}:root:not([data-theme="light"]) .wtile span{color:#E8C98E!important}:root:not([data-theme="light"]) .wtile b{color:#F3DDAE!important}:root:not([data-theme="light"]) .wtile small{color:#B5C0BC!important}}
 :root[data-theme="dark"] .wtile{background:rgba(201,164,106,.10)!important;border-color:rgba(201,164,106,.35)!important}:root[data-theme="dark"] .wtile span{color:#E8C98E!important}:root[data-theme="dark"] .wtile b{color:#F3DDAE!important}:root[data-theme="dark"] .wtile small{color:#B5C0BC!important}
 .qb2{display:flex;flex-direction:column;gap:8px}.qb2 .qrow1{display:grid;grid-template-columns:1fr auto;gap:8px}.qb2 .qrow1>.btn:only-child{grid-column:1/-1}.qb2 .qrow3{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}.qb2 .btn{justify-content:center;min-height:48px}.qb2 .qrow3 .btn{font-size:14px;padding-left:6px!important;padding-right:6px!important;gap:5px}.qb2 .qrow1 [data-qa="edit"]{min-width:96px}
+.dacts{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.dacts>.btn{justify-content:center;min-height:48px;width:100%;font-size:14.5px;padding-left:8px!important;padding-right:8px!important}.dacts>#d-so{grid-column:1/-1}
 /* Bottom menu bar in the same flow: frosted paper, gold line, square selected tab with a gold mark */
 .bnav{background:rgba(253,248,240,.92)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(168,133,79,.38)!important;box-shadow:0 -6px 20px rgba(29,78,82,.06)!important}
 .bnav .tab,.bnav .bn-more{border-radius:var(--shape,12px)!important;color:#4F6664!important;position:relative;font-weight:600!important;letter-spacing:.01em}
@@ -2191,18 +2192,17 @@ function renderList(){repBtnSync();
   renderDetail();
 }
 function kv(k,v,cls=""){return `<div class="kv ${cls}"><span>${esc(k)}</span><span class="num">${esc(v)}</span></div>`}
+// The WhatsApp message for a home: short, elegant lines, no emojis, with the link that opens the home.
 function offerText(o){
-  const a=agentOf(o),p=priceLine(o);
-  let t=`*${unitName(o,false)}* (${o.deal==="rent"?"for rent":o.deal==="both"?"for sale or rent":"for sale"})\n`;
-  t+=`${o.title}\n💰 ${p.big}${p.sub?" ("+p.sub+")":""}\n`;
-  if(o.size)t+=`📐 ${fmt(o.size)} sq ft\n`;
-  t+=`🏢 Floor: ${o.floor} · View: ${o.view}\n`;
-  if(o.furn&&o.furn!=="—")t+=`🛋 ${o.furn}\n`;
-  if(o.deal!=="rent"){const c=costs(o.price);t+=`Total with fees: ${aed(c.total)} (DLD ${aed(c.dld)} + ${aed(FEES.trustee+FEES.admin)} trustee & admin)\n`}
-  if(o.cheques)t+=`Cheques: ${o.cheques}\n`;
-  t+=`Business Bay, on the Dubai Canal · 7 min to Dubai Mall\n`;
-  t+=`\n${a.name} · Orla Properties · BRN 41837\n${a.phone}`;
-  return t;
+  const a=agentOf(o),p=priceLine(o),deal=o.deal==="rent"?"For rent":o.deal==="both"?"For sale or rent":"For sale";
+  const L=[`*${unitName(o,false)}*`,`${deal} · ${p.big}${p.sub?" ("+p.sub+")":""}`,""];
+  const f=[o.size?fmt(o.size)+" sq ft":"",o.furn&&o.furn!=="—"&&known(o.furn)?o.furn:""].filter(Boolean);
+  if(f.length)L.push(f.join(" · "));
+  if(o.deal!=="rent"&&o.price){const c=costs(o.price);L.push(`Total with fees: ${aed(c.total)}`)}
+  if(o.deal!=="sale"&&o.cheques)L.push(`Payment: ${o.cheques} cheques`);
+  L.push("The Peninsula, Business Bay · on the Dubai Canal, 7 minutes from Dubai Mall","",`Photos, floor plan and details:`,homeLink(o),"",`${a.name}`,`Orla Properties · BRN 41837`);
+  if(a.phone)L.push(ph0(a.phone));
+  return L.join("\n");
 }
 let lastViewed="";
 /* ---------------- 3D models and 360° tours ---------------- */
@@ -2442,13 +2442,12 @@ function renderDetail(){
       ${tourCard(o)}
       ${sunCard(o)}
       ${isTeam()?"":askBox(o)}
-      <div class="actions">
+      <div class="actions dacts">
         ${canEditOffer(o)?'<button class="btn" id="d-oedit">'+ic("pen")+'Edit this home</button>':""}
         ${isTeam()&&SRV?`<button class="btn primary" id="d-so">${ic("file")}Sales offer</button><button class="btn" data-cmp-offer="${esc(o.id)}">${ic("chart")}Market comparison</button>`:""}
         <button class="btn${isTeam()&&SRV?"":" primary"}" id="d-star">${ic("star")}${starred.has(o.id)?"On shortlist":"Add to shortlist"}</button>
         <button class="btn" id="d-present">${ic("monitor")}${ROLE==="client"?"View full screen":"Present to client"}</button>
-        ${ROLE==="client"?"":`<button class="btn" id="d-copy">${ic("copy")}Copy offer text</button>
-        <a class="btn" href="${wa}" target="_blank" rel="noopener">${ic("chat")}Share on WhatsApp</a>`}
+        ${ROLE==="client"?"":`<a class="btn" data-wa-offer="${esc(o.id)}" href="${wa}" target="_blank" rel="noopener">${ic("chat")}Share on WhatsApp</a>`}
         ${o.deal!=="rent"?'<button class="btn" id="d-calc">'+ic("calc")+'Open in calculator</button>':""}
         ${(o.mine||o.listingId)&&SRV?'<button class="btn" id="d-edit">'+ic("file")+'Edit listing</button>':""}${o.mine?'<button class="btn" id="d-del">Delete listing</button>':""}
       </div>
@@ -3507,6 +3506,8 @@ setInterval(()=>{if(!SRV||!uid||!isTeam()||!all().length)return;let p=null;try{p
   const o=all().find(x=>x.id===p.h||x.listingId===p.h||x.fromListing===p.h);if(!o){if(Date.now()-(p.at||0)>60000)try{sessionStorage.removeItem("orla.pendHome")}catch(e){}return}
   try{sessionStorage.removeItem("orla.pendHome")}catch(e){}document.body.classList.remove("solo");state.sel=o.id;show("offers");try{renderList();renderDetail()}catch(x){}setTimeout(()=>{const d=document.querySelector("#detail");if(d)d.scrollIntoView({block:"start"})},250)},1200);
 window.addEventListener("afterprint",()=>document.body.classList.remove("print-present"));
+// Share on WhatsApp: the message is written at the moment of tapping, so the link always carries its private code.
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-wa-offer]");if(!a)return;const o=all().find(x=>x.id===a.dataset.waOffer);if(o)a.href="https://wa.me/?text="+encodeURIComponent(offerText(o))},true);
 async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("loading");
   try{const cf=await api("auth/config");emailOn=!!cf.emailEnabled;BLOB_ON=!!cf.blob}catch(e){}
   const qs=new URLSearchParams(location.search),vt=qs.get("verify"),rt=qs.get("reset");
@@ -4084,8 +4085,8 @@ $("#team").addEventListener("change",async e=>{const oc=e.target.closest("[data-
 // Unit links carry a signature from the server, so they open the unit for whoever receives them (client or agent), even when it is team-only.
 const HS={};let hsT=0;
 function loadSigs(){if(!SRV||!isTeam())return;const ids=[...new Set(all().map(o=>o.id).concat(all().map(o=>o.listingId).filter(Boolean)))].filter(id=>!HS[id]);if(!ids.length)return;
-  api("team/home-sigs",{ids:ids.slice(0,500)}).then(r=>Object.assign(HS,r.sigs||{})).catch(()=>{})}
-setInterval(()=>{if(SRV&&isTeam()&&all().length)loadSigs()},20000);setTimeout(()=>{if(SRV&&isTeam())loadSigs()},2500);setTimeout(()=>{if(SRV&&isTeam())loadSigs()},7000);
+  return api("team/home-sigs",{ids:ids.slice(0,500)}).then(r=>Object.assign(HS,r.sigs||{})).catch(()=>{})}
+let hsBusy=false;setInterval(()=>{if(!hsBusy&&SRV&&uid&&isTeam()&&all().length){hsBusy=true;Promise.resolve(loadSigs()).finally(()=>setTimeout(()=>hsBusy=false,1500))}},3000);
 const homeLink=o=>location.origin+"/app/?home="+encodeURIComponent(o.id)+(HS[o.id]?"&s="+HS[o.id]:"")+(isTeam()&&myKey()&&AGENTS[myKey()]?"&a="+encodeURIComponent(myKey()):"");
 function leadMsg(o,kind){return leadMsg0(o,kind)+"\n\n"+homeLink(o)}
 function leadMsg0(o,kind){const a=agentOf(o),f=String(a.name||"").split(" ")[0],what=bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+" ("+dealWord(o).toLowerCase()+", AED "+(o.deal==="rent"?fmt(o.rent)+" a year":fmt(o.price))+")",ref="Ref "+lstRef(o);
