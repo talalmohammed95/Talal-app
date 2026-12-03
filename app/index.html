@@ -3187,7 +3187,7 @@ function setPageHead(v){document.body.classList.toggle("ext",ROLE==="broker");co
   $("#pagehead").innerHTML=`<div class="phi">${ic(p[0])}</div><div class="ph-t"><h1>${esc(p[1])}</h1><p>${esc(sub)}</p></div>${add}`}
 // "Add a new unit" on Offers: straight to an empty listing form.
 document.addEventListener("click",e=>{if(!e.target.closest("[data-add-unit]"))return;e.preventDefault();show("mine");setTimeout(()=>{const n=$("#mu-new");if(n)n.click();else try{resetMineForm()}catch(x){}},60);const go=()=>{const f=$("#mine-form");if(!f)return;const card=f.closest(".panel")||f;card.scrollIntoView({block:"start"});scrollBy(0,-90);const u=$("#m-unit");if(u)u.focus({preventScroll:true})};setTimeout(go,250);setTimeout(go,700)});
-function updateAcct(){{const l=$("#vlogin-btn");if(l)l.hidden=!VISITOR}if(VISITOR){$("#acct-name").textContent="Sign up";$("#acct-btn").classList.remove("top");$("#acct-img").src=initialsAvatar("+");$("#menu-site").hidden=CLOUD;$("#gate-back").hidden=CLOUD;return}
+function updateAcct(){{const l=$("#vlogin-btn");if(l)l.hidden=!VISITOR}if(VISITOR){$("#acct-name").textContent="Sign up";$("#acct-btn").setAttribute("aria-label","Sign up or log in");$("#acct-btn").classList.remove("top");$("#acct-img").src=initialsAvatar("+");$("#menu-site").hidden=CLOUD;$("#gate-back").hidden=CLOUD;return}
   const n=(meInfo&&meInfo.name)||(CLOUD?"Account":"Admin");const top=isTeam()&&topAgent()&&topAgent().key===myKey();$("#acct-name").textContent=firstName(n,profile&&profile.role)+(top?" ★":"");$("#acct-btn").classList.toggle("top",!!top);
   $("#acct-img").src=myPhoto()||(meInfo&&meInfo.avatarUrl)||initialsAvatar(n);$("#menu-site").hidden=CLOUD;$("#gate-back").hidden=CLOUD}
 function closeMenus(){$("#tmore-pop").hidden=true;$("#tmore-btn").setAttribute("aria-expanded","false");$("#acct-menu").hidden=true;$("#acct-btn").setAttribute("aria-expanded","false");$("#more-sheet").hidden=true}
@@ -6687,6 +6687,18 @@ html:not(#_) body .p3d.full{position:fixed;inset:0;z-index:9999;margin:0;border-
 body.p3d-open{overflow:hidden}
 @media (max-width:760px){.p3d-stage{aspect-ratio:4/3.4}html:not(#_) body .p3d{padding:14px;border-radius:18px}}
 @media (prefers-reduced-motion:reduce){.p3d.on .p3d-stage,.p3d-spin{animation:none}}
+</style>
+<style id="m-acct-one">
+/* Phones: visitors get one account icon (sign up or log in) instead of two cut-off buttons */
+@media (max-width:760px){
+ html:not(#_) body .appbar .logo{flex:none!important}
+ html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) #vlogin-btn{display:none!important}
+ html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) .abar-r #acct-btn{width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;display:inline-grid!important;place-items:center;background:var(--v-ink,#1D4E52)!important;border-color:transparent!important;color:#fff}
+ html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) .abar-r #acct-btn>*{display:none!important}
+ html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) .abar-r #acct-btn::before{content:"";width:19px;height:19px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center/contain no-repeat}
+}
 </style>
 </body>
 </html>
