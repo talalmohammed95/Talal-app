@@ -2033,7 +2033,9 @@ const short=n=>n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,"")+"M":Math.round(n/1
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1800)}
 async function copy(text,box){try{await navigator.clipboard.writeText(text);toast("Copied")}catch(e){if(box){box.value=text;box.focus();box.select()}toast("Select the text and copy it")}}
-const costs=p=>{const d=p*FEES.dld;return{dld:d,total:p+d+FEES.trustee+FEES.admin}};
+/* Agency fees (Talal, 3 Dec 2026): 2% of the price on a sale, 5% of the annual rent on a rental. */
+const AGENCY={sale:0.02,rent:0.05};
+const costs=p=>{const d=p*FEES.dld,ag=p*AGENCY.sale;return{dld:d,agency:ag,total:p+d+FEES.trustee+FEES.admin+ag}};
 
 let mine=store.get("orla.mine",[]),teamListings=[],listingsReady=false;
 let starred=new Set(store.get("orla.star",[]));
@@ -2462,8 +2464,8 @@ function renderDetail(){
   if(o.mine&&!SRV&&o.ownerPhone)unit.push(["Owner phone",o.ownerPhone]);
   if(o.date)unit.push(["Date listed",o.date]);
   let money="";
-  if(o.deal!=="rent"){const c=costs(o.price);money+=`<div><h4>Purchase cost</h4>${kv("Price",aed(o.price))}${kv(dldLabel(),aed(c.dld))}${kv("Trustee office fee",aed(FEES.trustee))}${kv("Admin fee",aed(FEES.admin))}${kv("Total cost",aed(c.total),"total")}</div>`}
-  if(o.deal!=="sale")money+=`<div><h4>Rent and payment</h4>${kv("Annual rent",aed(o.rent))}${kv("Monthly equivalent",aed(o.rent/12))}${kv("Cheques",o.cheques||"To agree")}${kv("Security deposit ("+(dep*100)+"%)",aed(o.rent*dep))}${kv("Rent per year",aed(o.rent),"total")}</div>`;
+  if(o.deal!=="rent"){const c=costs(o.price);money+=`<div><h4>Purchase cost</h4>${kv("Price",aed(o.price))}${kv(dldLabel(),aed(c.dld))}${kv("Trustee office fee",aed(FEES.trustee))}${kv("Admin fee",aed(FEES.admin))}${kv("Agency fee (2%)",aed(c.agency))}${kv("Total cost",aed(c.total),"total")}</div>`}
+  if(o.deal!=="sale")money+=`<div><h4>Rent and payment</h4>${kv("Annual rent",aed(o.rent))}${kv("Monthly equivalent",aed(o.rent/12))}${kv("Cheques",o.cheques||"To agree")}${kv("Security deposit ("+(dep*100)+"%)",aed(o.rent*dep))}${kv("Agency fee (5%)",aed(o.rent*AGENCY.rent))}${kv("Rent per year",aed(o.rent),"total")}</div>`;
   let inv="";
   if(o.deal!=="rent"&&x.rentFor){const c=costs(o.price);let rows=kv("Rent used",aed(x.rentFor)+" / yr"+(x.rentSrc==="market"?" (avg lease)":""))+kv("Gross yield on price",(x.gy*100).toFixed(1)+"%")+kv("Gross yield on total cost",(x.rentFor/c.total*100).toFixed(1)+"%")+kv("Mortgage, "+MORT.down*100+"% down",aed(x.mort)+" / mo")+kv("Cash upfront",aed(o.price*MORT.down+c.total-o.price));
     if(o.inv&&o.inv.resale){const be=c.total/0.98,gain=o.inv.resale*0.98-c.total;rows+=kv("Break-even resale (2% exit)",aed(Math.round(be/1000)*1000))+kv("Resale target",aed(o.inv.resale))+kv("12-month return (resale + rent)",aed(gain+x.rentFor)+" · "+((gain+x.rentFor)/c.total*100).toFixed(1)+"%","total")}
@@ -2556,9 +2558,9 @@ const nv=id=>parseFloat(String($(id).value).replace(/[^0-9.\-]/g,""))||0;
 function loadCalc(id){const o=all().find(x=>x.id===id);if(!o)return;$("#c-pick").value=id;$("#c-price").value=fmt(o.price);$("#c-size").value=o.size||"";$("#c-rent").value=fmt(o.inv?.rent||o.rent||0);$("#c-resale").value=fmt(o.inv?.resale||Math.round(o.price*1.08/1000)*1000);calc()}
 function calc(){
   const P=nv("#c-price"),S=nv("#c-size"),R=nv("#c-rent"),RS=nv("#c-resale"),X=nv("#c-exit")/100,M=nv("#c-months"),SV=nv("#c-svc"),D=nv("#c-dld")/100;
-  const dld=P*D,total=P+dld+FEES.trustee+FEES.admin,be=total/(1-X),rentIn=R*M/12,svc=SV*S*M/12,gain=RS*(1-X)-total,ret=gain+rentIn-svc;
+  const dld=P*D,agf=P*AGENCY.sale,total=P+dld+FEES.trustee+FEES.admin+agf,be=total/(1-X),rentIn=R*M/12,svc=SV*S*M/12,gain=RS*(1-X)-total,ret=gain+rentIn-svc;
   const tile=(l,v,c="")=>`<div class="tile ${c}"><span>${l}</span><b class="num">${v}</b></div>`;
-  $("#c-out").innerHTML=`${kv("Price",aed(P))}${kv("DLD registration ("+(D*100)+"%)",aed(dld))}${kv("Trustee office fee",aed(FEES.trustee))}${kv("Admin fee",aed(FEES.admin))}${kv("Total cost",aed(total),"total")}
+  $("#c-out").innerHTML=`${kv("Price",aed(P))}${kv("DLD registration ("+(D*100)+"%)",aed(dld))}${kv("Trustee office fee",aed(FEES.trustee))}${kv("Admin fee",aed(FEES.admin))}${kv("Agency fee (2%)",aed(agf))}${kv("Total cost",aed(total),"total")}
    <div class="tiles">${tile("Price / sq ft",S?aed(P/S):"—")}${tile("Gross yield",P?(R/P*100).toFixed(2)+"%":"—")}${tile("Net yield on cost",total?((R-SV*S)/total*100).toFixed(2)+"%":"—")}${tile("Break-even resale",aed(Math.round(be/1000)*1000))}</div>
    <div style="margin-top:14px">${kv("Resale after "+(X*100)+"% exit commission",aed(RS*(1-X)))}${kv("Resale gain over total cost",aed(gain))}${kv("Rent collected ("+M+" months)",aed(rentIn))}${SV?kv("Service charges ("+M+" months)","− "+aed(svc)):""}</div>
    <div class="tiles">${tile("Total return",aed(ret),ret>=0?"pos":"neg")}${tile("Return on cost",total?(ret/total*100).toFixed(1)+"%":"—",ret>=0?"pos":"neg")}</div>
@@ -2881,8 +2883,8 @@ function renderPresent(){
   const f=[["Unit",typeOf(o)],["Size",o.size?fmt(o.size)+" sq ft":""],["Floor",known(o.floor)?o.floor:""],["View",known(o.view)?o.view:""],["Bathrooms",String(o.baths??"—")],["Furnishing",known(o.furn)?o.furn:""],["Status",o.avail==="Available"?(o.status||"Ready"):o.avail]].filter(x=>known(x[1]));
   f.push(o.parking?["Parking",o.parking]:o.cheques?["Cheques",o.cheques]:["Community","The Peninsula"]);
   let money="";
-  if(o.deal!=="rent"){const c=costs(o.price);money+=`<div class="panel"><h4>Total purchase cost</h4>${kv("Price",aed(o.price))}${kv(dldLabel(),aed(c.dld))}${kv("Trustee office fee",aed(FEES.trustee))}${kv("Admin fee",aed(FEES.admin))}${kv("Total cost",aed(c.total),"total")}</div>`}
-  if(o.deal!=="sale"){const dep=parseFloat(o.deposit||"5")/100;money+=`<div class="panel"><h4>Rent</h4>${kv("Annual rent",aed(o.rent))}${kv("Monthly equivalent",aed(o.rent/12))}${kv("Security deposit ("+(dep*100)+"%)",aed(o.rent*dep))}${kv("Cheques",o.cheques||"To agree")}</div>`}
+  if(o.deal!=="rent"){const c=costs(o.price);money+=`<div class="panel"><h4>Total purchase cost</h4>${kv("Price",aed(o.price))}${kv(dldLabel(),aed(c.dld))}${kv("Trustee office fee",aed(FEES.trustee))}${kv("Admin fee",aed(FEES.admin))}${kv("Agency fee (2%)",aed(c.agency))}${kv("Total cost",aed(c.total),"total")}</div>`}
+  if(o.deal!=="sale"){const dep=parseFloat(o.deposit||"5")/100;money+=`<div class="panel"><h4>Rent</h4>${kv("Annual rent",aed(o.rent))}${kv("Monthly equivalent",aed(o.rent/12))}${kv("Security deposit ("+(dep*100)+"%)",aed(o.rent*dep))}${kv("Agency fee (5%)",aed(o.rent*AGENCY.rent))}${kv("Cheques",o.cheques||"To agree")}</div>`}
   $("#present").innerHTML=`<div class="pbar"><button class="btn" id="p-close">Close</button><span class="num" style="font-size:13px;color:#CFC8BF">${pres.i+1} of ${pres.ids.length}</span><div style="display:flex;gap:8px">${CLOUD?"":'<button class="btn" id="p-print">Print</button>'}<button class="btn" id="p-prev" ${pres.i===0?"disabled":""}>‹ Previous</button><button class="btn" id="p-next" ${pres.i===pres.ids.length-1?"disabled":""}>Next ›</button></div></div>
    <div class="pwrap">
     <div class="phero"><div><div class="eyebrow">${esc(BLD[o.b].toUpperCase())} · BUSINESS BAY · ${o.deal==="rent"?"FOR RENT":o.deal==="both"?"FOR SALE OR RENT":"FOR SALE"}</div><h1>${unitNameHTML(o,false)}</h1>${o.title?`<p class="dsub">${esc(o.title)}</p>`:""}</div><div class="big num"><b>${esc(p.big)}</b><span>${esc(p.sub)}</span></div></div>
@@ -4376,10 +4378,10 @@ function soPage(o,opt){const x=o.x||{},a=opt.agent&&AGENTS[opt.agent]?Object.ass
   const details=row("Unit type",typeOf(o)+" apartment")+row("Size",o.size?fmt(o.size)+" sq ft ("+(o.size*0.092903).toFixed(1)+" m²)":"")+(o.balcony?row("Balcony",o.balcony+" sq ft"):"")
     +row("Floor",fl)+row("View",known(o.view)?o.view:"")+row("Furnishing",known(o.furn)?o.furn:"")+(o.baths&&o.baths!=="—"?row("Bathrooms",String(o.baths)):"")+row("Status",o.status||"Ready")+(o.parking?row("Parking",o.parking):"");
   let money="";
-  if(sale){const c=costs(o.price);money=`<h3>TOTAL PURCHASE COST</h3>${row("Price",aed(o.price))}${row(dldLabel(),aed(c.dld))}${row("Trustee office fee",aed(FEES.trustee))}${row("Admin fee",aed(FEES.admin))}<div class="so-row tot"><span>Total cost</span><b>${aed(c.total)}</b></div>
+  if(sale){const c=costs(o.price);money=`<h3>TOTAL PURCHASE COST</h3>${row("Price",aed(o.price))}${row(dldLabel(),aed(c.dld))}${row("Trustee office fee",aed(FEES.trustee))}${row("Admin fee",aed(FEES.admin))}${row("Agency fee (2%)",aed(c.agency))}<div class="so-row tot"><span>Total cost</span><b>${aed(c.total)}</b></div>
     ${opt.invest&&x.gy?`<div class="so-inv"><div><b>${(x.gy*100).toFixed(1)}%</b><span>est. gross yield</span></div><div><b>${aed(x.mort)}</b><span>mortgage / month*</span></div>${x.rentFor?`<div><b>${short(x.rentFor)}</b><span>est. rent / year</span></div>`:""}</div>`:""}`}
   if(o.deal==="both")money+=`<div class="so-row tot" style="border-top:1px solid #E7E2DA;margin-top:6px"><span>Or rent</span><b>${aed(o.rent)} / year</b></div>`;
-  else if(o.deal==="rent"){const dep=parseFloat(o.deposit||"5")/100;money+=`<h3>RENT AND PAYMENT</h3>${row("Annual rent",aed(o.rent))}${row("Monthly equivalent",aed(o.rent/12))}${row("Cheques",o.cheques||"To agree")}${row("Security deposit ("+(dep*100)+"%)",aed(o.rent*dep))}`}
+  else if(o.deal==="rent"){const dep=parseFloat(o.deposit||"5")/100;money+=`<h3>RENT AND PAYMENT</h3>${row("Annual rent",aed(o.rent))}${row("Monthly equivalent",aed(o.rent/12))}${row("Cheques",o.cheques||"To agree")}${row("Security deposit ("+(dep*100)+"%)",aed(o.rent*dep))}${row("Agency fee (5%)",aed(o.rent*AGENCY.rent))}`}
   const pics=photos.slice(1,plan?3:4);
   const fig=(k,c,cls="")=>`<figure class="${cls}"><img src="${esc(imgSrc(k))}" crossorigin="anonymous" alt=""><figcaption>${esc(c)}</figcaption></figure>`;
   const date=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
