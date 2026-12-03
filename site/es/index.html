@@ -800,5 +800,40 @@ main>.s h2.m-in::after{transform:scaleX(1)}
 })();
 </script>
 
+<style id="mobile-app-feel">
+/* ===== Phones: compact, clean, behaves like an app ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+a,button,summary,label,.chip,.btn,[role=button]{touch-action:manipulation}
+button,.btn,.chip,nav a,.lpbtn,#wafab{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Never zoom in when a form field is tapped: iPhone zooms on text under 16px */
+@media (hover:none),(max-width:760px){html:not(#_) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:16px!important}}
+@media (hover:none){
+ html:not(#_) body :is(.btn,.chip,.lpbtn,.vlogin,.feat,.place,.bcard,.ccard,.gitem,#wafab){transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .2s,background-color .2s,border-color .2s,box-shadow .2s}
+ html:not(#_) body :is(.btn,.chip,.lpbtn,.vlogin,#wafab):active{transform:scale(.96)}
+ html:not(#_) body :is(.feat,.place,.bcard,.ccard,.gitem):active{transform:scale(.985)}}
+@media (max-width:640px){
+ html:not(#_) body .top>.wrap{min-height:60px;padding:0 16px!important}
+ html:not(#_) body .top :is(button,.btn,a.vlogin,.lpbtn){min-height:38px!important;height:38px}
+ html:not(#_) body .top .btn{padding:6px 14px!important;font-size:14px!important}
+ html:not(#_) body .lpbtn{padding:0 10px!important;font-size:13px!important}
+ html:not(#_) body .logo{transform-origin:0 50%}
+ html:not(#_) body .hero{padding:20px 0 28px!important}
+ html:not(#_) body .hero h1{font-size:36px!important;line-height:1.04!important;letter-spacing:-.035em}
+ html:not(#_) body .hero p.lead{font-size:16px!important;line-height:1.55!important}
+ html:not(#_) body main>.s h2{font-size:25px!important;line-height:1.12!important}
+ html:not(#_) body main>.s h2::after{margin-top:10px}
+ html:not(#_) body main>.s p.sub{font-size:15.5px!important;line-height:1.6!important}
+ html:not(#_) body :is(.feat,.place){padding:14px!important;border-radius:16px!important}
+ html:not(#_) body .feat h3{font-size:15px!important;margin:10px 0 4px!important}
+ html:not(#_) body :is(.feat,.place) p{font-size:13px!important;line-height:1.45!important}
+ html:not(#_) body .bcard{padding:10px 10px 16px!important;border-radius:18px!important}
+ html:not(#_) body .bcard p{font-size:14.5px!important;line-height:1.55!important}
+ html:not(#_) body .bcard .chip,html:not(#_) body .bcard li{font-size:13px!important}
+ html:not(#_) body .ccard{padding:20px!important}
+ html:not(#_) body .btn{min-height:46px}
+ html:not(#_) body #wafab{transform-origin:100% 100%}
+ html:not(#_) body footer{font-size:13px}
+}
+</style>
 </body>
 </html>

@@ -6561,5 +6561,70 @@ html:not(#_) body .btn.primary:hover::before{transform:translateX(120%)}
   scan();var pend=0;new MutationObserver(function(){if(pend)return;pend=requestAnimationFrame(function(){pend=0;scan()})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="mobile-app-feel">
+/* ===== Phones: compact, clean, behaves like an installed app ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:none}
+a,button,summary,label,select,.chip,.btn,.tab,[role=button]{touch-action:manipulation}
+button,.btn,.chip,.tab,.iconbtn,.acct,nav,summary,.fold-tap,.seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Never zoom in when a form field is tapped: iPhone and iPad zoom on text under 16px */
+@media (hover:none),(max-width:760px){html:not(#_):not(#__) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){font-size:16px!important}}
+/* Pressing feels physical */
+@media (hover:none){
+ html:not(#_) body :is(.btn,.chip,.iconbtn,.acct,.ksearch,.seg button,.tab,.ocard,.panel>summary,.fold-tap){transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .2s,border-color .2s,box-shadow .2s,color .2s}
+ html:not(#_) body :is(.btn,.chip,.iconbtn,.acct,.ksearch,.seg button,.fold-tap):active{transform:scale(.95)}
+ html:not(#_) body nav.tabs .tab:active{transform:scale(.9)}
+ html:not(#_) body .ocard:active{transform:scale(.985)}}
+@media (max-width:760px){
+ /* Header: one tidy row */
+ html:not(#_) body .appbar{padding:8px 14px!important;gap:8px!important;min-height:56px}
+ html:not(#_) body .appbar .logo{min-width:0;flex:0 1 auto}
+ html:not(#_) body #theme-toggle{display:none!important}
+ html:not(#_) body .abar-r .find-btn{width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;justify-content:center}
+ html:not(#_) body .lhead{letter-spacing:.04em!important;font-size:12px!important}
+ html:not(#_) body .oc-deal{letter-spacing:.03em!important}
+ html:not(#_) body .appbar .logo svg,html:not(#_) body .appbar .logo .mark{flex:none}
+ html:not(#_) body .abar-r{gap:6px!important;flex:none}
+ html:not(#_) body .abar-r :is(.iconbtn,.ksearch){width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;justify-content:center}
+ html:not(#_) body .abar-r .acct{width:38px!important;height:38px!important;min-height:38px!important;padding:2px!important}
+ html:not(#_) body .abar-r .acct :is(img,.av,i){width:32px!important;height:32px!important}
+ html:not(#_) body .abar-r svg{width:18px;height:18px}
+ /* Bottom tab bar clears the home indicator */
+ html:not(#_) body nav.tabs{padding-bottom:max(6px,env(safe-area-inset-bottom))!important}
+ /* Page titles and spacing */
+ html:not(#_) body .pagehead{padding:4px 2px 0!important;margin-bottom:4px!important;gap:12px}
+ html:not(#_) body .pagehead h1{font-size:24px!important;letter-spacing:-.025em}
+ html:not(#_) body .pagehead .phi{width:40px!important;height:40px!important;border-radius:12px!important}
+ html:not(#_) body .pagehead .phi svg{width:20px;height:20px}
+ html:not(#_) body main{padding-left:14px!important;padding-right:14px!important}
+ html:not(#_) body :is(.panel,.bestc,.mynote){padding:16px!important}
+ html:not(#_) body .panel h2{font-size:17px!important}
+ html:not(#_) body .lede,html:not(#_) body .panel p{font-size:14.5px;line-height:1.55}
+ /* Building chips scroll sideways instead of being cut off */
+ html:not(#_) body .fhchips{flex-wrap:nowrap!important;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-14px;padding-right:14px;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ html:not(#_) body .fhchips::-webkit-scrollbar{display:none}
+ html:not(#_) body .fhchips .chip{flex:none;scroll-snap-align:start}
+ html:not(#_) body .fhslim{gap:8px!important;flex-wrap:wrap}
+ /* Filters: compact, one rhythm */
+ html:not(#_) body .filters{gap:8px!important}
+ html:not(#_) body .filters :is(input:not([type=checkbox]),select){min-height:42px!important;padding:9px 14px!important}
+ html:not(#_) body .filters select:not(#_x):not(#_y){padding-left:12px!important;padding-right:30px!important;background-position:right 10px center!important;background-size:14px 14px!important}
+ html:not(#_):not(#__) body .filters input:not([type=checkbox]){padding-left:12px!important;padding-right:12px!important}
+ html:not(#_) body .seg button{min-height:36px!important;padding:6px 10px!important;font-size:14px!important}
+ html:not(#_) body details.more>summary{min-height:42px!important;font-size:15px}
+ html:not(#_) body .summary{font-size:13px!important}
+ /* Welcome banner numbers */
+ html:not(#_) body .thero,html:not(#_) body .shero{padding:20px!important}
+ html:not(#_) body .thero h1,html:not(#_) body .thero h2{font-size:24px!important;line-height:1.15!important}
+ html:not(#_) body .th-stats{gap:8px!important}
+ html:not(#_) body .th-stats>div{padding:12px 14px!important}
+ html:not(#_) body .th-stats b{font-size:26px!important}
+ html:not(#_) body .th-stats span{font-size:12.5px!important}
+ /* Small "Tap to see" tags are pills too */
+ html:not(#_) body .fold-tap{border-radius:999px!important;padding:3px 10px!important;font-size:12px!important;letter-spacing:0!important}
+ html:not(#_) body .btn{min-height:44px;font-size:15px!important}
+ html:not(#_) body .btn.sm{min-height:34px}
+}
+</style>
 </body>
 </html>
