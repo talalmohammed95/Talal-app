@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1D4E52">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Marcellus&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap">
 <script>try{var t=JSON.parse(localStorage.getItem("orla.theme")||'"auto"');if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}document.documentElement.classList.add("js")</script>
 <style>:root{--shape:12px}
 :root{--bg:#F6F3EE;--surface:#FFFFFF;--sunk:#EFEAE3;--fg:#1C1A18;--muted:#5F5850;--line:#E3DDD4;--accent:#F28C28;--accent-ink:#A8420E;--accent-soft:#FFEEDC;
@@ -330,6 +330,19 @@ footer{padding-bottom:84px}
 }
 .smap .gm{display:inline-block;margin-top:8px;font-weight:600;color:#A07C45}
 </style>
+<style id="font-geist">/* ---- Font: Geist (Vercel's typeface) everywhere, Geist Mono for small labels ---- */
+:root{--geist:"Geist","Noto Sans Arabic","Geeza Pro","Segoe UI",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--geist-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--body:var(--geist);--display:var(--geist);--caps:var(--geist-mono)}
+html:not(#_) body,html:not(#_) body *{font-family:var(--geist)!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html:not(#_) body :is(h1,h2,h3){font-weight:600!important;letter-spacing:-.035em!important;font-style:normal!important}
+html:not(#_) body .hero h1{font-weight:600!important;letter-spacing:-.05em!important;line-height:1!important;font-size:clamp(42px,7vw,76px)!important}
+html:not(#_) body .hero h1 em{font-style:normal!important}
+html:not(#_) body h2{font-size:clamp(28px,3.8vw,44px)!important;line-height:1.08!important}
+html:not(#_) body :is(.eyebrow,.kicker,.logo .wm small){font-family:var(--geist-mono)!important;font-weight:500!important;letter-spacing:.08em!important;font-size:12px!important}
+html:not(#_) body .logo .wm b{font-weight:600!important;letter-spacing:-.04em!important;font-size:22px!important}
+html:not(#_) body :is(.place b,.hb b,.ccard .ph,.mrow dd,.wgrid b){font-variant-numeric:tabular-nums;letter-spacing:-.03em!important;font-weight:600!important}
+html:not(#_) body .wgrid b{font-size:17px!important}
+html:not(#_) body .btn{font-weight:500!important;letter-spacing:-.01em!important}
+html:not(#_) body p,html:not(#_) body .sub{letter-spacing:-.005em}</style>
 </head>
 <body>
 <header class="top"><div class="wrap">

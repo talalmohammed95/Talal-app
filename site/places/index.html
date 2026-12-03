@@ -10,7 +10,7 @@
 <meta property="og:image" content="/img/p3-canal-sunset.webp">
 <meta name="theme-color" content="#1D4E52">
 <link rel="icon" href="/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap">
 <style>:root{--shape:12px}
 :root{--bg:#FBF7F3;--fg:#1F1D1B;--muted:#6B655E;--card:#fff;--line:#EADBCD;--accent:#F28C28;--ink:#C2410C;--soft:#FDE9D9;--dark:#1F1D1B;--onDark:#FBF7F3}
 @media (prefers-color-scheme:dark){:root{--bg:#110F0E;--fg:#F3EEE8;--muted:#B5ABA0;--card:#1C1A18;--line:#2E2A27;--ink:#FFB26E;--soft:#3A2614}}
@@ -41,7 +41,7 @@ h2{font:800 14px Montserrat,system-ui;letter-spacing:.14em;text-transform:upperc
 .route ol{margin:8px auto 0;padding-left:22px;max-width:440px;font-size:14px;line-height:1.7}
 footer{font-size:12px;color:var(--muted);padding:0 18px 30px;text-align:center}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Marcellus&display=swap">
+
 <style id="wc-flow">/* Same flow as the website: the Peninsula watercolour palette (paper, aqua, soft gold, teal), serif headings, square buttons */
 :root{--bg:#FCF6EE;--fg:#1D4447;--muted:#5E6B6A;--card:#FFFDF8;--line:#E4D9C3;--accent:#A8854F;--ink:#86683A;--soft:#E4F1EE;--dark:#1D4E52;--onDark:#FCF6EE}
 @media (prefers-color-scheme:dark){:root{--bg:#0E2326;--fg:#F2ECE0;--muted:#B5C0BC;--card:#13302F;--line:#2A4A49;--accent:#C9A46A;--ink:#D8B87F;--soft:#173A3A;--dark:#13302F;--onDark:#F2ECE0}}
@@ -64,6 +64,19 @@ header .lead{color:#EAF2EF!important}
 .route{background:var(--soft)!important}
 .pic{border-radius:var(--shape,12px)!important}
 </style>
+<style id="font-geist">/* ---- Font: Geist (Vercel's typeface) everywhere, Geist Mono for small labels ---- */
+:root{--geist:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--geist-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--body:var(--geist);--display:var(--geist);--caps:var(--geist-mono)}
+html:not(#_) body,html:not(#_) body *{font-family:var(--geist)!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html:not(#_) body :is(h1,h2,h3){font-weight:600!important;letter-spacing:-.035em!important;font-style:normal!important}
+html:not(#_) body .hero h1{font-weight:600!important;letter-spacing:-.05em!important;line-height:1!important;font-size:clamp(42px,7vw,76px)!important}
+html:not(#_) body .hero h1 em{font-style:normal!important}
+html:not(#_) body h2{font-size:clamp(28px,3.8vw,44px)!important;line-height:1.08!important}
+html:not(#_) body :is(.eyebrow,.kicker,.logo .wm small){font-family:var(--geist-mono)!important;font-weight:500!important;letter-spacing:.08em!important;font-size:12px!important}
+html:not(#_) body .logo .wm b{font-weight:600!important;letter-spacing:-.04em!important;font-size:22px!important}
+html:not(#_) body :is(.place b,.hb b,.ccard .ph,.mrow dd,.wgrid b){font-variant-numeric:tabular-nums;letter-spacing:-.03em!important;font-weight:600!important}
+html:not(#_) body .wgrid b{font-size:17px!important}
+html:not(#_) body .btn{font-weight:500!important;letter-spacing:-.01em!important}
+html:not(#_) body p,html:not(#_) body .sub{letter-spacing:-.005em}</style>
 </head>
 <body>
 <header><p class="ey">PENINSULA STARS · BUSINESS BAY</p><h1>Welcome to Peninsula</h1><p class="lead">Here are our favourite places in the community, all a few minutes from your future home.</p></header>
