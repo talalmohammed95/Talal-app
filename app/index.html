@@ -2449,7 +2449,7 @@ function renderDetail(){
         ${(o.mine||o.listingId)&&SRV?'<button class="btn" id="d-edit">'+ic("file")+'Edit listing</button>':""}${o.mine?'<button class="btn" id="d-del">Delete listing</button>':""}
       </div>
       ${ownerCard(o)}${o.mine&&SRV?shareBox(o):""}
-      ${notesBox(o)}
+      ${notesBox(o)}${p3dBox(o)}
       ${isTeam()?"":`<div class="metrics">${M}</div>`}
       
       ${o.hl?`<p class="hl">${esc(o.hl)}</p>`:""}
@@ -2469,7 +2469,7 @@ function renderDetail(){
       ${!isTeam()&&topAgent()&&topAgent().key!==o.agent&&topAgent().phone?`<p class="topnote"><span class="topstar" style="margin:0 6px 0 0">★</span>Prefer our top performer? <a href="${esc(waTo(topAgent().phone,"Hello "+topAgent().name.split(" ")[0]+", I'm interested in the "+bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+". Can you help me?"))}" target="_blank" rel="noopener">WhatsApp ${esc(topAgent().name.split(" ")[0])}</a></p>`:""}
       <p class="src">Source: ${esc(o.src)}. Market: DLD-registered deals, ${esc(MKT.asOf)}. Drive times approx.: Dubai Mall 7 min · Business Bay Metro 7 min · DIFC 12 min · DXB 16 min.</p>
     </div></article>`;
-  fillCharts(el);wireNote(o);
+  fillCharts(el);wireNote(o);wireP3d(o);
   $("#d-star").onclick=()=>{toggleStar(o.id)};
   const dcp=$("#d-copy");if(dcp)dcp.onclick=()=>copy(offerText(o));
   ($("#d-phone")||{}).onclick=()=>copy(a.phone);
@@ -6206,6 +6206,29 @@ function wireNote(o){if(MYN.flush)MYN.flush();MYN.flush=null;
   ta.addEventListener("blur",save);
 }
 addEventListener("pagehide",()=>{if(MYN.flush)MYN.flush()});
+/* ===== 3D view of the layout, built from the floor plan ===== */
+const P3D_KEYS={"plan-p3-1bed-d":"1 bedroom · Type D"};let P3D=null;
+function p3dKey(o){let k=null;if(o.plan&&typeof o.plan==="object")k=o.plan.k||o.plan.u;else{const p=MEDIA.plan&&MEDIA.plan[o.id];if(p)k=p[0]}
+  if(!k)return null;k=String(k).replace(/^.*\//,"").replace(/\.(webp|jpe?g|png)$/i,"").replace(/-s$/,"");return P3D_KEYS[k]?k:null}
+function p3dBox(o){const k=p3dKey(o);if(!k)return"";return `<section class="p3d" id="p3d" data-k="${esc(k)}">
+  <div class="p3d-h"><div><h4>${ic("building")}3D view</h4><p>${esc(P3D_KEYS[k])} · built from the floor plan. Drag to turn, pinch or scroll to zoom.</p></div>
+  <button class="iconbtn p3d-fs" id="p3d-fs" title="Full screen" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <div class="p3d-stage" id="p3d-stage"><div class="p3d-poster" style="background-image:url('/img/${esc(k)}-s.webp'),url('/img/${esc(k)}.webp')"></div>
+    <button class="btn primary p3d-go" id="p3d-go">${ic("building")}Open 3D view</button></div>
+  <div class="p3d-views seg" id="p3d-views" hidden><button data-v="doll" class="on">Dollhouse</button><button data-v="top">Top</button><button data-v="eye">Walk in</button></div>
+  <p class="p3d-note">Furniture is shown for scale and may differ from the home.</p></section>`}
+function wireP3d(o){if(P3D){try{P3D.dispose()}catch(e){}P3D=null}document.body.classList.remove("p3d-open");document.querySelectorAll("body>.p3d").forEach(x=>x.remove());
+  const box=document.getElementById("p3d");if(!box)return;const stage=document.getElementById("p3d-stage"),go=document.getElementById("p3d-go"),vs=document.getElementById("p3d-views"),fs=document.getElementById("p3d-fs");
+  go.onclick=async()=>{go.disabled=true;go.innerHTML='<span class="p3d-spin"></span>Building the 3D model…';
+    try{const m=await import("/plan3d.js");stage.innerHTML="";P3D=await m.mount(stage,box.dataset.k,{dark:document.documentElement.dataset.theme==="dark"});box.classList.add("on");vs.hidden=false;fs.hidden=false}
+    catch(e){go.disabled=false;go.textContent="3D view isn't available on this device";console.error(e)}};
+  vs.onclick=e=>{const b=e.target.closest("button[data-v]");if(!b||!P3D)return;vs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));P3D.view(b.dataset.v)};
+  const home=document.createComment("p3d");
+  const full=on=>{if(on){box.parentNode.insertBefore(home,box);document.body.appendChild(box)}else if(home.parentNode){home.parentNode.replaceChild(box,home)}
+    box.classList.toggle("full",on);document.body.classList.toggle("p3d-open",on);fs.setAttribute("aria-label",on?"Close full screen":"Full screen");fs.title=on?"Close full screen":"Full screen"};
+  fs.onclick=()=>full(!box.classList.contains("full"));
+  if(!window.__p3dEsc){window.__p3dEsc=1;addEventListener("keydown",e=>{const b=document.getElementById("p3d-fs");if(e.key==="Escape"&&document.querySelector(".p3d.full")&&b)b.click()})}}
+
 boot();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.host)){navigator.serviceWorker.register("/sw.js").catch(()=>{})}
 </script>
@@ -6625,6 +6648,35 @@ button,.btn,.chip,.tab,.iconbtn,.acct,nav,summary,.fold-tap,.seg{-webkit-user-se
  html:not(#_) body .btn{min-height:44px;font-size:15px!important}
  html:not(#_) body .btn.sm{min-height:34px}
 }
+</style>
+<style id="p3d-css">
+html:not(#_) body .p3d{margin:16px 0;border:1px solid var(--v-line,#E6DDCD);border-radius:20px;background:var(--v-card,#FFFDF8);padding:16px;overflow:hidden}
+.p3d-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.p3d-h h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:16px;font-weight:600}
+.p3d-h h4 svg{width:18px;height:18px;color:#A8854F}
+.p3d-h p{margin:0;font-size:13.5px;color:var(--v-muted,#66716F);line-height:1.45}
+.p3d-stage{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#FBF7EF,#EFE6D6);touch-action:none}
+html[data-theme=dark] .p3d-stage{background:radial-gradient(120% 90% at 50% 30%,#22302f,#141c1c)}
+.p3d-stage canvas{display:block;width:100%!important;height:100%!important;cursor:grab}.p3d-stage canvas:active{cursor:grabbing}
+.p3d-poster{position:absolute;inset:8%;background:center/contain no-repeat;opacity:.35;filter:grayscale(1) contrast(1.1);transform:perspective(900px) rotateX(38deg) scale(.95);transition:opacity .4s}
+.p3d-go{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 12px 30px -10px rgba(29,78,82,.55)}
+.p3d-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:p3d-spin .8s linear infinite;display:inline-block}
+@keyframes p3d-spin{to{transform:rotate(360deg)}}
+.p3d-tags{position:absolute;inset:0;pointer-events:none}
+.p3d-tags span{position:absolute;left:0;top:0;white-space:nowrap;font:600 11.5px/1 var(--geist,Geist,system-ui);color:#1D4E52;background:rgba(255,253,248,.92);border:1px solid rgba(168,133,79,.35);padding:5px 9px;border-radius:999px;box-shadow:0 4px 12px -6px rgba(0,0,0,.25);transition:opacity .2s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html:not(#_) body .p3d-views{display:flex;margin-top:12px;width:100%}
+html:not(#_) body .p3d-views button{flex:1}
+html:not(#_) body .p3d-views button.on{background:var(--v-ink,#1D4E52)!important;color:#fff!important}
+.p3d-note{margin:10px 2px 0;font-size:12px;color:var(--v-muted,#66716F)}
+.p3d.on .p3d-stage{animation:p3d-in .6s cubic-bezier(.22,1,.36,1)}
+@keyframes p3d-in{from{opacity:.4;transform:scale(.985)}}
+/* Full screen */
+html:not(#_) body .p3d.full{position:fixed;inset:0;z-index:9999;margin:0;border-radius:0;border:0;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.p3d.full .p3d-stage{flex:1;aspect-ratio:auto}
+.p3d.full .p3d-note{display:none}
+body.p3d-open{overflow:hidden}
+@media (max-width:760px){.p3d-stage{aspect-ratio:4/3.4}html:not(#_) body .p3d{padding:14px;border-radius:18px}}
+@media (prefers-reduced-motion:reduce){.p3d.on .p3d-stage,.p3d-spin{animation:none}}
 </style>
 </body>
 </html>
