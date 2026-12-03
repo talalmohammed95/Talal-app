@@ -4166,8 +4166,8 @@ function bookSend(){const o=all().find(x=>x.id===book.id),el=$("#book");if(!o||b
   if(!book.slot){err.textContent="Choose a time of day.";return}if(ph.replace(/\D/g,"").length<7){err.textContent="Add your mobile number so the agent can confirm.";$("#bk-phone").focus();return}
   const nm=$("#bk-name")?$("#bk-name").value.trim():"";if(!uid&&!nm){err.textContent="Add your name so the agent knows who's coming.";$("#bk-name").focus();return}
   book.sent=true;const d=bookDays().find(x=>x.v===book.day),when=(d?d.t+" "+d.n:book.day)+", "+book.slot.toLowerCase(),a=agentOf(o);
-  if(!uid)try{fetch(API+"/public/lead",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Orla":"1"},body:JSON.stringify({offerId:o.id,kind:"viewing",day:book.day,slot:book.slot,phone:ph,note,name:nm})})}catch(x){}
-  else try{fetch(API+"/data/lead",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Orla":"1"},body:JSON.stringify({offerId:o.id,kind:"viewing",day:book.day,slot:book.slot,phone:ph,note})})}catch(x){}
+  if(!uid)try{fetch(API+"/public/lead",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Orla":"1"},body:JSON.stringify({offerId:o.id,ref:refKey()||undefined,kind:"viewing",day:book.day,slot:book.slot,phone:ph,note,name:nm})})}catch(x){}
+  else try{fetch(API+"/data/lead",{method:"POST",keepalive:true,credentials:"same-origin",headers:{"Content-Type":"application/json","X-Orla":"1"},body:JSON.stringify({offerId:o.id,ref:refKey()||undefined,kind:"viewing",day:book.day,slot:book.slot,phone:ph,note})})}catch(x){}
   if(profile&&!profile.phone)profile.phone=ph;
   if(a.phone)window.open(waTo(a.phone,leadMsg(o,"viewing")+"\n\nPreferred time: "+when+(note?"\n"+note:"")),"_blank","noopener");
   el.querySelector(".pccard").innerHTML=`<button class="pcx" data-bk-close aria-label="Close">${ic("x")}</button><div class="bkdone">${ic("check")}</div><h2>Request sent</h2>

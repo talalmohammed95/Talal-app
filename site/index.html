@@ -981,6 +981,9 @@ fetch("/api/public/settings").then(function(r){return r.ok?r.json():null}).then(
   window.__refAgent={name:a.name,phone:a.phone,img:img,wa:waUrl,tel:tel};document.dispatchEvent(new Event("orla-ref"));
   var cc=document.querySelector(".ccard");if(cc){var b=cc.querySelector("b");if(b)b.textContent=a.name;var ph=cc.querySelector(".ph");if(ph)ph.textContent=a.phone;
     cc.querySelectorAll('a[href^="https://wa.me/"]').forEach(function(x){x.href=waUrl});cc.querySelectorAll('a[href^="tel:"]').forEach(function(x){x.href="tel:"+tel})}
-  document.querySelectorAll('a[href^="https://wa.me/971501209933"]').forEach(function(x){x.href=waUrl})}).catch(function(){})})();
+  document.querySelectorAll('a[href^="https://wa.me/971501209933"]').forEach(function(x){x.href=waUrl});
+  /* Only the inviting agent can be reached: every call and WhatsApp link on the page goes to them, also ones added later. */
+  var only=function(){document.querySelectorAll('a[href^="https://wa.me/"],a[href^="https://api.whatsapp.com/"],a[href^="tel:"]').forEach(function(x){var h=x.getAttribute("href");if(/^tel:/.test(h)){if(h!=="tel:"+tel)x.href="tel:"+tel}else if(h.indexOf("wa.me/"+wa)<0)x.href=waUrl})};
+  only();new MutationObserver(only).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["href"]})}).catch(function(){})})();
 </script></body>
 </html>

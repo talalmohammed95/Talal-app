@@ -1765,9 +1765,16 @@ const routes = {
     const kind = c.body.kind === "viewing" ? "viewing" : "details";
     const day = /^\d{4}-\d{2}-\d{2}$/.test(String(c.body.day || "")) ? c.body.day : "", slot = str(c.body.slot, 40), note = str(c.body.note, 500);
     const dayTxt = day ? new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }) : "";
+    // A visitor who came from an agent's link (Quick invite) deals only with that agent: the request goes to them.
+    let agentKey = str(o.data.agent, 40);
+    const ref = str(c.body.ref, 30);
+    if (ref && /^[a-z0-9_-]{2,30}$/i.test(ref)) {
+      const { rows: [st] } = await q("select data->'agents' ? $1 as ok from settings where id = 'app'", [ref]);
+      if (st && st.ok) agentKey = ref;
+    }
     const { rows: [lead] } = await q("insert into leads (user_id, offer_id, agent_key, kind, title, day, slot, note, phone, name) values (null, $1, $2, $3, $4, $5, $6, $7, $8, $9) returning id, kind",
-      [id, str(o.data.agent, 40), kind, str(o.data.title, 200), dayTxt || null, slot || null, note || null, phone, name]);
-    try { await notifyLead({ lead: { ...lead, day: dayTxt, slot, note }, person: { name, phone, email: "", role: "client" }, offer: o.data, appUrl: appUrl(c.req) }); } catch (e) { console.error("notify", e); }
+      [id, agentKey, kind, str(o.data.title, 200), dayTxt || null, slot || null, note || null, phone, name]);
+    try { await notifyLead({ lead: { ...lead, day: dayTxt, slot, note }, person: { name, phone, email: "", role: "client" }, offer: { ...o.data, agent: agentKey }, appUrl: appUrl(c.req) }); } catch (e) { console.error("notify", e); }
     return { ok: true };
   },
 
