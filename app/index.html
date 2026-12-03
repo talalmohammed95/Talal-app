@@ -6700,5 +6700,48 @@ body.p3d-open{overflow:hidden}
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center/contain no-repeat}
 }
 </style>
+<style id="m-burger-app">
+#mburger,#mbmenu{display:none}
+@media (max-width:760px){
+ html:not(#_) body .appbar .logo .wm{display:none!important}
+ html:not(#_) body .appbar .logo .mark{width:58px!important;height:25px!important;display:block!important}
+ html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) .abar-r #acct-btn{display:none!important}
+ html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) #mburger{display:inline-grid!important;place-items:center;width:38px;height:38px;border-radius:999px;border:1px solid var(--v-line-2,#E2D6C2);background:var(--v-card,#FFFDF8);color:var(--v-ink,#1D4E52);padding:0;cursor:pointer}
+ #mburger svg{width:20px;height:20px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+ #mburger[aria-expanded="true"]{background:var(--v-ink,#1D4E52);color:#fff;border-color:transparent}
+ #mbmenu:not([hidden]){display:block;position:fixed;z-index:1200;top:calc(env(safe-area-inset-top) + 62px);right:12px;left:12px;background:var(--v-card,#FFFDF8);border:1px solid var(--v-line,#E6DDCD);border-radius:20px;padding:10px;box-shadow:0 24px 60px -20px rgba(14,35,38,.35);animation:mb-in .22s cubic-bezier(.22,1,.36,1)}
+ @keyframes mb-in{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+ #mbmenu .mb-k{margin:6px 10px 10px;font-size:13px;color:var(--v-muted,#66716F);line-height:1.4}
+ #mbmenu .mb-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+ #mbmenu .mb-b .btn{justify-content:center;width:100%}
+ #mbmenu a.mb-l,#mbmenu button.mb-l{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;border:0;background:none;font:500 15px var(--geist,Geist,system-ui);color:var(--v-ink,#1D4E52);text-decoration:none;text-align:left;cursor:pointer}
+ #mbmenu .mb-l:active{background:var(--v-hover,#F4EFE6)}
+ #mbmenu .mb-l svg{width:18px;height:18px;color:#A8854F;flex:none}
+ #mbmenu hr{border:0;border-top:1px solid var(--v-line,#E6DDCD);margin:6px 4px}
+ #mb-scrim:not([hidden]){position:fixed;inset:0;z-index:1199;background:rgba(14,35,38,.18)}
+}
+@media (prefers-reduced-motion:reduce){#mbmenu{animation:none!important}}
+</style>
+<script id="m-burger-app-js">
+(function(){var r=document.querySelector(".abar-r"),acct=document.getElementById("acct-btn");if(!r||!acct||document.getElementById("mburger"))return;
+ var b=document.createElement("button");b.id="mburger";b.type="button";b.setAttribute("aria-label","Menu");b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","mbmenu");
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+ r.insertBefore(b,acct);
+ var ico=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'};
+ var m=document.createElement("div");m.id="mbmenu";m.hidden=true;m.setAttribute("role","menu");
+ m.innerHTML='<p class="mb-k">Free account: book viewings, save homes and get floor plans.</p>'+
+  '<div class="mb-b"><button class="btn" type="button" data-mb="in">Log in</button><button class="btn primary" type="button" data-mb="up">Sign up</button></div><hr>'+
+  '<button class="mb-l" type="button" data-mb="find">'+ico("M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z")+'Help me choose a home</button>'+
+  '<a class="mb-l" href="/">'+ico("M3 11l9-7 9 7M5 10v10h14V10")+'Peninsula website</a>';
+ document.body.appendChild(m);var sc=document.createElement("div");sc.id="mb-scrim";sc.hidden=true;document.body.appendChild(sc);
+ function set(o){m.hidden=!o;sc.hidden=!o;b.setAttribute("aria-expanded",String(o));b.innerHTML=o?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'}
+ b.addEventListener("click",function(e){e.stopPropagation();set(m.hidden)});sc.addEventListener("click",function(){set(false)});
+ addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden)set(false)});
+ m.addEventListener("click",function(e){var t=e.target.closest("[data-mb]");if(!t)return;var k=t.dataset.mb;set(false);
+  try{if(k==="in"){var v=document.getElementById("vlogin-btn");if(v)v.click();else setAuthGate("signin")}
+   else if(k==="up"){regOpen("menu")}
+   else if(k==="find"){var f=document.getElementById("find-btn");if(f)f.click()}}catch(x){console.error(x)}});
+})();
+</script>
 </body>
 </html>

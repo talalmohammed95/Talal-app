@@ -839,5 +839,26 @@ button,.btn,.chip,nav a,.lpbtn,#wafab{-webkit-user-select:none;user-select:none;
  html:not(#_) body footer{font-size:13px}
 }
 </style>
+<style id="m-burger-site">
+/* Phones: logo is the five stars; Log in and Sign up live in the menu */
+@media (max-width:760px){
+ html:not(#_) body .top .logo .wm{display:none!important}
+ html:not(#_) body .top .logo .mark{width:62px!important;height:27px!important;display:block!important}
+ html:not(#_) body .top .btn.login{display:none!important}
+ html:not(#_) body .mnav .btns{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+ html:not(#_) body .mnav .btns .btn{justify-content:center;width:100%}
+ html:not(#_) body .mnav .btns .btn.msign{grid-column:1/-1}
+}
+html:not(#_) body .burger[aria-expanded="true"] .ic{transform:none!important}
+</style>
+<script id="m-burger-site-js">
+(function(){var L={en:"Sign up",ru:"Регистрация",de:"Registrieren",it:"Registrati",es:"Regístrate",ar:"إنشاء حساب"}[(document.documentElement.lang||"en").slice(0,2)]||"Sign up";
+var b=document.querySelector(".mnav .btns");if(!b||b.querySelector(".msign"))return;
+var a=document.createElement("a");a.className="btn primary msign";a.href="/app/?signup=1";
+a.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19a6 6 0 0 0-12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6"/></svg>'+L;
+var see=b.querySelector(".btn.primary");if(see)see.classList.remove("primary");b.insertBefore(a,b.firstChild)})();
+(function(){var bu=document.getElementById("burger"),p=bu&&bu.querySelector("path");if(!p)return;var open="M6 6l12 12M18 6L6 18",shut=p.getAttribute("d");
+ new MutationObserver(function(){p.setAttribute("d",bu.getAttribute("aria-expanded")==="true"?open:shut)}).observe(bu,{attributes:true,attributeFilter:["aria-expanded"]})})();
+</script>
 </body>
 </html>
