@@ -1420,6 +1420,20 @@ html.native .a2ban,html.native #a2hs{display:none!important}
 .so-page .so-bld p{font-size:13px!important}
 .so-page .so-hl{font-size:14px!important;line-height:1.5!important}
 .so-page .so-pics figcaption{font-size:11.5px!important}
+#fready{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;width:min(440px,calc(100vw - 24px));animation:frIn .35s cubic-bezier(.2,.8,.2,1)}
+#fready .fr-in{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--card,#FFFDF8);border:1px solid rgba(168,133,79,.45);border-radius:var(--shape,12px);box-shadow:0 16px 44px rgba(23,59,63,.28)}
+#fready .fr-i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1D4E52;color:#fff;flex:none}#fready .fr-i svg{width:18px;height:18px}
+#fready .fr-t{display:flex;flex-direction:column;min-width:0;flex:1}#fready .fr-t small{color:var(--muted,#6b6b6b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes frIn{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translate(-50%,0)}}
+/* Photos & video sheet: one solid card, every choice a readable button */
+#medsheet .mvcard{background:#1D4E52!important;background-image:none!important}
+#medsheet .medchoice{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+#medsheet .medc{width:auto!important;margin:0!important;border-radius:var(--shape,12px)!important;text-align:left}
+#medsheet .medc{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.24);color:#fff}
+#medsheet .medc small{color:rgba(255,255,255,.8)!important;opacity:1!important}
+#medsheet .medc>span{background:rgba(201,164,106,.25);color:#E2C590}
+#medsheet .medc.gold{grid-column:1/-1!important;width:auto!important;background:var(--gold,#A8854F)}
+#medsheet .mvcard p,#medsheet .mvcard small{opacity:1}
 </style>
 <script src="/config.js"></script>
 <script src="/track.js" defer></script>
@@ -1720,14 +1734,14 @@ html.ldr-on .hero .anim,html.ldr-on .m-w>span,html.ldr-on .logo .mark .st{animat
           <div class="field"><label for="m-bld">Building</label><select id="m-bld"><option value="3">Peninsula Three</option><option value="1">Peninsula One</option><option value="2">Peninsula Two</option><option value="4">Peninsula Four</option><option value="5">Peninsula Five</option></select></div>
           <div class="field" id="m-tower-wrap"><label for="m-tower">Tower</label><select id="m-tower"><option value="">Not set</option><option value="A">Tower A</option><option value="B">Tower B</option></select></div>
           <div class="field"><label for="m-type">Type</label><select id="m-type"></select></div>
-          <div class="field"><label for="m-deal">Sale / Rent</label><select id="m-deal"><option value="sale">Sale</option><option value="rent">Rent</option></select></div>
+          <div class="field"><label for="m-deal">Sale / Rent</label><select id="m-deal"><option value="sale">Sale</option><option value="rent">Rent</option><option value="both">Sale &amp; rent</option></select></div>
           <div class="field"><label for="m-floor">Floor</label><input id="m-floor" placeholder="e.g. 33rd"></div>
           <div class="field"><label for="m-view">View</label><input id="m-view" placeholder="e.g. Canal & Burj"></div>
           <div class="field wide" id="m-ph-wrap"><label>Photos of this home</label><p class="src" id="m-ph-note" style="margin:0 0 8px">Add the real photos: the first one is the cover. Without photos, the building's standard photos show.</p><div class="phed" id="m-photos"></div>
             <div class="actions" style="margin-top:10px"><label class="btn primary filebtn">＋ Add photos<input type="file" id="m-up" accept="image/*" multiple></label></div><div class="vupwrap"><b class="vuph">Video of the home</b><input type="hidden" id="m-video"><div class="vup" data-vup="m"><button type="button" class="btn sm" data-vup-pick>Upload video</button><button type="button" class="btn sm" data-vup-cam>Record a video</button><input type="file" accept="video/mp4,video/quicktime,video/*,.mp4,.mov,.m4v" hidden data-vup-file><input type="file" accept="video/*" capture="environment" hidden data-vup-file data-cam><span class="vupst src">MP4 or MOV, up to 3 minutes. Videos empty on iPhone? Settings › Privacy & Security › Photos › your browser › Full Access.</span></div></div></div>
           <div class="field wide"><label for="m-tour">3D model or 360° tour (link)</label><input id="m-tour" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Sketchfab, Matterport, Kuula or YouTube 360 link"><small class="src">Clients open it inside the home's page.</small></div>
           <div class="field"><label for="m-size">Size (sq ft)</label><input id="m-size" inputmode="numeric"></div>
-          <div class="field"><label for="m-price">Price (AED, or rent per year)</label><input id="m-price" inputmode="numeric"><div id="m-pchk" aria-live="polite"></div></div>
+          <div class="field"><label for="m-price" id="m-price-l">Price (AED, or rent per year)</label><input id="m-price" inputmode="numeric"><div id="m-pchk" aria-live="polite"></div></div><div class="field" id="m-rent-f" hidden><label for="m-rent">Rent per year (AED)</label><input id="m-rent" inputmode="numeric" placeholder="e.g. 95,000"></div>
           <div class="field"><label for="m-status">Status</label><select id="m-status"><option>Ready</option><option>Vacant</option><option>Tenanted</option><option>Off-plan</option></select></div>
           <div class="field"><label for="m-furn">Furnishing</label><select id="m-furn"><option>Unfurnished</option><option>Fully fitted</option><option>Fully furnished</option></select></div>
           <div class="field"><label for="m-owner">Owner's name</label><input id="m-owner" autocomplete="off"></div>
@@ -2090,7 +2104,7 @@ function fillUnit(o){if(!isTeam()||!o||!o.unit)return o;const g=guideOf(o.b,o.to
   if(!known(x.floor)||/^(low|mid|high)/i.test(x.floor))x.floor=ordN(g.floor);
   if(!known(x.view)&&g.view)x.view=g.view;if(!x.size&&g.size)x.size=g.size;if(!x.balcony&&g.balcony)x.balcony=g.balcony;
   if(g.img&&(g.src||(g.doc&&g.page)))x.gplan={doc:g.doc,page:g.page,src:g.src,c:g.type||"",mark:g.mark||null};if(g.type)x.gtype=g.type;return x}
-function mineToOffer(m){return{notes:m.notes||undefined,video:m.video||undefined,priceReview:m.priceReview||undefined,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:undefined,tour:m.tour||undefined,plan:m.plan||undefined,id:m.id,b:+m.b,tower:m.tower||"",layout:m.layout||"",beds:+m.beds,deal:m.deal,title:(m.unit?"Unit "+m.unit+" · ":"")+typeOf(m),price:m.deal==="sale"?+m.price:undefined,rent:m.deal==="rent"?+m.price:undefined,
+function mineToOffer(m){return{notes:m.notes||undefined,video:m.video||undefined,priceReview:m.priceReview||undefined,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:undefined,tour:m.tour||undefined,plan:m.plan||undefined,id:m.id,b:+m.b,tower:m.tower||"",layout:m.layout||"",beds:+m.beds,deal:m.deal,title:(m.unit?"Unit "+m.unit+" · ":"")+typeOf(m),price:m.deal!=="rent"?+m.price:undefined,rent:m.deal==="rent"?+m.price:m.deal==="both"?+m.rent||undefined:undefined,
   size:m.size?+m.size:null,floor:m.floor||"",view:m.view||"",furn:m.furn,status:m.status,agent:m.agent,hl:m.notes||"",mine:true,future:!!m.future,unit:m.unit||null,owner:m.owner,ownerPhone:m.phone,date:m.date,by:m._by||null,own:m._own!==false,shared:m.sharedOffer||null,shareTo:m.shareTo,shareNote:m.shareNote,src:SRV?(m._by?"Added by "+(m._by.name||m._by.email):"Added by you"):"Added on this device"}}
 // A unit an agent has shared shows once, as its shared offer.
 // all() is called dozens of times in one redraw: it's worked out once and reused until the redraw ends (the next task).
@@ -2593,7 +2607,7 @@ function renderMine(){
   const head=["Unit No.","Type","Floor","View","Size (sq ft)","Sale / Rent","Price (AED)","AED per sq ft","Status","Furnishing","Owner / Client","Owner Phone","Date Listed","Notes"];
   const q=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   try{window.muListRender&&muListRender()}catch(x){console.warn('muList',x)}
-  $("#csv-text").value=mine.length?[head.join(",")].concat(mine.map(m=>[m.unit,typeOf(m),m.floor,m.view,m.size,m.deal==="sale"?"Sale":"Rent",m.price,m.size&&m.price?Math.round(m.price/m.size):"",m.status,m.furn,m.owner,m.phone,m.date,m.notes].map(q).join(","))).join("\n"):"";
+  $("#csv-text").value=mine.length?[head.join(",")].concat(mine.map(m=>[m.unit,typeOf(m),m.floor,m.view,m.size,m.deal==="both"?"Sale & rent":m.deal==="rent"?"Rent":"Sale",m.price,m.size&&m.price?Math.round(m.price/m.size):"",m.status,m.furn,m.owner,m.phone,m.date,m.notes].map(q).join(","))).join("\n"):"";
 }
 /* ---------------- Price approval (over 7% above the market) ---------------- */
 const PRICE_CATS=[["renovated","Fully renovated","Kitchen, bathrooms, floors redone"],["upgraded","Upgraded finishes","Marble, smart home, built-ins, lighting"],["furnished","Premium furniture","Designer furniture included"],["view","Exceptional view or floor","Full Burj or canal view, high floor, corner"],["layout","Bigger or rare layout","Extra room, bigger terrace, rare type"],["owner","Owner's firm price","Owner won't go lower yet"],["other","Other","Explain below"]];
@@ -2618,14 +2632,17 @@ function priceApproval(o,c){return new Promise(done=>{let el=$("#prapp");if(el)e
 function mPriceLive(){const el=$("#m-pchk");if(!el)return;const num=v=>parseFloat(String(v||"").replace(/[^0-9.]/g,""))||0,t=(()=>{try{return mTypeVal()}catch(e){return{beds:0}}})(),deal=$("#m-deal").value,pr=num($("#m-price").value);
   if(!pr){el.innerHTML="";return}const o={id:"_chk",b:+$("#m-bld").value,beds:+t.beds,layout:t.layout||"",deal,price:deal==="rent"?null:pr,rent:deal==="rent"?pr:null,size:num($("#m-size").value)||null};
   el.innerHTML=priceHint(priceCheck(o))}
+function mDealUI(){const d=$("#m-deal").value,l=$("#m-price-l"),r=$("#m-rent-f");if(l)l.textContent=d==="rent"?"Rent per year (AED)":d==="both"?"Sale price (AED)":"Price (AED)";if(r)r.hidden=d!=="both"}
+$("#m-deal").addEventListener("change",mDealUI);
 ["#m-price","#m-size","#m-bld","#m-type","#m-deal"].forEach(k=>{const e=$(k);if(e)e.addEventListener(k==="#m-price"||k==="#m-size"?"input":"change",mPriceLive)});
 $("#mine-form").addEventListener("submit",async e=>{e.preventDefault();
   const g=id=>$(id).value.trim();
-  const price=parseFloat(g("#m-price").replace(/[^0-9.]/g,""));
+  const price=parseFloat(g("#m-price").replace(/[^0-9.]/g,"")),rentB=g("#m-deal")==="both"?parseFloat(g("#m-rent").replace(/[^0-9.]/g,""))||0:0;
+  if(g("#m-deal")==="both"&&!rentB&&!$("#m-future").checked){toast("Enter the rent per year");$("#m-rent").focus();return}
   if(!price&&!$("#m-future").checked){toast("Enter a price");$("#m-price").focus();return}
   if($("#m-future").checked&&!g("#m-remind")){toast("Pick a reminder date");$("#m-remind").focus();return}
   if(hasTowers(g("#m-bld"))&&!g("#m-tower")){toast(BLD[g("#m-bld")]+": choose Tower A or Tower B");$("#m-tower").focus();return}
-  const m={id:g("#m-id")||"l-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),unit:g("#m-unit"),b:g("#m-bld"),tower:hasTowers(g("#m-bld"))&&g("#m-tower")||undefined,layout:mTypeVal().layout||undefined,beds:String(mTypeVal().beds),deal:g("#m-deal"),floor:g("#m-floor"),view:g("#m-view"),tour:tourEmbed(g("#m-tour"))?g("#m-tour"):undefined,video:g("#m-video")||undefined,photos:mPh.length?mPh.slice(0,30):undefined,size:g("#m-size").replace(/[^0-9.]/g,""),price,status:g("#m-status"),furn:g("#m-furn"),owner:g("#m-owner"),phone:g("#m-phone"),agent:g("#m-agent"),date:g("#m-date"),notes:g("#m-notes"),online:onlineFromForm(),future:$("#m-future").checked||undefined,availableFrom:g("#m-avail")||undefined,remindAt:g("#m-remind")||undefined,remindNote:g("#m-rnote")||undefined,adTitle:g("#m-adtitle")||undefined,adText:g("#m-adtext")||undefined};
+  const m={id:g("#m-id")||"l-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),unit:g("#m-unit"),b:g("#m-bld"),tower:hasTowers(g("#m-bld"))&&g("#m-tower")||undefined,layout:mTypeVal().layout||undefined,beds:String(mTypeVal().beds),deal:g("#m-deal"),floor:g("#m-floor"),view:g("#m-view"),tour:tourEmbed(g("#m-tour"))?g("#m-tour"):undefined,video:g("#m-video")||undefined,photos:mPh.length?mPh.slice(0,30):undefined,size:g("#m-size").replace(/[^0-9.]/g,""),price,rent:rentB||undefined,status:g("#m-status"),furn:g("#m-furn"),owner:g("#m-owner"),phone:g("#m-phone"),agent:g("#m-agent"),date:g("#m-date"),notes:g("#m-notes"),online:onlineFromForm(),future:$("#m-future").checked||undefined,availableFrom:g("#m-avail")||undefined,remindAt:g("#m-remind")||undefined,remindNote:g("#m-rnote")||undefined,adTitle:g("#m-adtitle")||undefined,adText:g("#m-adtext")||undefined};
   {const prevL=mine.concat(teamListings).find(x=>x.id===m.id)||{},up=m.unit&&unitPlan(m.b,m.tower,m.unit);if(prevL.plan&&prevL.plan.custom)m.plan=prevL.plan;else if(up)m.plan={u:up.u,c:up.c,from:"brochure",mark:up.mark||undefined};else if(prevL.plan&&prevL.plan.from==="brochure")m.plan=null}
   // The price rule applies to a new price; an existing listing whose price isn't changing can still be edited (photos, details).
   {const pv=mine.concat(teamListings).find(x=>x.id===m.id),same=pv&&String(pv.price||"").replace(/[^0-9.]/g,"")===String(m.price||"")&&pv.deal===m.deal;
@@ -2655,14 +2672,14 @@ $("#m-photos").addEventListener("click",e=>{const b=e.target.closest("[data-mph]
 $("#m-up").addEventListener("change",async e=>{const f=[...e.target.files];e.target.value="";if(!f.length)return;if(!SRV){toast("Uploading needs the online version of the app");return}const st=$("#m-ph-note");
   for(const [n,x] of f.entries()){st.textContent=`Uploading ${n+1} of ${f.length}…`;try{const data=await shrink(x,1600),r=await api("admin/media",{mime:"image/jpeg",data});mPh.push({u:r.url,c:"",t:"p"});mPhDraw()}catch(err){toast(err.message||"A photo couldn't be uploaded")}}
   st.textContent=`${mPh.length} photo${mPh.length===1?"":"s"}. Tap Save listing to keep them.`});
-function resetMineForm(){mPh=[];vupShow("m","");setTimeout(mPhDraw,0);$("#mine-form").reset();mFillTypes(0,"");drawOnlineBoxes({});$("#m-id").value="";$("#m-save").textContent="Save listing";$("#m-cancel").hidden=true;try{$("#m-date").valueAsDate=new Date()}catch(e){}const k=myKey();if(k&&AGENTS[k])$("#m-agent").value=k;else if(!isAdmin&&!isCEO())$("#m-agent").value=""}
+function resetMineForm(){mPh=[];vupShow("m","");setTimeout(mPhDraw,0);$("#mine-form").reset();try{mDealUI()}catch(x){}mFillTypes(0,"");drawOnlineBoxes({});$("#m-id").value="";$("#m-save").textContent="Save listing";$("#m-cancel").hidden=true;try{$("#m-date").valueAsDate=new Date()}catch(e){}const k=myKey();if(k&&AGENTS[k])$("#m-agent").value=k;else if(!isAdmin&&!isCEO())$("#m-agent").value=""}
 $("#m-cancel").onclick=()=>{resetMineForm();muClose()};
 function muOpen(edit){const f=$("#mu-form");f.hidden=false;$(".mu-grid").classList.add("open");$("#mu-form-t").textContent=edit?"Edit unit":"New unit";setTimeout(()=>{f.scrollIntoView({block:"start"});if(!edit){const u=$("#m-unit");if(u)u.focus()}},60)}
 function muClose(){const f=$("#mu-form");if(f)f.hidden=true;const g=$(".mu-grid");if(g)g.classList.remove("open")}
 function newUnit(){show("mine");resetMineForm();muOpen(false);const t=muTodo().length,ph=(()=>{try{return phUnits(myKey()).length}catch(e){return 0}})();const n=$("#mu-below");if(n)n.innerHTML=t||ph?`${ic("bell")}Below the form: your previous units missing details${ph?" or photos and video":""}.`:"";}
 $("#mu-new").onclick=newUnit;$("#mu-close").onclick=()=>{resetMineForm();muClose()};
 function editListing(id){const m=mine.concat(teamListings).find(x=>x.id===id);if(!m)return;show("mine");muOpen(true);
-  const set=(k,v)=>{$(k).value=v??""};set("#m-id",m.id);set("#m-unit",m.unit);set("#m-bld",m.b);mFillTypes(m.beds,m.layout);set("#m-tower",m.tower);set("#m-deal",m.deal);set("#m-floor",m.floor);set("#m-view",m.view);set("#m-tour",m.tour);vupShow("m",m.video);mPh=Array.isArray(m.photos)?m.photos.map(x=>({u:x.u||x.k,c:x.c||"",t:"p"})).filter(x=>x.u):[];mPhDraw();set("#m-size",m.size);set("#m-price",m.price?fmt(m.price):"");
+  const set=(k,v)=>{$(k).value=v??""};set("#m-id",m.id);set("#m-unit",m.unit);set("#m-bld",m.b);mFillTypes(m.beds,m.layout);set("#m-tower",m.tower);set("#m-deal",m.deal);set("#m-floor",m.floor);set("#m-view",m.view);set("#m-tour",m.tour);vupShow("m",m.video);mPh=Array.isArray(m.photos)?m.photos.map(x=>({u:x.u||x.k,c:x.c||"",t:"p"})).filter(x=>x.u):[];mPhDraw();set("#m-size",m.size);set("#m-price",m.price?fmt(m.price):"");set("#m-rent",m.rent?fmt(m.rent):"");mDealUI();
   set("#m-status",m.status);set("#m-furn",m.furn);set("#m-owner",m.owner);set("#m-phone",m.phone);if(AGENTS[m.agent])set("#m-agent",m.agent);set("#m-date",m.date);set("#m-notes",m.notes);$("#m-future").checked=!!m.future;set("#m-avail",m.availableFrom);set("#m-remind",m.remindAt);set("#m-rnote",m.remindNote);set("#m-adtitle",m.adTitle);set("#m-adtext",m.adText);drawOnlineBoxes(m.online||{});
   $("#m-save").textContent="Save changes";$("#m-cancel").hidden=false;setTimeout(()=>{$("#mine-form").scrollIntoView({behavior:"smooth",block:"start"});$("#m-owner").focus({preventScroll:true})},60)}
 // Each agent's own units live on the server. Units saved before (in the agent's private app data) move there once.
@@ -3536,7 +3553,7 @@ async function enterServer(u){if(entering)return;entering=true;
     $("#signout").hidden=false;startApp();if(isAdmin)loadUsers();
     clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}},120000);
     if(!enterServer.vis){enterServer.vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}})}
-    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(ROLE!=="admin"&&!seen&&!ssGet("orla.easy")&&!/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
+    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(!isTeam()&&ROLE!=="admin"&&!seen&&!ssGet("orla.easy")&&!/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
   }finally{entering=false}}
 // A unit link opened by someone who isn't logged in: agents can log in and land on the same unit with every detail.
 // Opening one unit from a link: clear the list filters (an agent's own buildings, type, deal) so that unit stays selected.
@@ -4301,9 +4318,20 @@ function editPhotos(id,pick){editListing(id);if(pick)$("#m-up").click();setTimeo
 document.addEventListener("click",e=>{const b=e.target.closest("[data-qa]");if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.id,a=b.dataset.qa;
   if(a==="edit")editListing(id);if(a==="photos")editPhotos(id,true);
   if(a==="dl"){const o=all().find(x=>x.id===id||x.listingId===id);if(o)savePhotos(photoItems(o),photoBase(o))}},true);
-async function shareFile(blob,name,title){const file=new File([blob],name,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});return}catch(e){if(e.name==="AbortError")return}}
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Downloaded. Attach it in WhatsApp.")}
+/* Sharing a file. iPhone and iPad only open the Share sheet straight after a tap, and making a PDF takes a few seconds,
+   so when the tap is too old (or Safari refuses) the file waits in a small "ready" card and the next tap shares it. */
+let lastTap=0;document.addEventListener("pointerdown",()=>{lastTap=Date.now()},true);document.addEventListener("keydown",()=>{lastTap=Date.now()},true);
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function dlFile(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}
+function readyCard(file,title){let el=$("#fready");if(el)el.remove();document.body.insertAdjacentHTML("beforeend",`<div id="fready" role="dialog" aria-label="File ready"><div class="fr-in"><span class="fr-i">${ic("check")}</span><div class="fr-t"><b>Your file is ready</b><small>${esc(file.name)}</small></div><button class="btn primary" type="button" data-fr="share">${ic("share")}Share</button><button class="iconbtn" type="button" data-fr="x" aria-label="Close">${ic("x")}</button></div></div>`);el=$("#fready");
+  return new Promise(res=>{el.addEventListener("click",async e=>{const b=e.target.closest("[data-fr]");if(!b)return;if(b.dataset.fr==="x"){el.remove();res();return}
+    try{await navigator.share({files:[file],title});el.remove();res()}catch(x){if(x.name==="AbortError"){return}el.remove();dlFile(file,file.name);toast("Saved. Attach it in WhatsApp.");res()}})})}
+async function shareFile(blob,name,title){const file=new File([blob],name,{type:blob.type||"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    const fresh=Date.now()-lastTap<(IOS?900:4000);
+    if(fresh){try{await navigator.share({files:[file],title});return}catch(e){if(e.name==="AbortError")return}}
+    readyCard(file,title);return}
+  dlFile(blob,name);toast("Downloaded. Attach it in WhatsApp.")}
 $("#docs").addEventListener("click",async e=>{const ch=e.target.closest("[data-dbld]");if(ch){docF.b=ch.dataset.dbld;renderDocs();return}
   if(e.target.closest("#doc-add")){addDoc();return}
   const b=e.target.closest("[data-dact]");if(!b)return;const id=b.closest("[data-doc]").dataset.doc,d=builtinDocs().concat(docs||[]).find(x=>String(x.id)===id);if(!d)return;const act=b.dataset.dact;if(act==="read"){b.disabled=true;$("#gq")&&$("#gq").scrollIntoView({block:"center"});readBrochures([d]);return}
@@ -6926,6 +6954,7 @@ html:not(#_) body #mu-body{background:transparent!important;border:0!important;b
  body.mu-sheet #mine-form>:has(#m-deal){order:6}
  body.mu-sheet #mine-form>:has(#m-size){order:7}
  body.mu-sheet #mine-form>:has(#m-price){order:8}
+ body.mu-sheet #mine-form>#m-rent-f{order:8;grid-column:1/-1}
  body.mu-sheet #mine-form>:has(#m-view){order:9}
  body.mu-sheet #mine-form>:has(#m-furn){order:10}
  body.mu-sheet #mine-form>:has(#m-status){order:11}

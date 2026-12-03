@@ -359,9 +359,9 @@ async function shareListing(listingId, email) {
   const d = l.data, beds = Math.max(0, Math.min(4, parseInt(d.beds, 10) || 0)), price = Number(d.price) || null;
   const LAYOUTS = { simplex: "simplex", duplex: "duplex", loft: "duplex loft", semipenthouse: "semi-penthouse" }, layout = LAYOUTS[d.layout] ? d.layout : undefined;
   const offer = {
-    b: Math.max(1, Math.min(5, parseInt(d.b, 10) || 3)), beds, deal: d.deal === "rent" ? "rent" : "sale",
+    b: Math.max(1, Math.min(5, parseInt(d.b, 10) || 3)), beds, deal: d.deal === "rent" ? "rent" : d.deal === "both" ? "both" : "sale",
     title: `${["Studio", "1 bed", "2 bed", "3 bed", "4 bed"][beds]}${layout ? " " + LAYOUTS[layout] : ""}, ${str(d.floor, 40)}${/floor/i.test(d.floor || "") ? "" : " floor"}`, layout,
-    price: d.deal === "rent" ? null : price, rent: d.deal === "rent" ? price : null, size: Number(d.size) || null,
+    price: d.deal === "rent" ? null : price, rent: d.deal === "rent" ? price : d.deal === "both" ? Number(String(d.rent || "").replace(/[^0-9.]/g, "")) || null : null, size: Number(d.size) || null,
     floor: str(d.floor, 40), view: str(d.view, 80) || "On request", furn: str(d.furn, 40) || "—", baths: "—",
     status: SHARE_STATUS[d.status] || "Ready", avail: "Available", agent: str(d.agent, 40) || l.agent_key || "",
     hl: str(d.shareNote, 500), video: VIDEO_URL_RE.test(String(d.video || "")) ? d.video : undefined, teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent", notes: str(d.notes, 600) || undefined
