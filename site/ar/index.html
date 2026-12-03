@@ -270,6 +270,26 @@ body :is(div,a,button,figure,article,li,table,input,select){border-radius:var(--
 
 
 
+
+<style id="font-geist">/* ---- Font: Geist (Vercel's typeface) everywhere, Geist Mono for small labels ---- */
+:root{--geist:"Geist","Noto Sans Arabic","Geeza Pro","Segoe UI",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--geist-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--body:var(--geist);--display:var(--geist);--caps:var(--geist-mono)}
+html:not(#_) body,html:not(#_) body *{font-family:var(--geist)!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html:not(#_) body :is(h1,h2,h3){font-weight:600!important;letter-spacing:-.035em!important;font-style:normal!important}
+html:not(#_) body .hero h1{font-weight:600!important;letter-spacing:-.05em!important;line-height:1!important;font-size:clamp(42px,7vw,76px)!important}
+html:not(#_) body .hero h1 em{font-style:normal!important}
+html:not(#_) body h2{font-size:clamp(28px,3.8vw,44px)!important;line-height:1.08!important}
+html:not(#_) body :is(.eyebrow,.kicker,.logo .wm small){font-family:var(--geist-mono)!important;font-weight:500!important;letter-spacing:.08em!important;font-size:12px!important}
+html:not(#_) body .logo .wm b{font-weight:600!important;letter-spacing:-.04em!important;font-size:22px!important}
+html:not(#_) body :is(.place b,.hb b,.ccard .ph,.mrow dd,.wgrid b){font-variant-numeric:tabular-nums;letter-spacing:-.03em!important;font-weight:600!important}
+html:not(#_) body .wgrid b{font-size:17px!important}
+html:not(#_) body .btn{font-weight:500!important;letter-spacing:-.01em!important}
+html:not(#_) body p,html:not(#_) body .sub{letter-spacing:-.005em}
+/* Arabic letters join: no letter spacing */
+html:not(#_) body *{letter-spacing:0!important}
+html:not(#_) body :is(.eyebrow,.kicker,.logo .wm small){text-transform:none!important;font-size:13px!important;font-family:var(--geist)!important}
+</style>
+
+
 <style id="ux-css">/* Light/dark switch is for the team app, not for visitors */
 .top #tt{display:none!important}
 /* Laptop: title and the watercolour side by side, so the homes are close */
@@ -329,23 +349,20 @@ footer{padding-bottom:84px}
  #location .place .fi,#community .feat .fi{width:34px!important;height:34px!important}
 }
 .smap .gm{display:inline-block;margin-top:8px;font-weight:600;color:#A07C45}
-</style>
-<style id="font-geist">/* ---- Font: Geist (Vercel's typeface) everywhere, Geist Mono for small labels ---- */
-:root{--geist:"Geist","Noto Sans Arabic","Geeza Pro","Segoe UI",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--geist-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--body:var(--geist);--display:var(--geist);--caps:var(--geist-mono)}
-html:not(#_) body,html:not(#_) body *{font-family:var(--geist)!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-html:not(#_) body :is(h1,h2,h3){font-weight:600!important;letter-spacing:-.035em!important;font-style:normal!important}
-html:not(#_) body .hero h1{font-weight:600!important;letter-spacing:-.05em!important;line-height:1!important;font-size:clamp(42px,7vw,76px)!important}
-html:not(#_) body .hero h1 em{font-style:normal!important}
-html:not(#_) body h2{font-size:clamp(28px,3.8vw,44px)!important;line-height:1.08!important}
-html:not(#_) body :is(.eyebrow,.kicker,.logo .wm small){font-family:var(--geist-mono)!important;font-weight:500!important;letter-spacing:.08em!important;font-size:12px!important}
-html:not(#_) body .logo .wm b{font-weight:600!important;letter-spacing:-.04em!important;font-size:22px!important}
-html:not(#_) body :is(.place b,.hb b,.ccard .ph,.mrow dd,.wgrid b){font-variant-numeric:tabular-nums;letter-spacing:-.03em!important;font-weight:600!important}
-html:not(#_) body .wgrid b{font-size:17px!important}
-html:not(#_) body .btn{font-weight:500!important;letter-spacing:-.01em!important}
-html:not(#_) body p,html:not(#_) body .sub{letter-spacing:-.005em}
-/* Arabic letters join: no letter spacing */
-html:not(#_) body *{letter-spacing:0!important}
-html:not(#_) body :is(.eyebrow,.kicker,.logo .wm small){text-transform:none!important;font-size:13px!important;font-family:var(--geist)!important}
+/* Agent's link: the page stays quiet at first, then the agent says hello (see siteux.js) */
+.ref-quiet #wafab{display:none!important}
+#hello{position:fixed;left:50%;bottom:16px;z-index:80;width:min(420px,calc(100vw - 32px));display:flex;gap:14px;align-items:center;padding:16px 18px;background:var(--card,#FFFDF8);color:#1D4E52;border:1px solid rgba(168,133,79,.45);border-radius:var(--shape,12px);box-shadow:0 18px 50px rgba(23,59,63,.28);transform:translate(-50%,140%);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s}
+#hello.in{transform:translate(-50%,0);opacity:1}
+#hello img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #A8854F;flex:none}
+#hello .hb{display:flex;flex-direction:column;gap:3px;min-width:0}
+#hello small{font:600 11px/1.2 inherit;letter-spacing:.12em;text-transform:uppercase;color:#A8854F}
+#hello b{font-size:18px}#hello p{margin:0;font-size:14px;line-height:1.4;color:#4a5f60}
+#hello .hw{align-self:flex-start;margin-top:6px;background:#1D4E52;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:999px}
+#hello .hx{position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:none;font-size:22px;line-height:1;color:#6b7b7c;cursor:pointer}
+html[dir=rtl] #hello .hx{right:auto;left:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #hello{background:#173B3F;color:#F4EEE2;border-color:rgba(201,164,106,.5)}:root:not([data-theme=light]) #hello p{color:#cfd8d6}:root:not([data-theme=light]) #hello .hw{background:#C9A46A;color:#173B3F}}
+@media (max-width:720px){#hello small{letter-spacing:.06em;font-size:10.5px}#hello{gap:12px;padding:14px 14px}#hello img{width:56px;height:56px}}
+@media (min-width:721px){#hello{left:auto;right:24px;transform:translateY(140%)}#hello.in{transform:none}html[dir=rtl] #hello{right:auto;left:24px}}
 </style>
 </head>
 <body>
@@ -524,6 +541,9 @@ html.ldr-on .hero .anim,html.ldr-on .m-w>span,html.ldr-on .logo .mark .st{animat
 
 
 
+
+
+
 <script id="ux-js">/* Client-friendly extras: quick search on the homes, "see the homes" on each building, a floating WhatsApp with the agent's face,
    a short "why Orla" strip, and the agent sign-up links in the footer. Texts in the page's language. */
 (function(){
@@ -576,6 +596,24 @@ function fab(){var a=window.__refAgent||WA,f=String(a.name||"").split(" ")[0],nu
   if(!x){x=document.createElement("a");x.id="wafab";x.target="_blank";x.rel="noopener";document.body.appendChild(x)}
   x.href=href;x.setAttribute("aria-label",t("wa",f));x.innerHTML='<img alt="" src="'+(a.img||WA.img)+'" onerror="this.remove()"><span>'+t("wa",f)+'</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12z"/></svg></i>'}
 fab();document.addEventListener("orla-ref",fab);
+/* Someone who came from an agent's link explores on their own first. After about 40 seconds the agent says hello
+   once: a small card from the bottom with their photo and WhatsApp. Shown once per agent per week on this device. */
+var WAIT=40000;
+function hello(){var a=window.__refAgent,k=window.__ref;if(!a||!k)return;var key="orla.hello."+k,seen=0;try{seen=+localStorage.getItem(key)||0}catch(e){}
+  document.documentElement.classList.add("ref-quiet");
+  if(Date.now()-seen<7*864e5){document.documentElement.classList.remove("ref-quiet");return}
+  var t0=Date.now();try{var st=JSON.parse(sessionStorage.getItem("orla.arrive")||"null");if(st&&st.k===k)t0=st.at;else sessionStorage.setItem("orla.arrive",JSON.stringify({k:k,at:t0}))}catch(e){}
+  setTimeout(function(){if(document.getElementById("hello"))return;
+    var lbl=document.querySelector("#topcard .kicker,#topcard .tc-lbl,#topcard .kick"),tx=document.getElementById("tc-text"),wb=document.getElementById("tc-wa");
+    var d=document.createElement("div");d.id="hello";d.setAttribute("role","dialog");d.setAttribute("aria-label",a.name);
+    d.innerHTML='<button class="hx" type="button" aria-label="Close">×</button><img alt="" src="'+a.img+'"><div class="hb"><small>'+(lbl?lbl.textContent:"")+'</small><b></b><p></p><a class="hw" target="_blank" rel="noopener"></a></div>';
+    d.querySelector("b").textContent=a.name;d.querySelector("p").textContent=tx?tx.textContent:"";var w=d.querySelector(".hw");w.href=a.wa;w.textContent=wb?wb.textContent.trim()||"WhatsApp":"WhatsApp";
+    function close(){d.classList.remove("in");document.documentElement.classList.remove("ref-quiet");setTimeout(function(){d.remove()},400)}
+    d.querySelector(".hx").onclick=close;w.addEventListener("click",function(){setTimeout(close,300)});
+    document.body.appendChild(d);requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("in")})});
+    try{localStorage.setItem(key,String(Date.now()))}catch(e){}},Math.max(1500,WAIT-(Date.now()-t0)))}
+var refK="";try{refK=new URLSearchParams(location.search).get("a")||"";if(!refK){var rr=JSON.parse(localStorage.getItem("orla.ref")||"null");if(rr&&rr.k&&Date.now()-rr.at<30*864e5)refK=rr.k}}catch(e){}
+if(refK){document.documentElement.classList.add("ref-quiet");if(window.__refAgent)hello();else document.addEventListener("orla-ref",hello,{once:true});setTimeout(function(){if(!window.__refAgent)document.documentElement.classList.remove("ref-quiet")},8000)}
 /* The sign-ups that were on the page, now small links in the footer. */
 var fw=document.querySelector("footer .wrap");if(fw&&!fw.querySelector(".fagents"))fw.insertAdjacentHTML("beforeend",'<span class="fagents"><a href="/app/?signup=1&as=broker">'+TX.agents+'</a> · <a href="/app/?signup=1&as=team">'+TX.team+'</a></span>');
 })();
