@@ -68,6 +68,41 @@ html:not(#_) body .btn{font-weight:500!important;letter-spacing:-.01em!important
 html:not(#_) body p,html:not(#_) body .sub{letter-spacing:-.005em}</style>
 </head>
 <body>
+<style id="ldr-css">
+#ldr{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#FBF7EF;transition:opacity .38s ease,visibility 0s .38s;animation:ldr-gone 0s 5s forwards}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) #ldr.ldr-app{background:#101a1a}html:not([data-theme=light]) #ldr.ldr-app .ldr-w{color:#EDE6D6}}
+html[data-theme=dark] #ldr.ldr-app{background:#101a1a}html[data-theme=dark] #ldr.ldr-app .ldr-w{color:#EDE6D6}
+#ldr.out{opacity:0;visibility:hidden}
+#ldr .ldr-box{position:relative;width:160px;height:150px;display:grid;place-items:center}
+#ldr .ldr-s{position:absolute;left:50%;top:45%;width:0;height:0;animation:ldr-spin 1.15s linear infinite}
+#ldr .ldr-s i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;transform:rotate(var(--a)) translateY(-36px) rotate(calc(var(--a)*-1)) scale(.72)}
+#ldr .ldr-s svg{display:block;width:100%;height:100%;fill:#A8854F;filter:drop-shadow(0 2px 6px rgba(168,133,79,.35))}
+#ldr .ldr-s i:nth-child(odd) svg{fill:#C9A46A}
+#ldr.land .ldr-s i{transition:transform .6s cubic-bezier(.22,1,.36,1);transform:translate(var(--x),var(--y)) scale(var(--s))}
+#ldr.land .ldr-s i svg{fill:#A8854F;transition:fill .4s}
+#ldr .ldr-w{position:absolute;left:0;right:0;top:calc(45% + 44px);text-align:center;font:600 21px/1 Geist,"Geist",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;color:#1D4E52;opacity:0;transform:translateY(6px);transition:opacity .4s .25s,transform .5s .25s cubic-bezier(.22,1,.36,1)}
+#ldr.land .ldr-w{opacity:1;transform:none}
+@keyframes ldr-spin{to{transform:rotate(360deg)}}
+@keyframes ldr-gone{to{opacity:0;visibility:hidden}}
+html.ldr-on .hero .anim,html.ldr-on .m-w>span,html.ldr-on .logo .mark .st{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){#ldr .ldr-s{animation:none}#ldr .ldr-s i{transform:translate(var(--x),var(--y)) scale(var(--s))}#ldr .ldr-w{opacity:1;transform:none}}
+</style><noscript><style>#ldr{display:none}</style></noscript>
+<div id="ldr" aria-hidden="true"><div class="ldr-box"><div class="ldr-s"><i style="--a:-144deg;--x:-55.2px;--y:16.6px;--s:0.645"><svg viewBox="-1.05 -1.05 2.1 2.1"><polygon points="0.000,-1.000 0.282,-0.323 1.013,-0.265 0.455,0.213 0.626,0.926 0.000,0.544 -0.626,0.926 -0.455,0.213 -1.013,-0.265 -0.282,-0.323"/></svg></i><i style="--a:-72deg;--x:-29.9px;--y:-1.6px;--s:0.823"><svg viewBox="-1.05 -1.05 2.1 2.1"><polygon points="0.000,-1.000 0.282,-0.323 1.013,-0.265 0.455,0.213 0.626,0.926 0.000,0.544 -0.626,0.926 -0.455,0.213 -1.013,-0.265 -0.282,-0.323"/></svg></i><i style="--a:0deg;--x:0.0px;--y:-11.0px;--s:1.000"><svg viewBox="-1.05 -1.05 2.1 2.1"><polygon points="0.000,-1.000 0.282,-0.323 1.013,-0.265 0.455,0.213 0.626,0.926 0.000,0.544 -0.626,0.926 -0.455,0.213 -1.013,-0.265 -0.282,-0.323"/></svg></i><i style="--a:72deg;--x:29.9px;--y:-1.6px;--s:0.823"><svg viewBox="-1.05 -1.05 2.1 2.1"><polygon points="0.000,-1.000 0.282,-0.323 1.013,-0.265 0.455,0.213 0.626,0.926 0.000,0.544 -0.626,0.926 -0.455,0.213 -1.013,-0.265 -0.282,-0.323"/></svg></i><i style="--a:144deg;--x:55.2px;--y:16.6px;--s:0.645"><svg viewBox="-1.05 -1.05 2.1 2.1"><polygon points="0.000,-1.000 0.282,-0.323 1.013,-0.265 0.455,0.213 0.626,0.926 0.000,0.544 -0.626,0.926 -0.455,0.213 -1.013,-0.265 -0.282,-0.323"/></svg></i></div><div class="ldr-w">Peninsula</div></div></div>
+<script id="ldr-js">
+(function(){var L=document.getElementById("ldr");if(!L)return;var D=document.documentElement;D.classList.add("ldr-on");if(/\/app\//.test(location.pathname))L.classList.add("ldr-app");
+ var t0=performance.now(),seen=false;try{seen=sessionStorage.getItem("ldr")==="1";sessionStorage.setItem("ldr","1")}catch(e){}
+ var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,MIN=reduce?150:(seen?380:850),CAP=2000,done=false;
+ function gone(){L.classList.add("out");D.classList.remove("ldr-on");setTimeout(function(){if(L.parentNode)L.parentNode.removeChild(L)},450)}
+ function land(){if(done)return;done=true;if(reduce){gone();return}
+  var s=L.querySelector(".ldr-s"),m=getComputedStyle(s).transform,ang=0;if(m&&m!=="none"){var v=m.match(/matrix\(([^)]+)\)/);if(v){var p=v[1].split(",").map(parseFloat);ang=Math.atan2(p[1],p[0])*180/Math.PI;if(ang<0)ang+=360}}
+  s.style.animation="none";s.style.transform="rotate("+ang+"deg)";void s.offsetWidth;s.style.transition="transform .6s cubic-bezier(.22,1,.36,1)";s.style.transform="rotate(360deg)";
+  L.classList.add("land");setTimeout(gone,seen?650:900)}
+ function ready(){var w=Math.max(0,MIN-(performance.now()-t0));setTimeout(land,w)}
+ if(document.readyState!=="loading")ready();else addEventListener("DOMContentLoaded",ready);
+ setTimeout(land,CAP);addEventListener("pageshow",function(e){if(e.persisted){done=true;gone()}});
+})();
+</script>
+
 <main>
   <div class="top"><img src="/icon-192.png" alt=""><div><h1>Put Peninsula on your home screen</h1><p class="lede">One tap to open it, like an app. It takes 20 seconds.</p></div></div>
   <div class="steps" id="ios" hidden><h2>On your iPhone</h2><ol><li>Tap <b>Open Peninsula</b> below. It opens in Safari.</li><li>Tap <b>Share</b> (the square with an arrow). On newer iPhones, tap <b>•••</b> first.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
@@ -83,5 +118,38 @@ document.getElementById("install").onclick=async()=>{if(!ev)return;ev.prompt();a
 if(navigator.serviceWorker)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 <script src="/track.js" defer></script>
+<style id="skeleton-css">
+/* Skeletons: a soft shimmer stands in for things still loading */
+:root{--sk-a:#EFE7DA;--sk-b:#F8F3EA}
+html[data-theme=dark]{--sk-a:#1c2828;--sk-b:#253434}
+@keyframes sk-sh{to{background-position:-200% 0}}
+.sk-bar,img.sk-wait{background:linear-gradient(100deg,var(--sk-a) 30%,var(--sk-b) 50%,var(--sk-a) 70%)!important;background-size:200% 100%!important;animation:sk-sh 1.3s linear infinite}
+img.sk-wait{color:transparent}
+.sk-bar{display:block;height:12px;border-radius:999px;margin:10px 0}
+.sk-lines{padding:6px 2px!important;text-align:left!important}
+.sk-lines .sk-bar:nth-child(1){width:72%}.sk-lines .sk-bar:nth-child(2){width:92%}.sk-lines .sk-bar:nth-child(3){width:54%}
+/* Website: home cards wait as skeleton cards */
+#hgrid:empty{min-height:340px}
+#hgrid:empty::before,#hgrid:empty::after{content:"";display:block;height:330px;border-radius:20px;border:1px solid rgba(168,133,79,.18);
+ background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%) 0 0/200% 100%,
+  linear-gradient(var(--sk-a),var(--sk-a)) 12px 12px/calc(100% - 24px) 58% no-repeat,
+  linear-gradient(var(--sk-a),var(--sk-a)) 20px calc(58% + 34px)/55% 16px no-repeat,
+  linear-gradient(var(--sk-a),var(--sk-a)) 20px calc(58% + 64px)/35% 12px no-repeat,
+  linear-gradient(var(--sk-a),var(--sk-a)) 20px calc(58% + 92px)/45% 12px no-repeat,#FFFDF8;
+ animation:sk-sh 1.3s linear infinite}
+@media (prefers-reduced-motion:reduce){.sk-bar,img.sk-wait,#hgrid:empty::before,#hgrid:empty::after{animation:none}}
+</style>
+<script id="skeleton-js">
+(function(){var SEL="main img,#detail img,.ocard img,.lcard img,.gitem img,.bcard img,.hcard img,.place img,.who img,.wcart img,.shero img,.thero img";
+ function ok(i){i.classList.remove("sk-wait");i.classList.add("sk-done")}
+ function watch(i){if(i.__sk)return;i.__sk=1;if(i.complete&&i.naturalWidth){ok(i);return}if(i.complete&&!i.naturalWidth&&!i.currentSrc&&!i.getAttribute("src"))return;
+  i.classList.add("sk-wait");i.addEventListener("load",function(){ok(i)},{once:true});i.addEventListener("error",function(){i.classList.remove("sk-wait")},{once:true})}
+ var BAR='<span class="sk-bar"></span><span class="sk-bar"></span><span class="sk-bar"></span>';
+ function lines(root){(root.querySelectorAll?root:document).querySelectorAll(".empty,.mrin>p.src").forEach(function(e){var t=(e.textContent||"").trim();
+   if((t==="Loading…"||t==="Loading the market check…")&&!e.__skl){e.__skl=1;e.setAttribute("aria-label",t);e.classList.add("sk-lines");e.innerHTML=BAR}})}
+ function scan(){document.querySelectorAll(SEL).forEach(watch);lines(document)}
+ scan();if("MutationObserver" in window){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;scan()})}).observe(document.body,{childList:true,subtree:true})}
+})();
+</script>
 </body>
 </html>
