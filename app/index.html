@@ -6811,5 +6811,23 @@ img.sk-wait{color:transparent}
  scan();if("MutationObserver" in window){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;scan()})}).observe(document.body,{childList:true,subtree:true})}
 })();
 </script>
+<style id="m-flat-panels">
+/* no browser-default page margin, one header line, no square tinted panels */
+html:not(#_),html:not(#_) body{margin:0!important}
+html:not(#_) body .top .appbar{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(#_) body #pagehead.pagehead,html:not(#_) body .filters,html:not(#_) body .repbar{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:20px!important}
+html:not(#_) body .solobar{border-radius:999px!important;background:transparent!important;border:1px solid rgba(168,133,79,.35)!important;padding:10px 16px!important;width:auto!important;display:inline-flex!important;font-weight:600!important}
+html:not(#_) body:not(.solo) .solobar{display:none!important}
+html:not(#_) body .lst{border-radius:20px!important}
+html:not(#_) body .detail .lst{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:visible!important}
+html:not(#_) body .filters .seg{border-radius:999px!important}
+html:not(#_) body .filters .seg button{border-radius:999px!important}
+html[data-theme="dark"]:not(#_) body .filters .seg{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.08)!important}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]):not(#_) body .filters .seg{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.08)!important}}
+html[data-theme="dark"]:not(#_) body .filters .seg button:not([aria-pressed="true"]){color:rgba(240,234,222,.72)!important;background:transparent!important}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]):not(#_) body .filters .seg button:not([aria-pressed="true"]){color:rgba(240,234,222,.72)!important;background:transparent!important}}
+html[data-theme="dark"]:not(#_) body .pagehead .pi,html[data-theme="dark"]:not(#_) body .fi{background:rgba(201,164,106,.14)!important;color:#C9A46A!important}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]):not(#_) body .pagehead .pi,html:not([data-theme="light"]):not(#_) body .fi{background:rgba(201,164,106,.14)!important;color:#C9A46A!important}}
+</style>
 </body>
 </html>
