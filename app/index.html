@@ -6706,9 +6706,9 @@ body.p3d-open{overflow:hidden}
  html:not(#_) body .appbar .logo .wm{display:none!important}
  html:not(#_) body .appbar .logo .mark{width:58px!important;height:25px!important;display:block!important}
  html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) .abar-r #acct-btn{display:none!important}
- html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) #mburger{display:inline-grid!important;place-items:center;width:38px;height:38px;border-radius:999px;border:1px solid var(--v-line-2,#E2D6C2);background:var(--v-card,#FFFDF8);color:var(--v-ink,#1D4E52);padding:0;cursor:pointer}
- #mburger svg{width:20px;height:20px;transition:transform .25s cubic-bezier(.22,1,.36,1)}
- #mburger[aria-expanded="true"]{background:var(--v-ink,#1D4E52);color:#fff;border-color:transparent}
+ html:not(#_) body:is(.visitor,:has(#vlogin-btn:not([hidden]))) #mburger{display:inline-grid!important;place-items:center;width:38px;height:38px;border-radius:10px;border:0;background:transparent;box-shadow:none;color:var(--v-ink,#1D4E52);padding:0;cursor:pointer}
+ html:not(#_) body #mburger svg{width:24px!important;height:24px!important;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+ #mburger[aria-expanded="true"]{background:transparent;color:var(--v-ink,#1D4E52)}
  #mbmenu:not([hidden]){display:block;position:fixed;z-index:1200;top:calc(env(safe-area-inset-top) + 62px);right:12px;left:12px;background:var(--v-card,#FFFDF8);border:1px solid var(--v-line,#E6DDCD);border-radius:20px;padding:10px;box-shadow:0 24px 60px -20px rgba(14,35,38,.35);animation:mb-in .22s cubic-bezier(.22,1,.36,1)}
  @keyframes mb-in{from{opacity:0;transform:translateY(-6px) scale(.98)}}
  #mbmenu .mb-k{margin:6px 10px 10px;font-size:13px;color:var(--v-muted,#66716F);line-height:1.4}
