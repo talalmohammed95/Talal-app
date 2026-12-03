@@ -2791,24 +2791,30 @@ function matches(c){return all().filter(o=>!isDone(o)&&(c.beds===""||c.beds==nul
 function siteLink(o={}){const u=new URL("/app/",location.origin==="null"?"https://www.peninsulastars.com":location.origin),p=u.searchParams;p.set("homes","1");p.set("from","easy");const k=o.agent||myKey();if(k&&AGENTS[k])p.set("a",k);
   if(o.deal)p.set("deal",o.deal);if(o.type!==""&&o.type!=null)p.set("type",String(o.type));if(o.pmax)p.set("pmax",String(Math.round(o.pmax)));return u.toString()}
 const clientSite=c=>siteLink({deal:c.intent==="Rent"?"rent":/^(Buy|Invest)$/.test(c.intent)?"sale":"",type:c.beds,pmax:c.budget?Math.round(c.budget*1.1):0});
-function siteMsg(name,u,c){const me=firstName((meInfo&&meInfo.name)||"")||"your agent",what=c&&/^(Rent|Buy|Invest)$/.test(c.intent)?(c.intent==="Rent"?"homes for rent":"homes for sale")+(c.beds!==""&&c.beds!=null?" ("+(TYPE[+c.beds]||"").toLowerCase()+")":""):"our homes";
-  return `${dayHi()}${name?" "+firstName(name):""}, this is ${me} from Orla Properties. Here are ${what} in the Peninsula, with real photos and prices. No sign-up needed, just tap:\n\n${u}\n\nTell me which one you like and I'll arrange a viewing.`}
+/* The welcome message (Talal chose the lifestyle one, 3 Dec 2026): it invites people to the whole website, not a viewing. */
+function siteHome(){const u=new URL("/",location.origin==="null"?"https://www.peninsulastars.com":location.origin),k=myKey();if(k&&AGENTS[k])u.searchParams.set("a",k);return u.toString()}
+function siteMsg(name){const me=firstName((meInfo&&meInfo.name)||"")||"Your agent";
+  return `Hi${name?" "+firstName(name):""}, welcome to The Peninsula 🌊
+Life on the Dubai Canal, minutes from Downtown and the Burj Khalifa. Discover the community and find the home that feels like yours:
+${siteHome()}
+
+${me} · Orla Properties`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-site-cid]");if(!b)return;e.preventDefault();const c=clients.find(x=>x.id===b.dataset.siteCid);if(!c)return;
-  const u=clientSite(c),m=siteMsg(c.name,u,c);window.open(c.phone?waTo(c.phone,m):"https://wa.me/?text="+encodeURIComponent(m),"_blank","noopener");
+  const m=siteMsg(c.name);window.open(c.phone?waTo(c.phone,m):"https://wa.me/?text="+encodeURIComponent(m),"_blank","noopener");
   c.log=(c.log||[]).concat([{what:"Website link",at:new Date().toISOString()}]).slice(-20);persist();try{renderClients()}catch(x){}});
 let ssDeal="";function ssSync(){const i=$("#ss-url");if(i)i.value=siteLink({deal:ssDeal});document.querySelectorAll("[data-ss=rent],[data-ss=sale]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.ss===ssDeal))}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-ss]");if(!b)return;e.preventDefault();const a=b.dataset.ss;
   if(a==="rent"||a==="sale"){ssDeal=ssDeal===a?"":a;ssSync();return}
   const u=siteLink({deal:ssDeal});
   if(a==="copy"){try{await navigator.clipboard.writeText(u);toast("Link copied: paste it anywhere")}catch(x){const i=$("#ss-url");i.select();document.execCommand("copy");toast("Link copied")}}
-  if(a==="wa")window.open("https://wa.me/?text="+encodeURIComponent(siteMsg("",u,ssDeal?{intent:ssDeal==="rent"?"Rent":"Buy",beds:""}:null)),"_blank","noopener");
+  if(a==="wa")window.open("https://wa.me/?text="+encodeURIComponent(siteMsg("")),"_blank","noopener");
   if(a==="open")window.open(u,"_blank","noopener")});
 // Quick invite: name and phone, WhatsApp opens with the no-sign-up website link, and the person is saved as a client.
 $("#qi-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#qi-name").value.trim(),phone=$("#qi-phone").value.trim();
   if(!name||phone.replace(/\D/g,"").length<7){toast("Add the name and a mobile number");return}
   let c=clients.find(x=>x.phone&&x.phone.replace(/\D/g,"").slice(-9)===phone.replace(/\D/g,"").slice(-9));
   const had=!!c;if(!c){c={id:"c-"+Date.now(),name,phone,intent:"Looking",beds:"",budget:0,status:"New",follow:new Date(Date.now()+4*3600e3+2*864e5).toISOString().slice(0,10),source:"Quick invite",notes:"",short:[]};clients=clients.concat(c)}
-  const u=siteLink(),m=siteMsg(name,u,null);window.open(waTo(phone,m),"_blank","noopener");
+  const m=siteMsg(name);window.open(waTo(phone,m),"_blank","noopener");
   c.log=(c.log||[]).concat([{what:"Website invite",at:new Date().toISOString()}]).slice(-20);persist();e.target.reset();try{renderClients()}catch(x){}toast(had?"Already in your clients as "+c.name+": invite added to their history":name.split(" ")[0]+" saved in your clients · follow up in 2 days")});
 function clientRow(c){
   return `<div class="crow"><div style="min-width:0"><h3>${esc(c.name)} <span class="pill st">${esc(c.status)}</span></h3>
