@@ -6219,9 +6219,16 @@ function p3dBox(o){const k=p3dKey(o);if(!k)return"";return `<section class="p3d"
   <p class="p3d-note">Furniture is shown for scale and may differ from the home.</p></section>`}
 function wireP3d(o){if(P3D){try{P3D.dispose()}catch(e){}P3D=null}document.body.classList.remove("p3d-open");document.querySelectorAll("body>.p3d").forEach(x=>x.remove());
   const box=document.getElementById("p3d");if(!box)return;const stage=document.getElementById("p3d-stage"),go=document.getElementById("p3d-go"),vs=document.getElementById("p3d-views"),fs=document.getElementById("p3d-fs");
-  go.onclick=async()=>{go.disabled=true;go.innerHTML='<span class="p3d-spin"></span>Building the 3D model…';
-    try{const m=await import("/plan3d.js");stage.innerHTML="";P3D=await m.mount(stage,box.dataset.k,{dark:document.documentElement.dataset.theme==="dark"});box.classList.add("on");vs.hidden=false;fs.hidden=false}
-    catch(e){go.disabled=false;go.textContent="3D view isn't available on this device";console.error(e)}};
+  let busy=false;
+  const open=async()=>{if(busy||P3D)return;busy=true;go.disabled=true;go.innerHTML='<span class="p3d-spin"></span>Building the 3D model…';const old=stage.querySelector(".p3d-err");if(old)old.remove();
+    try{const t=document.createElement("canvas");if(!t.getContext("webgl2"))throw new Error("This browser can't show 3D (WebGL 2 is off). Update iOS or turn on WebGL in Settings › Safari › Advanced.");
+      const m=await import("/plan3d.js?v=2");const holder=document.createElement("div");holder.style.cssText="position:absolute;inset:0";stage.appendChild(holder);
+      P3D=await m.mount(holder,box.dataset.k,{dark:document.documentElement.dataset.theme==="dark"});
+      [...stage.children].forEach(c=>{if(c!==holder)c.remove()});stage.classList.add("live");box.classList.add("on");vs.hidden=false;fs.hidden=false}
+    catch(e){console.error(e);busy=false;go.disabled=false;go.innerHTML=ic("building")+"Try again";stage.querySelectorAll(":scope>div:not(.p3d-poster):not(.p3d-err)").forEach(d=>d.remove());
+      const er=document.createElement("div");er.className="p3d-err";er.textContent="The 3D view couldn't open: "+(e&&e.message||e);stage.appendChild(er)}
+    busy=false};
+  go.onclick=open;stage.addEventListener("click",e=>{if(!P3D&&!e.target.closest(".p3d-err"))open()});
   vs.onclick=e=>{const b=e.target.closest("button[data-v]");if(!b||!P3D)return;vs.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));P3D.view(b.dataset.v)};
   const home=document.createComment("p3d");
   const full=on=>{if(on){box.parentNode.insertBefore(home,box);document.body.appendChild(box)}else if(home.parentNode){home.parentNode.replaceChild(box,home)}
@@ -6659,7 +6666,10 @@ html:not(#_) body .p3d{margin:16px 0;border:1px solid var(--v-line,#E6DDCD);bord
 html[data-theme=dark] .p3d-stage{background:radial-gradient(120% 90% at 50% 30%,#22302f,#141c1c)}
 .p3d-stage canvas{display:block;width:100%!important;height:100%!important;cursor:grab}.p3d-stage canvas:active{cursor:grabbing}
 .p3d-poster{position:absolute;inset:8%;background:center/contain no-repeat;opacity:.35;filter:grayscale(1) contrast(1.1);transform:perspective(900px) rotateX(38deg) scale(.95);transition:opacity .4s}
-.p3d-go{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 12px 30px -10px rgba(29,78,82,.55)}
+.p3d-go{position:absolute!important;inset:0;margin:auto!important;width:max-content;height:max-content;z-index:2;box-shadow:0 12px 30px -10px rgba(29,78,82,.55)}
+.p3d-poster{pointer-events:none}
+html:not(#_) body .p3d-stage:not(.live){touch-action:manipulation;cursor:pointer}
+.p3d-err{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;font-size:12.5px;line-height:1.4;color:#7a2e1f;background:rgba(255,253,248,.95);border:1px solid #e8c9bd;border-radius:12px;padding:8px 12px}
 .p3d-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:p3d-spin .8s linear infinite;display:inline-block}
 @keyframes p3d-spin{to{transform:rotate(360deg)}}
 .p3d-tags{position:absolute;inset:0;pointer-events:none}
