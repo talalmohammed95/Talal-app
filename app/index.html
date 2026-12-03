@@ -6436,5 +6436,62 @@ html:not(#_) body .tmore-pop .tab .ic{width:16px!important;height:16px!important
     if(e.key==="/"&&kp.hidden&&(document.querySelector("header.top")||{}).offsetParent&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&!(document.activeElement||{}).isContentEditable){e.preventDefault();open()}});
 })();
 </script>
+<style id="design-v2-fix">
+/* ===== Design v2 fixes: one radius system, our own dropdowns, even padding ===== */
+:root{--r-ctl:999px;--r-field:12px;--r-card:16px;--r-media:12px;--ctl-h:44px}
+/* Every button is a pill, same height and padding */
+html:not(#_) body :is(.btn,.iconbtn,.acct,.find-btn,.tmore-btn,.ksearch,.vlogin,.chip,.qc,.seg,.seg button,.lpbtn){border-radius:var(--r-ctl)!important}
+html:not(#_) body .btn{min-height:var(--ctl-h);padding:10px 20px!important;gap:8px}
+html:not(#_) body .btn.sm{min-height:36px;padding:6px 14px!important}
+html:not(#_) body .btn.big{min-height:52px;padding:12px 26px!important}
+html:not(#_) body .iconbtn{width:var(--ctl-h)!important;height:var(--ctl-h)!important;padding:0!important}
+html:not(#_) body .acct{min-height:var(--ctl-h);padding:4px 16px 4px 4px!important}
+html:not(#_) body .acct img,html:not(#_) body .acct .av,html:not(#_) body .acct i{border-radius:50%!important}
+html:not(#_) body .ksearch{height:var(--ctl-h);padding:0 10px 0 16px}
+html:not(#_) body .ksearch .kbd{border-radius:999px;padding:4px 8px}
+html:not(#_) body .tmore-btn{min-height:var(--ctl-h)!important;padding:8px 16px!important}
+/* Segmented control (All / For sale / For rent) */
+html:not(#_) body .seg{padding:4px!important;gap:4px!important}
+html:not(#_) body .seg button{min-height:40px!important;padding:8px 14px!important;font-weight:500!important}
+/* Tabs: the underline sits inside the tab, never drops into the page */
+@media (min-width:761px){
+ html:not(#_) nav.tabs .tab{border-radius:var(--r-ctl)!important;padding:8px 14px!important}
+ html:not(#_) nav.tabs .tab[aria-selected="true"]::after{content:none!important;display:none!important}
+ html:not(#_) nav.tabs .tab[aria-selected="true"]{background:var(--v-hover)!important;color:var(--v-ink)!important;font-weight:600!important}
+ html:not(#_) nav.tabs{padding:6px 0!important}
+}
+/* Fields: text boxes, our own dropdowns (no iPad/Chrome default arrows), "More filters" */
+html:not(#_) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(#kp-q),select,textarea){border-radius:var(--r-field)!important;min-height:var(--ctl-h);padding:10px 16px!important;font-size:15px!important;line-height:1.3}
+html:not(#_) body textarea{padding:12px 16px!important}
+html:not(#_) body select:not(#_x){-webkit-appearance:none!important;-moz-appearance:none!important;appearance:none!important;padding-right:42px!important;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2366716F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 16px center!important;background-size:16px 16px!important;text-overflow:ellipsis}
+html[dir=rtl]:not(#_) body select:not(#_x){padding-right:16px!important;padding-left:42px!important;background-position:left 16px center!important}
+html:not(#_) body select:not(#_x):hover{border-color:#A8854F!important}
+html:not(#_) body select::-ms-expand{display:none}
+html:not(#_) body details.more{border-radius:var(--r-field)!important;overflow:hidden;background:var(--v-card)!important;border:1px solid var(--v-line-2)!important}
+html:not(#_) body details.more>summary{min-height:var(--ctl-h);padding:10px 16px!important;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-weight:500}
+html:not(#_) body details.more>summary::-webkit-details-marker{display:none}
+html:not(#_) body details.more>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--v-muted);border-bottom:2px solid var(--v-muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s;flex:none}
+html:not(#_) body details.more[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+/* Cards, panels and pictures: rounded, with even inner padding */
+html:not(#_) body :is(.panel,.card,.ocard,.lcard,.metric,.bestc,.mynote,.who-card){border-radius:var(--r-card)!important}
+html:not(#_) body #detail>.detail{border-radius:20px!important;overflow:hidden;padding:16px!important;background:var(--v-card)!important;border:1px solid var(--v-line)!important;box-shadow:var(--v-sh)!important}
+html:not(#_) body #detail .lst-main{border-radius:14px!important;overflow:hidden}
+html:not(#_) body #detail button:has(>img),html:not(#_) body #detail button>img{border-radius:var(--r-media)!important;overflow:hidden}
+html:not(#_) body #detail .dbody{padding-left:4px;padding-right:4px}
+html:not(#_) body .oc-foot{border-radius:0!important}
+html:not(#_) body .kv.total,html:not(#_) body .dsec{border-radius:0!important}
+html:not(#_) body :is(.ocard,.lcard) img{border-radius:var(--r-media)!important}
+/* Client home banner: pill label without wide spacing, rounded number boxes */
+html:not(#_) body .sh-eye{border-radius:999px!important;letter-spacing:.08em!important;font-family:var(--geist)!important;font-weight:600!important;font-size:12.5px!important;padding:8px 16px!important;color:#F3DDAE!important;background:rgba(14,35,38,.5)!important;border:1px solid rgba(232,201,142,.45)!important;text-shadow:none!important}
+@media (max-width:560px){html:not(#_) body select:not(#_x){padding-left:14px!important;padding-right:34px!important;background-position:right 12px center!important;font-size:14px!important}html[dir=rtl]:not(#_) body select:not(#_x){padding-right:14px!important;padding-left:34px!important;background-position:left 12px center!important}}
+html:not(#_) body .sh-worth{gap:10px!important}
+html:not(#_) body .sh-worth>div{border-radius:14px!important;padding:12px 16px!important}
+html:not(#_) body .th-stats>div{border-radius:14px!important}
+html:not(#_) body .thero,html:not(#_) body .shero,html:not(#_) body .fhero{border-radius:20px!important}
+html:not(#_) body .pagehead{padding-top:12px!important;margin-bottom:8px}
+html:not(#_) body .pagehead .phi{border-radius:14px!important}
+</style>
 </body>
 </html>
