@@ -2793,14 +2793,10 @@ function siteLink(o={}){const u=new URL("/app/",location.origin==="null"?"https:
 const clientSite=c=>siteLink({deal:c.intent==="Rent"?"rent":/^(Buy|Invest)$/.test(c.intent)?"sale":"",type:c.beds,pmax:c.budget?Math.round(c.budget*1.1):0});
 /* The welcome message (Talal chose the lifestyle one, 3 Dec 2026): it invites people to the whole website, not a viewing. */
 function siteHome(){const u=new URL("/",location.origin==="null"?"https://www.peninsulastars.com":location.origin),k=myKey();if(k&&AGENTS[k])u.searchParams.set("a",k);return u.toString()}
-function sitePlaces(){const u=new URL(siteHome());u.pathname="/places/";return u.toString()}
 function siteMsg(name){const me=firstName((meInfo&&meInfo.name)||"")||"Your agent";
   return `Hi${name?" "+firstName(name):""}, welcome to The Peninsula 🌊
-Life on the Dubai Canal, minutes from Downtown and the Burj Khalifa. Discover the community and find the home that feels like yours:
+Discover the homes, the community and the activities on the Dubai Canal:
 ${siteHome()}
-
-☕ See the activities and favourite places around the community:
-${sitePlaces()}
 
 ${me} · Orla Properties`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-site-cid]");if(!b)return;e.preventDefault();const c=clients.find(x=>x.id===b.dataset.siteCid);if(!c)return;
