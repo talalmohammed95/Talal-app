@@ -188,5 +188,23 @@ img.sk-wait{color:transparent}
  scan();if("MutationObserver" in window){var q=0;new MutationObserver(function(){if(q)return;q=requestAnimationFrame(function(){q=0;scan()})}).observe(document.body,{childList:true,subtree:true})}
 })();
 </script>
+<style id="palette3">
+/* 3 colours per mode. Light: cream #FBF8F3, teal #1D4E52, gold #A8854F. Dark: deep teal #0A1A1C, cream #F3EDE2, gold #C9A46A */
+html:root:not(#_){--bg:#FBF8F3!important;--surface:#FFFDF8!important;--sunk:#F4EFE6!important;--mist:#F4EFE6!important;--fg:#1D4E52!important;--muted:rgba(29,78,82,.72)!important;--line:rgba(29,78,82,.13)!important;--ring:rgba(168,133,79,.35)!important;--primary:#1D4E52!important;--primary-hover:#1D4E52!important;--on-primary:#FBF8F3!important;--accent:#A8854F!important;--accent-ink:#A8854F!important;--gold:#A8854F!important;--m-gold:#A8854F!important;--accent-soft:rgba(168,133,79,.14)!important;--gold-line:rgba(168,133,79,.28)!important;--appbar:rgba(251,248,243,.9)!important;--card:#FFFDF8!important;--ink:#A8854F!important;--soft:rgba(168,133,79,.14)!important;--dark:#1D4E52!important;--onDark:#FBF8F3!important;--sk-a:rgba(29,78,82,.07)!important;--sk-b:rgba(29,78,82,.13)!important}
+html:root[data-theme="dark"]:not(#_){--bg:#0A1A1C!important;--surface:#10262A!important;--sunk:#0D2023!important;--mist:#0D2023!important;--fg:#F3EDE2!important;--muted:rgba(243,237,226,.72)!important;--line:rgba(243,237,226,.13)!important;--ring:rgba(201,164,106,.35)!important;--primary:#C9A46A!important;--primary-hover:#C9A46A!important;--on-primary:#0A1A1C!important;--accent:#C9A46A!important;--accent-ink:#C9A46A!important;--gold:#C9A46A!important;--m-gold:#C9A46A!important;--accent-soft:rgba(201,164,106,.14)!important;--gold-line:rgba(201,164,106,.28)!important;--appbar:rgba(10,26,28,.9)!important;--card:#10262A!important;--ink:#C9A46A!important;--soft:rgba(201,164,106,.14)!important;--dark:#10262A!important;--onDark:#F3EDE2!important;--sk-a:rgba(243,237,226,.07)!important;--sk-b:rgba(243,237,226,.13)!important;color-scheme:dark}
+@media (prefers-color-scheme: dark){html:root:not([data-theme="light"]):not(#_){--bg:#0A1A1C!important;--surface:#10262A!important;--sunk:#0D2023!important;--mist:#0D2023!important;--fg:#F3EDE2!important;--muted:rgba(243,237,226,.72)!important;--line:rgba(243,237,226,.13)!important;--ring:rgba(201,164,106,.35)!important;--primary:#C9A46A!important;--primary-hover:#C9A46A!important;--on-primary:#0A1A1C!important;--accent:#C9A46A!important;--accent-ink:#C9A46A!important;--gold:#C9A46A!important;--m-gold:#C9A46A!important;--accent-soft:rgba(201,164,106,.14)!important;--gold-line:rgba(201,164,106,.28)!important;--appbar:rgba(10,26,28,.9)!important;--card:#10262A!important;--ink:#C9A46A!important;--soft:rgba(201,164,106,.14)!important;--dark:#10262A!important;--onDark:#F3EDE2!important;--sk-a:rgba(243,237,226,.07)!important;--sk-b:rgba(243,237,226,.13)!important;color-scheme:dark}}
+html:not(#_):not(#__) body .fi{background:var(--accent-soft)!important;color:var(--accent)!important}
+html:not(#_):not(#__) body .bfl{background:var(--accent-soft)!important;color:var(--accent)!important}
+html:not(#_):not(#__) body .kicker,html:not(#_):not(#__) body .eyebrow{color:var(--accent)!important}
+html:not(#_):not(#__) body a.gm{color:var(--accent)!important}
+html:not(#_):not(#__) body .bcard,html:not(#_):not(#__) body .feat,html:not(#_):not(#__) body .place,html:not(#_):not(#__) body .mrow,html:not(#_):not(#__) body .ccard,html:not(#_):not(#__) body .hcard{border-color:var(--line)!important}
+html:not(#_):not(#__) body .bimg span{background:rgba(10,26,28,.74)!important;color:#C9A46A!important}
+html:not(#_):not(#__) body .bnum span{color:var(--accent)!important}
+html:not(#_):not(#__) body #wafab{background:var(--primary)!important;color:var(--on-primary)!important}
+html:not(#_):not(#__) body #wafab i{background:var(--on-primary)!important}
+html:not(#_):not(#__) body #wafab i::after{border-color:var(--accent)!important}
+html:not(#_):not(#__) body #wafab svg{stroke:var(--primary)!important}
+html:not(#_):not(#__) body #wafab img{border-color:var(--accent)!important}
+</style>
 </body>
 </html>
