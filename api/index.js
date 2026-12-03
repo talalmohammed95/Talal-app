@@ -1014,6 +1014,23 @@ const routes = {
   },
 
   // An owner sees their own property: where it's listed, its status, how many people looked at it and asked for viewings.
+  // My notes: each signed-in person's own notes on each home. Nobody else sees them, not even the admin.
+  "GET my/notes": async c => {
+    requireActive(c);
+    const { rows } = await q("select offer_id, text, updated_at from home_notes where user_id = $1", [c.user.id]);
+    return { notes: Object.fromEntries(rows.map(r => [r.offer_id, { text: r.text, at: r.updated_at }])) };
+  },
+  "POST my/notes": async c => {
+    requireActive(c);
+    const id = str(c.body.id, 80), text = str(c.body.text, 4000);
+    if (!/^[A-Za-z0-9_.:-]+$/.test(id)) fail(400, "Unknown home.");
+    if (!text) { await q("delete from home_notes where user_id = $1 and offer_id = $2", [c.user.id, id]); return { ok: true }; }
+    const { rows: [{ n }] } = await q("select count(*)::int as n from home_notes where user_id = $1 and offer_id <> $2", [c.user.id, id]);
+    if (n >= 2000) fail(400, "You have notes on 2,000 homes. Delete some old notes first.", "too_many");
+    await q(`insert into home_notes (user_id, offer_id, text) values ($1, $2, $3)
+      on conflict (user_id, offer_id) do update set text = excluded.text, updated_at = now()`, [c.user.id, id, text]);
+    return { ok: true };
+  },
   "GET my/property": async c => {
     requireActive(c);
     const { rows } = await q(`select l.id, l.data, l.created_at, u.name as agent_name, u.agent_key from listings l join users u on u.id = l.user_id where l.data->>'ownerUserId' = $1`, [c.user.id]);

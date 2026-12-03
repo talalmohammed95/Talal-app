@@ -98,6 +98,11 @@
       "source": "/img/p4b-609-:name",
       "destination": "/img/p4b-studio-:name",
       "permanent": true
+    },
+    {
+      "source": "/preview/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "rewrites": [
