@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#1D4E52">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Marcellus&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap">
 <style>:root{--shape:12px}
 /* Layout: broker console. Top bar with tabs; on iPad a two-pane split (offer list | offer detail), stacked on phones. */
 :root{
@@ -2452,6 +2452,7 @@ function renderDetail(){
         ${(o.mine||o.listingId)&&SRV?'<button class="btn" id="d-edit">'+ic("file")+'Edit listing</button>':""}${o.mine?'<button class="btn" id="d-del">Delete listing</button>':""}
       </div>
       ${ownerCard(o)}${o.mine&&SRV?shareBox(o):""}
+      ${notesBox(o)}
       ${isTeam()?"":`<div class="metrics">${M}</div>`}
       
       ${o.hl?`<p class="hl">${esc(o.hl)}</p>`:""}
@@ -2471,7 +2472,7 @@ function renderDetail(){
       ${!isTeam()&&topAgent()&&topAgent().key!==o.agent&&topAgent().phone?`<p class="topnote"><span class="topstar" style="margin:0 6px 0 0">★</span>Prefer our top performer? <a href="${esc(waTo(topAgent().phone,"Hello "+topAgent().name.split(" ")[0]+", I'm interested in the "+bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+". Can you help me?"))}" target="_blank" rel="noopener">WhatsApp ${esc(topAgent().name.split(" ")[0])}</a></p>`:""}
       <p class="src">Source: ${esc(o.src)}. Market: DLD-registered deals, ${esc(MKT.asOf)}. Drive times approx.: Dubai Mall 7 min · Business Bay Metro 7 min · DIFC 12 min · DXB 16 min.</p>
     </div></article>`;
-  fillCharts(el);
+  fillCharts(el);wireNote(o);
   $("#d-star").onclick=()=>{toggleStar(o.id)};
   const dcp=$("#d-copy");if(dcp)dcp.onclick=()=>copy(offerText(o));
   ($("#d-phone")||{}).onclick=()=>copy(a.phone);
@@ -6167,8 +6168,132 @@ try{$("#m-date").valueAsDate=new Date()}catch(e){}
 const LAZY={analysis:()=>renderAnalysis(),reports:()=>renderReports()},LAZYDIRTY={};
 function lazyRender(v){const el=document.getElementById("view-"+v);if(el&&!el.hidden){LAZYDIRTY[v]=false;LAZY[v]()}else LAZYDIRTY[v]=true}
 function renderAll(){renderA2hs();try{apprBadge()}catch(e){}fillAgentFilter();renderList();renderShort();renderMine();renderClients();renderDash();lazyRender("analysis");lazyRender("reports");fillPick();renderAdmin()}
+
+/* ---------------- My notes on each home ---------------- */
+// Everyone keeps their own notes on each home. With an account they're saved to it (every device, only they see them);
+// a visitor or the device-only version keeps them on this device.
+const MYN={map:null,who:undefined,loading:null,flush:null};
+const mynOnline=()=>SRV&&!!uid&&!VISITOR;
+function mynLoad(){const who=mynOnline()?uid:"device";if(MYN.who!==who){MYN.who=who;MYN.map=null;MYN.loading=null}
+  if(MYN.map)return Promise.resolve(MYN.map);
+  if(who==="device"){MYN.map=store.get("orla.mynotes",{});return Promise.resolve(MYN.map)}
+  return MYN.loading||(MYN.loading=api("my/notes").then(j=>{if(MYN.who===who)MYN.map=j.notes||{};return j.notes||{}}).catch(e=>{MYN.loading=null;throw e}))}
+function notesBox(o){const on=mynOnline();
+  return `<div class="dsec mynote" id="mynote"><h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>My notes<small>${on?"Only you see these":"On this device"}</small></h4>
+    <textarea id="d-note" maxlength="4000" aria-label="My notes on this home" placeholder="Anything about this home: what the client liked, questions for the owner, viewing times…" disabled></textarea>
+    <div class="nfoot"><span>${on?"Saved to your account, on every device.":SRV?"Sign in to keep your notes on every device.":"Saved on this device."}</span><span class="nstat" id="d-nstat">Loading…</span></div></div>`}
+function wireNote(o){if(MYN.flush)MYN.flush();MYN.flush=null;
+  const ta=$("#d-note"),st=$("#d-nstat");if(!ta)return;
+  const say=(t,c)=>{st.textContent=t;st.className="nstat"+(c?" "+c:"")};
+  const when=at=>{const d=new Date(at);return isNaN(d)?"":"Saved "+d.toLocaleDateString(undefined,{day:"numeric",month:"short"})};
+  mynLoad().then(m=>{if(!ta.isConnected)return;const n=m[o.id];ta.value=n?n.text:"";ta.disabled=false;say(n?when(n.at):"")})
+    .catch(()=>{if(!ta.isConnected)return;ta.disabled=false;say("Couldn't load your notes","err")});
+  let t=null;
+  const save=async()=>{clearTimeout(t);if(MYN.flush===save)MYN.flush=null;if(ta.disabled||!MYN.map)return;
+    const text=ta.value.trim(),prev=(MYN.map[o.id]&&MYN.map[o.id].text)||"";if(text===prev){say(prev?"Saved":"","");return}
+    say("Saving…");
+    try{if(MYN.who!=="device")await api("my/notes",{id:o.id,text});
+      if(text)MYN.map[o.id]={text,at:new Date().toISOString()};else delete MYN.map[o.id];
+      if(MYN.who==="device")store.set("orla.mynotes",MYN.map);
+      if(ta.isConnected)say(text?"Saved":"Note deleted","ok")}
+    catch(e){if(ta.isConnected)say(e.offline?"Not saved: no connection":"Not saved: "+e.message,"err")}};
+  ta.addEventListener("input",()=>{say("Editing…");clearTimeout(t);t=setTimeout(save,700);MYN.flush=save});
+  ta.addEventListener("blur",save);
+}
+addEventListener("pagehide",()=>{if(MYN.flush)MYN.flush()});
 boot();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.host)){navigator.serviceWorker.register("/sw.js").catch(()=>{})}
 </script>
+<style id="design-v2-app">
+/* ===== Design v2: a clean, professional dashboard in the spirit of Vercel =====
+   Geist and Geist Mono everywhere, flat calm background, 1px hairline borders, soft shadows,
+   underline tabs, big tabular numbers, mono labels. Same teal, gold and cream colours.
+   "html:not(#_)" gives these rules id-level weight so they win over the older theme patches. */
+:root{--geist:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--geist-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --body:var(--geist);--display:var(--geist);--caps:var(--geist-mono);
+  --v-bg:#FBF8F3;--v-card:#FFFFFF;--v-line:#EAE3D6;--v-line-2:#DDD3C2;--v-ink:#16302F;--v-muted:#66716F;--v-hover:#F4EFE6;
+  --v-r:12px;--v-r-sm:8px;--v-sh:0 1px 1px rgba(22,48,47,.03),0 2px 6px -2px rgba(22,48,47,.06);--v-sh-2:0 1px 2px rgba(22,48,47,.04),0 12px 28px -10px rgba(22,48,47,.16);
+  --v-ease:cubic-bezier(.22,1,.36,1)}
+:root[data-theme="dark"]{--v-bg:#0A1A1C;--v-card:#0F2426;--v-line:#1E3A3B;--v-line-2:#2A4A4A;--v-ink:#EEF2EF;--v-muted:#9AAAA6;--v-hover:#132D2F;--v-sh:0 1px 1px rgba(0,0,0,.2),0 2px 6px -2px rgba(0,0,0,.3);--v-sh-2:0 1px 2px rgba(0,0,0,.3),0 12px 28px -10px rgba(0,0,0,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v-bg:#0A1A1C;--v-card:#0F2426;--v-line:#1E3A3B;--v-line-2:#2A4A4A;--v-ink:#EEF2EF;--v-muted:#9AAAA6;--v-hover:#132D2F;--v-sh:0 1px 1px rgba(0,0,0,.2),0 2px 6px -2px rgba(0,0,0,.3);--v-sh-2:0 1px 2px rgba(0,0,0,.3),0 12px 28px -10px rgba(0,0,0,.5)}}
+
+/* Font: Geist for everything, Geist Mono for small labels and codes */
+html:not(#_) body,html:not(#_) body *{font-family:var(--geist)!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+html:not(#_) body{font-feature-settings:"ss01" on,"cv11" on;color:var(--v-ink)}
+html:not(#_) body :is(h1,h2,h3){font-weight:600!important;letter-spacing:-.03em!important;font-style:normal!important}
+html:not(#_) body h1{letter-spacing:-.04em!important}
+html:not(#_) body h4{font-weight:600!important;letter-spacing:-.01em!important}
+html:not(#_) body :is(.kick,.kicker,.eyebrow,.wtile span,.logo small,.so-k,.so-facts span,.so-agent em){font-family:var(--geist-mono)!important;font-weight:500!important;letter-spacing:.06em!important;text-transform:uppercase;font-size:11.5px!important}
+html:not(#_) body :is(.num,b.num,.metric b,.th-stats b,.price,[class*="price"] b){font-variant-numeric:tabular-nums;letter-spacing:-.02em!important}
+html:not(#_) body :is(code,kbd,.mono){font-family:var(--geist-mono)!important}
+
+/* Calm, flat background: no painting behind the work */
+html:not(#_) body{background:var(--v-bg)!important;background-image:none!important}
+html:not(#_) body::after,html:not(#_) body::before{background-image:none!important;background-color:transparent!important}
+
+/* Header: solid, hairline border, compact */
+html:not(#_) header.top{background:color-mix(in srgb,var(--v-bg) 86%,transparent)!important;-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--v-line)!important;box-shadow:none!important}
+html:not(#_) header.top .logo b,html:not(#_) header.top .logo strong{font-weight:600!important;letter-spacing:-.03em!important}
+
+/* Tabs: text with an underline for the open one, like Vercel's project tabs */
+@media (min-width:761px){
+ html:not(#_) nav.tabs{gap:2px!important;border-bottom:0!important;padding-bottom:0!important}
+ html:not(#_) nav.tabs .tab{background:transparent!important;border:0!important;border-radius:var(--v-r-sm)!important;box-shadow:none!important;color:var(--v-muted)!important;font-weight:500!important;font-size:14px!important;padding:8px 12px!important;position:relative;transition:color .15s,background-color .15s}
+ html:not(#_) nav.tabs .tab:hover{color:var(--v-ink)!important;background:var(--v-hover)!important}
+ html:not(#_) nav.tabs .tab[aria-selected="true"]{color:var(--v-ink)!important;background:transparent!important}
+ html:not(#_) nav.tabs .tab[aria-selected="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:-9px;height:2px;border-radius:2px;background:var(--v-ink)}
+ html:not(#_) nav.tabs .tab .ic{width:16px!important;height:16px!important;opacity:.85}
+}
+/* Phone bottom bar */
+html:not(#_) .bnav{background:color-mix(in srgb,var(--v-bg) 92%,transparent)!important;border-top:1px solid var(--v-line)!important;box-shadow:none!important}
+html:not(#_) .bnav .tab{font-weight:500!important;font-size:11px!important}
+html:not(#_) .bnav .tab[aria-selected="true"]{background:transparent!important;color:var(--v-ink)!important}
+html:not(#_) .bnav .tab[aria-selected="true"] .ic{stroke-width:2.4}
+
+/* Cards and panels: white sheets, hairline border, small soft shadow */
+html:not(#_) body :is(.panel,.card,.metric,.dsec.box,.bestc,.mynote){background:var(--v-card)!important;border:1px solid var(--v-line)!important;border-radius:var(--v-r)!important;box-shadow:var(--v-sh)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not(#_) body .panel{padding:20px 22px}
+html:not(#_) body :is(.bestc,.c3thumb,.ocard,.offer,.lcard):hover{box-shadow:var(--v-sh-2)!important;border-color:var(--v-line-2)!important}
+html:not(#_) body :is(.panel,.bestc,.ocard,.offer,.lcard){transition:box-shadow .2s var(--v-ease),border-color .2s}
+html:not(#_) body .panel :is(h2,h3){font-size:17px!important}
+html:not(#_) body .dsec{border-top:1px solid var(--v-line)!important}
+
+/* Numbers: large, tight, tabular */
+html:not(#_) body .th-stats > div{border-radius:var(--v-r)!important}
+html:not(#_) body .th-stats b{font-weight:600!important;font-size:28px!important;letter-spacing:-.04em!important}
+html:not(#_) body .metric{padding:14px 16px!important}
+html:not(#_) body .metric span{font-family:var(--geist-mono)!important;font-size:11px!important;letter-spacing:.05em!important;text-transform:uppercase;color:var(--v-muted)!important}
+html:not(#_) body .metric b{font-size:22px!important;font-weight:600!important}
+
+/* Buttons: 8px corners, crisp, quick feedback */
+html:not(#_) body :is(.btn,button.chip,.chip,.iconbtn){border-radius:var(--v-r-sm)!important;font-weight:500!important;letter-spacing:-.005em!important;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .1s}
+html:not(#_) body .btn:not(.primary){background:var(--v-card)!important;border:1px solid var(--v-line-2)!important;color:var(--v-ink)!important;box-shadow:0 1px 1px rgba(22,48,47,.04)!important}
+html:not(#_) body .btn:not(.primary):hover{background:var(--v-hover)!important}
+html:not(#_) body .btn.primary{box-shadow:0 1px 2px rgba(22,48,47,.15),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html:not(#_) body .btn:active{transform:scale(.98)}
+html:not(#_) body :is(.chip,.tag,.pill){border-radius:999px!important}
+html:not(#_) body :is(.btn,.tab,.chip,input,select,textarea,a):focus-visible{outline:2px solid #A8854F!important;outline-offset:2px}
+
+/* Inputs */
+html:not(#_) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:var(--v-r-sm)!important;border:1px solid var(--v-line-2)!important;background:var(--v-card)!important;font-size:15px;transition:border-color .15s,box-shadow .15s}
+html:not(#_) body :is(input,select,textarea):focus{border-color:#A8854F!important;box-shadow:0 0 0 3px rgba(168,133,79,.18)!important;outline:none}
+
+/* Views fade in when you switch tabs */
+html:not(#_) body .view:not([hidden]){animation:v2view .28s var(--v-ease) both}
+@keyframes v2view{from{opacity:0;transform:translateY(4px)}}
+
+/* My notes on each home */
+html:not(#_) body .mynote{padding:16px 18px!important;margin:4px 0 8px;border-top:1px solid var(--v-line)!important}
+.mynote h4{display:flex;align-items:center;gap:8px;margin:0 0 10px!important;font-size:15px}
+.mynote h4 svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#A8854F}
+.mynote h4 small{margin-left:auto;font-family:var(--geist-mono)!important;font-weight:500;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--v-muted)}
+html:not(#_) body .mynote textarea{width:100%;min-height:96px;resize:vertical;padding:12px 14px;line-height:1.55;font-size:15px;color:var(--v-ink)}
+.mynote .nfoot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:12.5px;color:var(--v-muted)}
+.mynote .nstat{font-family:var(--geist-mono)!important;font-size:11.5px}
+.mynote .nstat.ok{color:#1A7346}.mynote .nstat.err{color:#B4430B}
+.hasnote-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#A8854F;margin-left:6px;vertical-align:middle}
+
+@media (prefers-reduced-motion:reduce){html:not(#_) body .view:not([hidden]){animation:none}}
+</style>
 </body>
 </html>
