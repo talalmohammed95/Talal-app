@@ -2656,7 +2656,7 @@ $("#mine-form").addEventListener("submit",async e=>{e.preventDefault();
   const wasOnline=(()=>{const pv=mine.concat(teamListings).find(x=>x.id===m.id);return !!(pv&&isOnline(pv,goalOf()))})(),nowOnline=!!isOnline(m,goalOf());
   if(SRV){const prev=mine.concat(teamListings).find(x=>x.id===m.id)||{};const{id,...data}=Object.assign({},prev,m);delete data._by;delete data._own;let r;try{r=await api("data/listings",{id,data},"PUT")}catch(x){toast(x.message);return}await loadListings();if(r&&r.warning){resetMineForm();renderAll();setTimeout(()=>toast(r.warning),50);return}}
   else{const i=mine.findIndex(x=>x.id===m.id);if(i>=0)mine[i]=m;else mine.push(m);persist()}
-  const was=!!g("#m-id");resetMineForm();muClose();MU_FOCUS=m.id;renderAll();setTimeout(()=>{const t=document.querySelector(`[data-mu="${CSS.escape(m.id)}"]`)||$("#mu-todo");if(t&&$("#view-mine").offsetParent){t.scrollIntoView({block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),2500)}},400);toast(m.priceReview&&!isAdmin&&!(m.priceReview.status==="approved")?"Sent to Talal for price approval. It goes online once he approves.":was?"Listing updated":"Listing saved");if(SRV&&m.phone)setTimeout(()=>ownerInvitePrompt(m.id),300);
+  const was=!!g("#m-id");resetMineForm();muClose();MU_FOCUS=m.id;renderAll();setTimeout(()=>{const t=document.querySelector(`[data-mu="${CSS.escape(m.id)}"]`)||$("#mu-todo");if(t&&$("#view-mine").offsetParent){t.scrollIntoView({block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),2500)}},400);const splitMsg=m.deal==="both"&&m.rent?"Saved as 2 listings: one for sale and one for rent":"";toast(m.priceReview&&!isAdmin&&!(m.priceReview.status==="approved")?"Sent to Talal for price approval. It goes online once he approves.":splitMsg||(was?"Listing updated":"Listing saved"));if(SRV&&m.phone)setTimeout(()=>ownerInvitePrompt(m.id),300);
   if(nowOnline&&!wasOnline)motivate("online");else if(!was)motivate("saved");
 });
 function mTypeVal(){const v=String($("#m-type").value||"0|").split("|");return{beds:+v[0]||0,layout:v[1]||""}}
@@ -2689,6 +2689,8 @@ async function loadListings(){if(!SRV||!isTeam())return;
     if(old.length&&!listingsReady){let moved=0;for(const m of old){const{id,...data}=m;try{await api("data/listings",{id:/^[A-Za-z0-9_-]{1,64}$/.test(id)?id:"l-"+Date.now().toString(36)+moved,data},"PUT");moved++}catch(x){}}
       if(moved!==old.length){toast("Some of your listings couldn't be moved to your account yet. They're kept on this device.");return}
       d=await api("data/listings")}
+    const both=d.listings.filter(r=>r.data&&r.data.deal==="both"&&r.data.rent&&(r.own||isAdmin));
+    if(both.length&&!loadListings.splitting){loadListings.splitting=true;let n=0;for(const r of both){try{await api("data/listings",{id:r.id,data:r.data},"PUT");n++}catch(x){}}loadListings.splitting=false;if(n){d=await api("data/listings");toast(n===1?"A Sale & rent unit is now 2 listings: one for sale, one for rent":n+" Sale & rent units are now 2 listings each");setTimeout(()=>{try{loadAll()}catch(x){}},300)}}
     mine=d.listings.filter(r=>r.own).map(r=>Object.assign({},r.data,{id:r.id}));
     teamListings=d.listings.filter(r=>!r.own).map(r=>Object.assign({},r.data,{id:r.id,_by:r.by,_own:false}));
     const first=!listingsReady;listingsReady=true;store.set("orla.mine",mine);if(first){persist();if(!$("#m-id").value)resetMineForm()}}

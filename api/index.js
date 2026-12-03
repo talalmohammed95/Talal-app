@@ -555,6 +555,20 @@ const routes = {
     const { rows: [prev] } = await q("select user_id, data from listings where id = $1", [id]);
     if (prev && prev.user_id !== c.user.id && c.user.role !== "admin") fail(403, "This listing belongs to another agent.");
     if (typeof data.phone === "string") data.phone = cleanPhone(data.phone);
+    // Sale & rent: one listing for sale and a separate one for rent (Talal, 3 Dec 2026). This listing keeps the sale,
+    // and a copy with the same details, photos and owner becomes the rent listing (shared the same way, if shared).
+    let rentCopy = null;
+    if (data.deal === "both") {
+      const rent = Number(String(data.rent || "").replace(/[^0-9.]/g, "")) || null;
+      data.deal = "sale"; delete data.rent;
+      if (rent) {
+        let rid = (id.replace(/-rent\d*$/, "") + "-rent").slice(0, 64), n = 2;
+        while ((await q("select 1 from listings where id = $1", [rid])).rows.length) rid = (id.slice(0, 58) + "-rent" + n++).slice(0, 64);
+        rentCopy = { id: rid, data: { ...data, deal: "rent", price: rent } };
+        for (const k of ["sharedOffer", "priceReview", "online", "onlineAt", "ownerUserId", "remindAt", "remindNote"]) delete rentCopy.data[k];
+        if (data.sharedOffer) rentCopy.share = { to: data.shareTo === "all" ? "all" : "team", note: data.shareNote || "" };
+      }
+    }
     // A unit is always listed under the agent who saves it; only the admin (or the CEO) can list it under someone else.
     if (!seesAll(c.user)) { data.agent = c.user.agent_key || (prev && prev.data.agent) || ""; }
     // The owner's account is linked only by the invitation (team/invite), never by a save.
@@ -583,7 +597,18 @@ const routes = {
     if (!prev) await cheer(c.user, data, "added", id);
     else if (data.onlineAt && !prev.data.onlineAt) await cheer(c.user, data, "online", id);
     else if (nPh(data) >= 3 && nPh(prev.data) < 3) await cheer(c.user, data, "photos", id);
-    return { ok: true, warning: await claimWarning(c.user, data), review: data.priceReview ? data.priceReview.status : null };
+    let split = null;
+    if (rentCopy) {
+      // Saved as the same person, so the rent listing belongs to the same agent (the admin's copy stays under the listing's owner).
+      const owner = prev ? prev.user_id : c.user.id;
+      if (owner === c.user.id) await routes["PUT data/listings"]({ ...c, body: { id: rentCopy.id, data: rentCopy.data } });
+      else {
+        await q("insert into listings (id, user_id, data) values ($1, $2, $3)", [rentCopy.id, owner, rentCopy.data]);
+      }
+      if (rentCopy.share) await routes["POST data/listings/share"]({ ...c, body: { id: rentCopy.id, to: rentCopy.share.to, note: rentCopy.share.note } });
+      split = rentCopy.id;
+    }
+    return { ok: true, split, warning: await claimWarning(c.user, data), review: data.priceReview ? data.priceReview.status : null };
   },
 
   // An agent shares their own unit as an offer: with the floor, never the unit number or the owner.
