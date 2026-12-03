@@ -6493,5 +6493,73 @@ html:not(#_) body .thero,html:not(#_) body .shero,html:not(#_) body .fhero{borde
 html:not(#_) body .pagehead{padding-top:12px!important;margin-bottom:8px}
 html:not(#_) body .pagehead .phi{border-radius:14px!important}
 </style>
+<style id="motion-signature-app">
+/* ===== Signature motion in the app: same language as the website ===== */
+:root{--m-ease:cubic-bezier(.22,1,.36,1)}
+/* Logo stars light up one by one, twinkle on hover */
+.logo .mark .st{transform-box:fill-box;transform-origin:center;animation:m-star .7s var(--m-ease) both}
+.logo .mark .st:nth-child(1){animation-delay:.05s}.logo .mark .st:nth-child(2){animation-delay:.13s}.logo .mark .st:nth-child(3){animation-delay:.21s}.logo .mark .st:nth-child(4){animation-delay:.29s}.logo .mark .st:nth-child(5){animation-delay:.37s}
+@keyframes m-star{0%{opacity:0;transform:scale(.2) rotate(-72deg)}70%{opacity:1;transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+.logo:hover .mark .st{animation:m-twinkle .9s var(--m-ease) both}
+.logo:hover .mark .st:nth-child(2){animation-delay:.06s}.logo:hover .mark .st:nth-child(3){animation-delay:.12s}.logo:hover .mark .st:nth-child(4){animation-delay:.18s}.logo:hover .mark .st:nth-child(5){animation-delay:.24s}
+@keyframes m-twinkle{40%{transform:scale(1.35) rotate(36deg);filter:brightness(1.35)}}
+/* Tabs: a soft highlight glides to the tab under the pointer */
+@media (min-width:761px) and (hover:hover){
+ html:not(#_) nav.tabs{position:relative}
+ html:not(#_) nav.tabs>.tab,html:not(#_) nav.tabs>.tabmore{position:relative;z-index:1}
+ html:not(#_) nav.tabs>.tab:hover{background:transparent!important}
+ .m-glide{position:absolute;z-index:0;top:0;left:0;height:0;border-radius:999px;background:var(--v-hover,#F4EFE6);opacity:0;pointer-events:none;transition:transform .35s var(--m-ease),width .35s var(--m-ease),height .35s var(--m-ease),opacity .2s}
+ .m-glide.on{opacity:1}}
+/* Cards follow the pointer with a soft gold spotlight */
+@media (hover:hover){html:not(#_):not(#__) body .m-spot{background-image:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),rgba(201,164,106,var(--mo,0)),transparent 65%)!important}}
+@property --mo{syntax:"<number>";inherits:true;initial-value:0}
+.m-spot{transition:--mo .3s,box-shadow .2s,border-color .2s}
+.m-spot:hover{--mo:.13}
+/* Offer cards cascade in when the list changes */
+.ocard{animation:m-card .45s var(--m-ease) both}
+.ocard:nth-child(2){animation-delay:35ms}.ocard:nth-child(3){animation-delay:70ms}.ocard:nth-child(4){animation-delay:105ms}.ocard:nth-child(5){animation-delay:140ms}.ocard:nth-child(6){animation-delay:175ms}.ocard:nth-child(n+7){animation-delay:210ms}
+@keyframes m-card{from{opacity:0;transform:translateY(10px)}}
+/* Property page: the main photo settles in gently */
+#detail .lst-main img{animation:m-photo .9s var(--m-ease) both}
+@keyframes m-photo{from{opacity:.4;transform:scale(1.04)}}
+/* Primary buttons: a sweep of light on hover */
+html:not(#_) body .btn.primary{position:relative;overflow:hidden;isolation:isolate}
+html:not(#_) body .btn.primary::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.26) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--m-ease)}
+html:not(#_) body .btn.primary:hover::before{transform:translateX(120%)}
+/* Saved note: a small check pops in */
+.mynote .nstat.ok::before{content:"✓ ";display:inline-block;animation:m-pop .45s var(--m-ease) both}
+@keyframes m-pop{0%{transform:scale(0)}60%{transform:scale(1.35)}100%{transform:none}}
+/* The welcome banner's painting drifts very slowly */
+.thero,.shero{background-size:cover}
+.shero>.sh-img{animation:m-drift 24s ease-in-out infinite alternate}
+@keyframes m-drift{to{transform:scale(1.06) translateX(-1.5%)}}
+@media (prefers-reduced-motion:reduce){.logo .mark .st,.ocard,#detail .lst-main img,.shero>.sh-img,.mynote .nstat.ok::before{animation:none!important}.m-glide{transition:none}}
+</style>
+<script id="motion-signature-app-js">
+(function(){
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,hover=matchMedia("(hover:hover)").matches;
+  // Gliding highlight behind the tabs
+  var nav=document.querySelector("nav.tabs");
+  if(nav&&hover){var g=document.createElement("span");g.className="m-glide";g.setAttribute("aria-hidden","true");nav.insertBefore(g,nav.firstChild);
+    nav.addEventListener("pointerover",function(e){var t=e.target.closest&&e.target.closest("nav.tabs>.tab");if(!t||innerWidth<761)return;var n=nav.getBoundingClientRect(),r=t.getBoundingClientRect();
+      g.style.width=r.width+"px";g.style.height=r.height+"px";g.style.transform="translate("+(r.left-n.left)+"px,"+(r.top-n.top)+"px)";g.classList.add("on")});
+    nav.addEventListener("pointerleave",function(){g.classList.remove("on")})}
+  // Spotlight on cards
+  var SEL=".panel,.ocard,.bestc,.metric,.mynote";
+  if(hover){document.addEventListener("pointermove",function(e){var c=e.target.closest&&e.target.closest(SEL);if(!c)return;if(!c.classList.contains("m-spot"))c.classList.add("m-spot");
+    var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true})}
+  // Big numbers count up when they appear (dashboard and welcome banner)
+  if(reduce||!("IntersectionObserver" in window))return;
+  var NUM=".th-stats b,.sh-worth b,.metric b";
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);countUp(e.target)})},{threshold:.4});
+  var seen={};function scan(){document.querySelectorAll(NUM).forEach(function(b){if(b.__m)return;b.__m=1;var k=b.textContent.trim();if(seen[k])return;seen[k]=1;io.observe(b)})}
+  function countUp(el){var t=null;for(var i=0;i<el.childNodes.length;i++){var n=el.childNodes[i];if(n.nodeType===3&&/\d/.test(n.textContent)){t=n;break}}if(!t)return;
+    var m=t.textContent.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);if(!m)return;var raw=m[2],end=parseFloat(raw.replace(/,/g,""));if(!(end>0))return;
+    var dec=(raw.split(".")[1]||"").length,comma=raw.indexOf(",")>=0,t0=performance.now(),dur=900;
+    function fmt(v){var s=v.toFixed(dec);if(comma){var p=s.split(".");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");s=p.join(".")}return m[1]+s+m[3]}
+    (function step(now){if(!t.isConnected)return;var k=Math.min(1,(now-t0)/dur),q=1-Math.pow(1-k,3);t.textContent=fmt(end*q);if(k<1)requestAnimationFrame(step);else t.textContent=m[1]+raw+m[3]})(t0)}
+  scan();var pend=0;new MutationObserver(function(){if(pend)return;pend=requestAnimationFrame(function(){pend=0;scan()})}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>

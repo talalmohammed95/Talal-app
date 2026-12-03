@@ -710,5 +710,95 @@ h2{margin:0 0 var(--sp-4)!important}
     if(lm&&!lm.hidden){lm.hidden=true;lb&&lb.setAttribute("aria-expanded","false");lb&&lb.focus()}if(m&&!m.hidden){m.hidden=true;b&&b.setAttribute("aria-expanded","false")}});
 })();
 </script>
+<style id="motion-signature">
+/* ===== Signature motion: water, light and gold — calm, never in the way ===== */
+:root{--m-ease:cubic-bezier(.22,1,.36,1);--m-gold:#C9A46A}
+/* 1. The five logo stars light up one after another, and twinkle on hover */
+.logo .mark .st{transform-box:fill-box;transform-origin:center;animation:m-star .7s var(--m-ease) both}
+.logo .mark .st:nth-child(1){animation-delay:.05s}.logo .mark .st:nth-child(2){animation-delay:.13s}.logo .mark .st:nth-child(3){animation-delay:.21s}.logo .mark .st:nth-child(4){animation-delay:.29s}.logo .mark .st:nth-child(5){animation-delay:.37s}
+@keyframes m-star{0%{opacity:0;transform:scale(.2) rotate(-72deg)}70%{opacity:1;transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+.logo:hover .mark .st{animation:m-twinkle .9s var(--m-ease) both}
+.logo:hover .mark .st:nth-child(2){animation-delay:.06s}.logo:hover .mark .st:nth-child(3){animation-delay:.12s}.logo:hover .mark .st:nth-child(4){animation-delay:.18s}.logo:hover .mark .st:nth-child(5){animation-delay:.24s}
+@keyframes m-twinkle{40%{transform:scale(1.35) rotate(36deg);filter:brightness(1.35)}}
+/* 2. The headline rises word by word from behind a line */
+.hero h1.m-split{animation:none!important;opacity:1!important}
+.m-w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.m-w>span{display:inline-block;transform:translateY(105%);animation:m-rise .9s var(--m-ease) forwards;animation-delay:calc(var(--wi)*70ms + .15s)}
+@keyframes m-rise{to{transform:none}}
+/* 3. The painting floats gently, with a slow sweep of light across the water */
+.hero .wcart{position:relative}
+.hero .wcart img{animation:m-float 9s ease-in-out 1.6s infinite}
+@keyframes m-float{50%{transform:translateY(-8px)}}
+.hero .wcart::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,248,230,.55) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;mix-blend-mode:soft-light;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(180deg,transparent,#000 20%,#000 80%,transparent);mask-composite:intersect;
+  animation:m-sweep 7s ease-in-out 2.4s infinite}
+@keyframes m-sweep{0%{background-position:150% 0}45%,100%{background-position:-50% 0}}
+/* 4. Section titles draw a short gold line when they come into view */
+main>.s h2{position:relative}
+main>.s h2::after{content:"";display:block;width:56px;height:2px;margin-top:14px;border-radius:2px;background:linear-gradient(90deg,var(--m-gold),#E8C98E);transform:scaleX(0);transform-origin:0 50%;transition:transform 1s var(--m-ease) .2s}
+html[dir=rtl] main>.s h2::after{transform-origin:100% 50%}
+main>.s h2.m-in::after{transform:scaleX(1)}
+.hero h2::after,.band h2::after{display:none}
+/* 5. A soft gold spotlight follows the pointer over cards */
+@media (hover:hover){html:not(#_):not(#__) body .m-spot{background-image:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(201,164,106,var(--mo,0)),transparent 65%)!important}}
+.m-spot{--mo:0;transition:--mo .3s}
+.m-spot:hover{--mo:.16}
+@property --mo{syntax:"<number>";inherits:true;initial-value:0}
+/* 6. Primary buttons: a sweep of light on hover */
+.btn.primary{position:relative;overflow:hidden;isolation:isolate}
+.btn.primary::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--m-ease)}
+.btn.primary:hover::before{transform:translateX(120%)}
+/* 7. Gallery photos open like curtains */
+.js .gitem.reveal{transform:none!important;background:transparent!important;box-shadow:none!important;transition:opacity .3s!important}
+.js .gitem.reveal.in{box-shadow:var(--sh-1)!important}
+.js .gitem.reveal>img{clip-path:inset(0 0 100% 0);transform:scale(1.15);transition:clip-path 1.1s var(--m-ease),transform 1.6s var(--m-ease)!important;transition-delay:var(--d,0ms)!important}
+.js .gitem.reveal>figcaption{opacity:0;transition:opacity .6s .5s!important}
+.js .gitem.reveal.in>img{clip-path:inset(0 0 0 0);transform:scale(1)}
+.js .gitem.reveal.in>figcaption{opacity:.92}
+@media (hover:hover){.js .gitem.reveal.in:hover img{transform:scale(1.05);transition-delay:0ms!important}}
+/* 8. The WhatsApp button breathes now and then */
+#wafab i{position:relative}
+#wafab i::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #25D366;opacity:0;animation:m-ping 4s var(--m-ease) 3s infinite}
+@keyframes m-ping{0%{opacity:.8;transform:scale(1)}35%,100%{opacity:0;transform:scale(1.9)}}
+@media (prefers-reduced-motion:reduce){
+ .m-w>span{transform:none!important;animation:none!important}
+ .hero .wcart img,.hero .wcart::after,#wafab i::after,.logo .mark .st{animation:none!important}
+ main>.s h2::after{transform:scaleX(1);transition:none}
+ .js .gitem.reveal>img{clip-path:none!important;transform:none!important}.js .gitem.reveal>figcaption{opacity:.92!important}}
+</style>
+<script id="motion-signature-js">
+(function(){
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Headline: wrap each word so it can rise on its own
+  var h=document.querySelector(".hero h1");
+  if(h&&!reduce&&!h.classList.contains("m-split")){var i=0;
+    (function wrap(node){Array.prototype.slice.call(node.childNodes).forEach(function(n){
+      if(n.nodeType===3){var parts=n.textContent.split(/(\s+)/),f=document.createDocumentFragment();
+        parts.forEach(function(p){if(!p)return;if(/^\s+$/.test(p)){f.appendChild(document.createTextNode(p));return}
+          var o=document.createElement("span");o.className="m-w";var s=document.createElement("span");s.style.setProperty("--wi",i++);s.textContent=p;o.appendChild(s);f.appendChild(o)});
+        node.replaceChild(f,n)}else if(n.nodeType===1)wrap(n)})})(h);
+    h.classList.add("m-split")}
+  // Section titles: gold line on arrival
+  var hs=document.querySelectorAll("main>.s h2");
+  if("IntersectionObserver" in window&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("m-in");io.unobserve(e.target)}})},{threshold:.6});hs.forEach(function(x){io.observe(x)})}
+  else hs.forEach(function(x){x.classList.add("m-in")});
+  // Spotlight that follows the pointer
+  if(matchMedia("(hover:hover)").matches){
+    var SEL=".feat,.place,.mrow,.ccard,.bcard,.srcs li,.hcard,.who";
+    function mark(){document.querySelectorAll(SEL).forEach(function(c){c.classList.add("m-spot")})}mark();
+    var hg=document.getElementById("hgrid");if(hg&&"MutationObserver" in window)new MutationObserver(mark).observe(hg,{childList:true});
+    document.addEventListener("pointermove",function(e){var c=e.target.closest&&e.target.closest(".m-spot");if(!c)return;var r=c.getBoundingClientRect();
+      c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true})}
+  // Market numbers count up the first time they're seen
+  if("IntersectionObserver" in window&&!reduce){
+    var nio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;nio.unobserve(e.target);countUp(e.target)})},{threshold:.5});
+    document.querySelectorAll(".mrow dd").forEach(function(d){nio.observe(d)})}
+  function countUp(el){var t=el.firstChild;if(!t||t.nodeType!==3)return;var m=t.textContent.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);if(!m)return;
+    var raw=m[2],dec=(raw.split(".")[1]||"").length,end=parseFloat(raw.replace(/,/g,"")),comma=raw.indexOf(",")>=0,t0=performance.now(),dur=1100;
+    function fmt(v){var s=v.toFixed(dec);if(comma){var p=s.split(".");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");s=p.join(".")}return m[1]+s+m[3]}
+    (function step(now){var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);t.textContent=fmt(end*e);if(k<1)requestAnimationFrame(step);else t.textContent=m[1]+raw+m[3]})(t0)}
+})();
+</script>
+
 </body>
 </html>
