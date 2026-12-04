@@ -92,7 +92,7 @@ const publicUser = u => ({ id: u.id, email: u.email, name: u.name, role: u.role,
 // never receive unit numbers, owner details or internal notes: they're removed here, on the server.
 const ROLES = ["agent", "ceo", "broker", "client"];
 const SIGNUP_ROLES = ["agent", "broker", "client"]; // the CEO account is made by the admin only
-const ROLE_NAME = { admin: "Admin", agent: "Orla team agent", broker: "External agent", client: "Buyer or tenant" };
+const ROLE_NAME = { admin: "Admin", agent: "Peninsula Stars team agent", broker: "External agent", client: "Buyer or tenant" };
 const isTeam = u => u && (u.role === "admin" || u.role === "agent");
 // The CEO sees what the team sees (team offers, floors, performance, chat) but no unit numbers or owners, and changes nothing.
 const isStaff = u => isTeam(u) || (u && u.role === "ceo");
@@ -199,8 +199,8 @@ const requireActive = c => {
   if (!c.user) fail(401, "Sign in first.", "signed_out");
   if (c.user.status !== "active") fail(403, "Your account doesn't have access yet.", "not_active");
 };
-const requireStaff = c => { requireActive(c); if (!isStaff(c.user)) fail(403, "Only the Orla team can do this.", "not_team"); };
-const requireTeam = c => { requireActive(c); if (c.user.role !== "admin" && c.user.role !== "agent") fail(403, "Only the Orla team can do this.", "not_team"); };
+const requireStaff = c => { requireActive(c); if (!isStaff(c.user)) fail(403, "Only the Peninsula Stars team can do this.", "not_team"); };
+const requireTeam = c => { requireActive(c); if (c.user.role !== "admin" && c.user.role !== "agent") fail(403, "Only the Peninsula Stars team can do this.", "not_team"); };
 const requireAdmin = c => { requireActive(c); if (c.user.role !== "admin") fail(403, "Only the admin can do this.", "not_admin"); };
 
 async function sendVerification(req, u) {
