@@ -3460,6 +3460,7 @@ const here=()=>location.origin+location.pathname;
 // After a while (or after a few homes, or a star) a friendly box offers a free account: client, external agent or Peninsula Stars team.
 let VISITOR=false,regT=null,regViews=0;
 async function enterVisitor(){VISITOR=true;uid=null;profile=null;isAdmin=false;meInfo=null;setRole("client");document.body.classList.add("visitor");
+  api("public/stats").then(r=>{window.__pubStats=r;try{if(VISITOR||ROLE==="client")renderDash()}catch(e){}}).catch(()=>{});
   try{const [o,st]=await Promise.all([api("public/offers"),api("public/settings").catch(()=>({}))]);OFFERS=(o.offers||[]).map(r=>Object.assign({},r));store.set("orla.cache.pub",OFFERS);applySettings((st&&st.settings)||{})}
   catch(e){OFFERS=store.get("orla.cache.pub",[]);applySettings({})}
   await loadTop();try{await loadDealMkt()}catch(e){}
@@ -3780,10 +3781,10 @@ function renderShowroom(){const A=all().filter(o=>!isDone(o)),first=hello();
   <section class="shero"><img class="sh-img on" src="/img/wc-peninsula.webp" srcset="/img/wc-peninsula-s.webp 800w, /img/wc-peninsula.webp 1448w" sizes="(max-width:800px) 100vw, 1100px" alt="The Peninsula on the Dubai Canal, watercolour">
     <div class="sh-shade"></div>
     <div class="sh-in"><span class="sh-eye">${ic("pin")}Business Bay · Dubai Canal</span>
-      <h2>${first?"Welcome, "+esc(first)+".":"Welcome to the Peninsula."}<br><em>${A.length} homes</em> on the water.</h2>
+      <h2>${first?"Welcome, "+esc(first)+".":"Welcome to the Peninsula."}<br><em>${Math.max(A.length,(window.__pubStats&&window.__pubStats.homes)||0)} homes</em> on the water.</h2>
       <p>${broker?"Browse every home we can offer your clients, with photos, floor plans and full costs. Unit numbers are shared by the listing agent when you book a viewing.":"Five waterfront buildings by Select Group, seven minutes from Downtown Dubai. Tell us what you need and we'll pick three homes for you."}</p>
-      ${broker?"":(()=>{const L=A.filter(o=>!isDone(o)),sv=L.filter(o=>(o.deal==="sale"||o.deal==="both")&&+o.price>0).reduce((t,o)=>t+(+o.price),0),rv=L.filter(o=>(o.deal==="rent"||o.deal==="both")&&+o.rent>0).reduce((t,o)=>t+(+o.rent),0),m=v=>v>=1e9?(v/1e9).toFixed(2)+"B":v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1e3)+"k";
-        return sv||rv?`<div class="sh-worth">${sv?`<div><b>AED ${m(sv)}</b><span>worth of homes for sale</span></div>`:""}${rv?`<div><b>AED ${m(rv)}</b><span>of homes for rent, per year</span></div>`:""}<div><b>${L.length}</b><span>homes available now</span></div></div>`:""})()}
+      ${broker?"":(()=>{const L=A.filter(o=>!isDone(o)),PS=window.__pubStats,sv=PS&&PS.sale?PS.sale:L.filter(o=>(o.deal==="sale"||o.deal==="both")&&+o.price>0).reduce((t,o)=>t+(+o.price),0),rv=PS&&PS.rent?PS.rent:L.filter(o=>(o.deal==="rent"||o.deal==="both")&&+o.rent>0).reduce((t,o)=>t+(+o.rent),0),m=v=>v>=1e9?(v/1e9).toFixed(2)+"B":v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1e3)+"k";
+        return sv||rv?`<div class="sh-worth">${sv?`<div><b>AED ${m(sv)}</b><span>worth of homes for sale</span></div>`:""}${rv?`<div><b>AED ${m(rv)}</b><span>of homes for rent, per year</span></div>`:""}<div><b>${PS&&PS.homes>L.length?PS.homes:L.length}</b><span>homes available now</span></div></div>`:""})()}
       <div class="sh-cta"><button class="btn primary big" data-find>${ic("star")}${broker?"Find 3 options for a client":"Help me choose a home"}</button><button class="btn big ghost" data-goto="offers">${ic("building")}See all homes</button></div></div>
   </section>
   <section class="spanel"><div class="shead"><div><p class="kick">With real photos</p><h3>Homes you can see inside</h3></div><button class="btn" data-goto="offers">See all ${A.length}${ic("arrowr")}</button></div>

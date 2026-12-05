@@ -1704,6 +1704,25 @@ const routes = {
     c.cache = "private, max-age=60";
     return { offer: { id: o.id, ...forPublic(o.data) } };
   },
+  // The whole inventory as totals only (Talal, 5 Dec 2026): every available home the team has, including team-only homes and
+  // agents' own listings, counted once, the same way as the team's "Worth of inventory". No home's details leave the server.
+  "GET public/stats": async c => {
+    const [{ rows: offers }, { rows: listings }] = await Promise.all([q("select id, data from offers"), q("select data from listings")]);
+    const n = v => Number(String(v ?? "").replace(/[^0-9.]/g, "")) || 0, live = new Set(offers.map(r => r.id));
+    let sale = 0, rent = 0, homes = 0;
+    for (const { data: d } of offers) {
+      if (["Sold", "Rented"].includes(d.avail)) continue;
+      homes++; if ((d.deal === "sale" || d.deal === "both") && n(d.price)) sale += n(d.price); if ((d.deal === "rent" || d.deal === "both") && n(d.rent)) rent += n(d.rent);
+    }
+    for (const { data: d } of listings) {
+      if (d.sharedOffer && live.has(d.sharedOffer)) continue;
+      if (["Sold", "Rented"].includes(d.avail)) continue;
+      homes++;
+      if (d.deal === "rent") rent += n(d.price); else { sale += n(d.price); if (d.deal === "both") rent += n(d.rent); }
+    }
+    c.cache = "public, max-age=60, s-maxage=60";
+    return { sale: Math.round(sale), rent: Math.round(rent), homes };
+  },
   "GET public/offers": async c => {
     const { rows } = await q("select id, data from offers order by id");
     c.cache = "public, max-age=60, s-maxage=60";
