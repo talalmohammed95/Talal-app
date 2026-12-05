@@ -3635,7 +3635,7 @@ async function bootServer(){OFFERS=[];applySettings({});startApp();setAuthGate("
   {const dl=qs.get("deal"),ty=qs.get("type"),pm=qs.get("pmax");if(dl==="rent"||dl==="sale"){state.deal=dl;state.bld="";state.agent=""}if(/^[0-3]$/.test(ty||""))state.type=ty;if(/^\d{4,9}$/.test(pm||""))state.pmax=pm;if(dl||ty||pm){state.hide=true;try{syncFilters()}catch(e){}}}if(ssGet("orla.easy")){document.body.classList.add("easy");state.sort="value"}if(home||homes||guide||qs.get("a")||qs.get("deal"))history.replaceState(null,"",location.pathname);
   await enterServer();if((wantSignup||as)&&!uid){setAuthGate("signup");return}
   // From the public website: a home opens straight on its page; "Get 3 options" opens the questions.
-  {const bq=qs.get("b");if(/^[1-5]$/.test(bq||"")){state.bld=bq;try{syncFilters();renderList()}catch(e){}}}
+  {const bq=qs.get("b");if(/^[1-5]$/.test(bq||"")){state.bld=bq;try{syncFilters();renderList()}catch(e){}}else if(homes&&state.bld){/* a plain "See homes" link shows every building, not the one picked on an earlier visit */state.bld="";try{syncFilters();renderList()}catch(e){}}}
   // A shared link can point at a listing that is still loading (e.g. the CEO's view of the team's units): wait for it.
   if(home&&!all().some(o=>o.id===home||o.listingId===home||o.fromListing===home)){let n=0;const t=setInterval(()=>{const o=all().find(o=>o.id===home||o.listingId===home||o.fromListing===home);
     if(o){clearInterval(t);openUnitClear();state.sel=o.id;store.set("orla.sel",o.id);show("offers");try{renderDetail()}catch(x){}setTimeout(()=>{const d=document.querySelector("#detail");if(d)d.scrollIntoView({block:"start"})},250)}else if(++n>40)clearInterval(t)},300)}
