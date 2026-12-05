@@ -146,22 +146,6 @@ const PUBLIC_FIELDS = ["video", "b", "beds", "layout", "deal", "title", "price",
 // Clients see one home per agent, building, bedrooms, layout and deal: the lowest price, shown as a starting price ("from AED X").
 // The others stay with the agent, so the client gets in touch for them. The team and external agents see every home.
 const askPrice = d => d.deal === "rent" ? +d.rent : +d.price;
-function startingPrices(rows) {
-  const groups = new Map(), out = [];
-  for (const r of rows) {
-    const d = r.data || {};
-    if (["Sold", "Rented"].includes(d.avail) || !(askPrice(d) > 0)) { out.push(r); continue; }
-    const k = [d.agent || "", d.b, d.beds, d.layout || "", d.deal].join("|");
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(r);
-  }
-  for (const g of groups.values()) {
-    g.sort((a, b) => askPrice(a.data) - askPrice(b.data) || String(a.id).localeCompare(String(b.id)));
-    const [first, ...rest] = g;
-    out.push(rest.length ? { ...first, data: { ...first.data, startingPrice: true, moreCount: rest.length } } : first);
-  }
-  return out.sort((a, b) => String(a.id).localeCompare(String(b.id)));
-}
 const forPublic = data => hideFloor(Object.fromEntries(PUBLIC_FIELDS.filter(k => data[k] !== undefined && k !== "plan").map(k => [k, data[k]])));
 
 async function currentUser(req) {
@@ -497,7 +481,7 @@ const routes = {
       q("select data from user_state where user_id = $1", [c.user.id])
     ]);
     let rows = isStaff(c.user) ? offers.rows : offers.rows.filter(r => !r.data.teamOnly);
-    if (c.user.role === "client") rows = startingPrices(rows);
+    // Every home is listed on its own (Talal, 5 Dec 2026), no "from" grouping.
     return { offers: rows.map(r => ({ ...r, data: forRole(r.data, c.user) })), settings: settings.rows[0]?.data || {}, state: state.rows[0]?.data || null };
   },
 
@@ -1726,7 +1710,7 @@ const routes = {
   "GET public/offers": async c => {
     const { rows } = await q("select id, data from offers order by id");
     c.cache = "public, max-age=60, s-maxage=60";
-    return { offers: startingPrices(rows.filter(r => !["Sold", "Rented"].includes(r.data.avail) && !r.data.teamOnly)).map(r => ({ id: r.id, ...forPublic(r.data) })) };
+    return { offers: rows.filter(r => !["Sold", "Rented"].includes(r.data.avail) && !r.data.teamOnly).map(r => ({ id: r.id, ...forPublic(r.data) })) };
   },
 
   // The agents' names and phones and the purchase fees, for visitors browsing without an account.
