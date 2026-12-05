@@ -1030,6 +1030,57 @@ const routes = {
       [vid, path, ref, str(c.req.headers["x-vercel-ip-country"], 4).toUpperCase(), device, str(c.body.lang, 8), c.user ? c.user.role : "visitor", str(c.body.offer, 80) || null, c.user ? c.user.id : null]);
     return { ok: true };
   },
+  // The visitor's journey: taps, time per part of the page, scroll depth (see app/track.js). Anonymous, no typed text.
+  "POST track/events": async c => {
+    const ua = String(c.req.headers["user-agent"] || "");
+    if (/bot|crawl|spider|slurp|preview|headless/i.test(ua)) return { ok: true };
+    await limit("trackev:" + c.ip, 400, 3600);
+    const vid = str(c.body.vid, 40).replace(/[^a-z0-9]/gi, ""), sid = str(c.body.sid, 40).replace(/[^a-z0-9]/gi, "");
+    const ev = Array.isArray(c.body.events) ? c.body.events.slice(0, 60) : [];
+    if (!vid || !sid || !ev.length) return { ok: true };
+    const w = Number(c.body.w) || 0, device = /ipad|tablet/i.test(ua) || (w >= 700 && w < 1100 && /mobile|android/i.test(ua)) ? "Tablet" : /mobi|iphone|android/i.test(ua) ? "Phone" : "Computer";
+    const path = str(c.body.path, 120), ref = str(c.body.ref, 80).toLowerCase().replace(/^www\./, ""), role = c.user ? c.user.role : "visitor", country = str(c.req.headers["x-vercel-ip-country"], 4).toUpperCase();
+    const rows = ev.map(e => {
+      const kind = ["view", "click", "area", "scroll"].includes(e && e.k) ? e.k : null; if (!kind) return null;
+      const t = Number(e.t), at = t > Date.now() - 36e5 && t < Date.now() + 6e4 ? new Date(t) : new Date();
+      const ms = e.ms == null ? null : Math.max(0, Math.min(kind === "scroll" ? 100 : 36e5, Math.round(Number(e.ms) || 0)));
+      return [at, vid, sid, kind, path, str(kind === "click" && e.h ? e.h + ":" + (e.l || "") : e.l, 80), str(e.a, 40), ms];
+    }).filter(Boolean);
+    if (!rows.length) return { ok: true };
+    const vals = [], params = [];
+    rows.forEach((r, i) => { const b = i * 8; vals.push(`($${b + 1}, $${b + 2}, $${b + 3}, $${b + 4}, $${b + 5}, $${b + 6}, $${b + 7}, $${b + 8}, $${rows.length * 8 + 1}, $${rows.length * 8 + 2}, $${rows.length * 8 + 3}, $${rows.length * 8 + 4})`); params.push(...r); });
+    params.push(role, device, country, ref);
+    await q(`insert into site_events (at, vid, sid, kind, path, label, area, ms, role, device, country, ref) values ${vals.join(", ")}`, params);
+    return { ok: true };
+  },
+  // The journeys report for the admin and the CEO: time on site, bounce rate, what they tap, where they spend time and leave,
+  // and the latest visits step by step. The team's own visits are left out.
+  "GET team/journeys": async c => {
+    requireStaff(c);
+    if (!seesAll(c.user)) fail(403, "Only the CEO and the admin see the visitors.", "not_allowed");
+    const days = Math.min(90, Math.max(1, parseInt(new URL(c.req.url, "http://localhost").searchParams.get("days") || "7", 10) || 7));
+    const W = `role not in ('admin', 'agent', 'ceo') and day > (now() at time zone 'Asia/Dubai')::date - $1::int`;
+    const { rows: S } = await q(`select sid, min(at) as start, max(at) as last, sum(ms) filter (where kind = 'area')::int as ms, count(*) filter (where kind = 'click')::int as clicks,
+        count(*) filter (where kind = 'view')::int as views, max(vid) as vid,
+        max(ms) filter (where kind = 'scroll')::int as scroll, max(device) as device, max(country) as country, max(ref) as ref, max(role) as role,
+        (array_agg(path order by at))[1] as entry, count(*) filter (where kind = 'click' and (label like 'call:%' or label like 'whatsapp:%' or label like 'email:%'))::int as contacts
+      from site_events where ${W} group by sid order by min(at) desc limit 5000`, [days]);
+    const n = S.length, time = S.map(s => s.ms || 0).sort((a, b) => a - b);
+    const bounced = S.filter(s => (s.ms || 0) < 10000 && !s.clicks && (s.views || 0) <= 1).length;
+    const [{ rows: clicks }, { rows: areas }, { rows: exits }, { rows: entries }] = await Promise.all([
+      q(`select label as k, area as a, count(*)::int as n, count(distinct sid)::int as visits from site_events where ${W} and kind = 'click' and label <> '' group by 1, 2 order by 4 desc, 3 desc limit 25`, [days]),
+      q(`select area as k, sum(ms)::bigint as ms, count(distinct sid)::int as visits from site_events where ${W} and kind = 'area' and area <> '' group by 1 order by 2 desc limit 25`, [days]),
+      q(`select area as k, count(*)::int as n from (select distinct on (sid) sid, area from site_events where ${W} and kind = 'area' and area <> '' order by sid, at desc, id desc) x group by 1 order by 2 desc limit 10`, [days]),
+      q(`select coalesce(nullif(ref, ''), 'direct') as k, count(distinct sid)::int as n from site_events where ${W} group by 1 order by 2 desc limit 8`, [days])]);
+    const recent = S.slice(0, 30).map(s => s.sid);
+    const { rows: steps } = recent.length ? await q(`select sid, at, kind, path, label, area, ms from site_events where sid = any($1::text[]) and kind <> 'scroll' order by sid, at, id`, [recent]) : { rows: [] };
+    const bySid = {}; for (const e of steps) (bySid[e.sid] = bySid[e.sid] || []).push({ at: e.at, k: e.kind, p: e.path, l: e.label, a: e.area, ms: e.ms });
+    return { days, totals: { visits: n, people: new Set(S.map(s => s.vid)).size, avgMs: n ? Math.round(time.reduce((a, b) => a + b, 0) / n) : 0, medianMs: n ? time[Math.floor(n / 2)] : 0,
+        bounce: n ? Math.round(bounced / n * 100) : 0, clicksPerVisit: n ? +(S.reduce((a, s) => a + s.clicks, 0) / n).toFixed(1) : 0,
+        contacts: S.filter(s => s.contacts).length, scroll: n ? Math.round(S.reduce((a, s) => a + (s.scroll || 0), 0) / n) : 0 },
+      clicks, areas: areas.map(r => ({ k: r.k, ms: +r.ms, visits: r.visits })), exits, entries,
+      journeys: S.slice(0, 30).map(s => ({ ...s, steps: (bySid[s.sid] || []).slice(0, 60) })) };
+  },
   // Who uses the app: every account (Orla agents, external agents, clients) with when they were last active, for the admin and the CEO.
   "GET team/users": async c => {
     requireStaff(c);
