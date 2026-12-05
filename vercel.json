@@ -95,6 +95,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "missing": [
+        {
+          "type": "query",
+          "key": "site"
+        }
+      ],
+      "destination": "/app/",
+      "permanent": false
+    },
+    {
       "source": "/img/p4b-609-:name",
       "destination": "/img/p4b-studio-:name",
       "permanent": true

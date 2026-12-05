@@ -12,6 +12,8 @@ const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 
 http.createServer(async (req, res) => {
   if (req.url.startsWith("/api/")) return api(req, res);
+  // Like vercel.json: the bare address opens the app's welcome page; the website stays at /?site=1.
+  { const u = new URL(req.url, "http://x"); if (u.pathname === "/" && !u.searchParams.has("site")) { res.writeHead(302, { Location: "/app/" + u.search }); return res.end(); } }
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
   const file = join("dist", path.endsWith("/") ? path + "index.html" : path);
   try {
