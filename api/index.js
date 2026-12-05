@@ -849,6 +849,52 @@ const routes = {
     if (!rowCount) fail(404, "Message not found.");
     return { ok: true };
   },
+  // Team inquiries: a serious client inquiry posted by an agent, for teammates to offer matching homes.
+  "GET team/inquiries": async c => {
+    requireStaff(c);
+    const { rows } = await q(`select * from team_inquiries where status = 'open' or closed_at > now() - interval '14 days' order by status = 'open' desc, created_at desc limit 100`);
+    return { inquiries: rows.map(r => ({ id: +r.id, mine: r.user_id === c.user.id, agent: r.agent_key, name: r.name, deal: r.deal, beds: r.beds, buildings: r.buildings,
+      budget: r.budget == null ? null : +r.budget, note: r.note, status: r.status, replies: r.replies || [], at: r.created_at, closedAt: r.closed_at })) };
+  },
+  "POST team/inquiries": async c => {
+    requireTeam(c);
+    await limit("inq:" + c.user.id, 30, 3600);
+    const deal = c.body.deal === "rent" ? "rent" : "sale", beds = str(c.body.beds, 20), buildings = str(c.body.buildings, 40).replace(/[^1-5,]/g, "");
+    const budget = Number(String(c.body.budget ?? "").replace(/[^0-9.]/g, "")) || null, note = String(c.body.note || "").replace(/\r/g, "").trim().slice(0, 600);
+    if (!note && !beds) fail(400, "Say what the client is looking for.");
+    const name = c.user.name || c.user.email;
+    const { rows: [r] } = await q(`insert into team_inquiries (user_id, agent_key, name, deal, beds, buildings, budget, note) values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+      [c.user.id, c.user.agent_key || "", name, deal, beds, buildings, budget, note]);
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Posted a team inquiry (${deal}${beds ? ", " + beds : ""})`]).catch(() => {});
+    try {
+      const { rows: team } = await q("select id from users where role in ('admin', 'agent', 'ceo') and status = 'active' and id <> $1", [c.user.id]);
+      const what = [beds, deal === "rent" ? "to rent" : "to buy", budget ? "up to AED " + Math.round(budget).toLocaleString("en-US") : ""].filter(Boolean).join(" ");
+      if (team.length) await pushTo(team.map(x => x.id), { title: `New inquiry from ${name.split(" ")[0]}`, body: `${what}${note ? "\n" + note.slice(0, 140) : ""}\nHave something similar? Offer it.`, url: "/app/#inquiries", tag: "inq-" + r.id });
+    } catch (e) { console.error("inquiry push", e); }
+    return { id: +r.id };
+  },
+  "POST team/inquiries/reply": async c => {
+    requireTeam(c);
+    await limit("inqr:" + c.user.id, 60, 3600);
+    const id = parseInt(c.body.id, 10) || 0, home = str(c.body.home, 200), offerId = str(c.body.offerId, 80), note = String(c.body.note || "").trim().slice(0, 400);
+    const { rows: [r] } = await q("select * from team_inquiries where id = $1 and status = 'open'", [id]);
+    if (!r) fail(404, "This inquiry is closed.");
+    if (r.user_id === c.user.id) fail(400, "This is your own inquiry.");
+    const reply = { by: c.user.name || c.user.email, agent: c.user.agent_key || "", offerId: offerId || null, home, note, at: new Date().toISOString() };
+    await q("update team_inquiries set replies = replies || $2::jsonb where id = $1", [id, JSON.stringify([reply])]);
+    try { if (r.user_id) await pushTo([r.user_id], { title: `${reply.by.split(" ")[0]} has an option for your inquiry`, body: `${home || "A home"}${note ? "\n" + note.slice(0, 140) : ""}`, url: "/app/#inquiries", tag: "inqr-" + id }); } catch (e) {}
+    return { ok: true };
+  },
+  "POST team/inquiries/close": async c => {
+    requireTeam(c);
+    const id = parseInt(c.body.id, 10) || 0, del = c.body.delete === true, open = c.body.open === true;
+    const own = "(user_id = $2 or $3)";
+    const { rowCount } = del
+      ? await q(`delete from team_inquiries where id = $1 and ${own}`, [id, c.user.id, c.user.role === "admin"])
+      : await q(`update team_inquiries set status = $4, closed_at = case when $4 = 'open' then null else now() end where id = $1 and ${own}`, [id, c.user.id, c.user.role === "admin", open ? "open" : "closed"]);
+    if (!rowCount) fail(404, "Inquiry not found.");
+    return { ok: true };
+  },
   // The CEO's page: the team's numbers in one place (counts only, no clients or owners).
   "GET team/overview": async c => {
     requireStaff(c);

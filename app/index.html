@@ -1291,6 +1291,30 @@ body.ext [data-c3d]{display:none!important}
 @media (max-width:700px){div.ocard:has(.ow){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;grid-template-columns:none!important}div.ocard:has(.ow) .actions{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%}div.ocard:has(.ow) .actions .btn{width:100%;justify-content:center;min-height:46px;font-size:14px}div.ocard:has(.ow) .actions .btn.primary{grid-column:1/-1}}
 .teamhint{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:rgba(253,248,240,.97);border:1px solid rgba(168,133,79,.5);box-shadow:0 8px 24px rgba(0,0,0,.15);font-size:13.5px}.teamhint span{flex:1;min-width:160px}
 .explain.fold .egrid{margin-top:10px}.explain .sources{border:0!important;padding:0!important;margin:16px 0 0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.explain.fold>summary h3{margin:0 0 4px}
+/* Team inquiries */
+#inqsheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
+#inqsheet[hidden]{display:none}
+#inqsheet .mvcard{max-width:480px;width:100%;position:relative;box-sizing:border-box;max-height:calc(100vh - 32px);overflow:auto}
+#inqsheet textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg)}
+.inq-bl{border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.inq-bl legend{font-weight:600;font-size:14px;padding:0 4px}
+.inq-bl .tog{display:inline-flex;gap:6px;align-items:center;font-weight:500}
+#inqsheet .inq-bl .tog{color:#fff;font-size:14px;min-height:36px}
+#inqsheet .inq-bl{border-color:rgba(255,255,255,.28)}
+#inqsheet .lede,#inqsheet small{color:rgba(255,255,255,.8)}
+#inqsheet .btn.primary{background:var(--gold,#A8854F)!important;color:#fff!important;border-color:transparent!important}
+.inq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.inq.closed{opacity:.65}
+.inq-h{display:flex;gap:10px;align-items:center}
+.inq-h img,.inq-rep img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.inq-h div{display:grid}.inq-h small{color:var(--muted)}
+.inq-w{margin:8px 0 2px;font-weight:600;color:var(--fg)}
+.inq-n{margin:2px 0 0;color:var(--muted);white-space:pre-line}
+.inq-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.inq-reps{margin-top:10px;display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.inq-rep{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.inq-rep>div{flex:1;min-width:160px;display:grid}.inq-rep span,.inq-rep small{color:var(--muted)}
+.inq-ra{display:flex;gap:6px;flex-wrap:wrap}
 /* Worth of inventory: readable in light and dark */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .wtile{background:rgba(201,164,106,.10)!important;border-color:rgba(201,164,106,.35)!important}:root:not([data-theme="light"]) .wtile span{color:#E8C98E!important}:root:not([data-theme="light"]) .wtile b{color:#F3DDAE!important}:root:not([data-theme="light"]) .wtile small{color:#B5C0BC!important}}
 :root[data-theme="dark"] .wtile{background:rgba(201,164,106,.10)!important;border-color:rgba(201,164,106,.35)!important}:root[data-theme="dark"] .wtile span{color:#E8C98E!important}:root[data-theme="dark"] .wtile b{color:#F3DDAE!important}:root[data-theme="dark"] .wtile small{color:#B5C0BC!important}
@@ -1335,7 +1359,7 @@ body.ext [data-c3d]{display:none!important}
 .fhero{background:linear-gradient(100deg,rgba(29,78,82,.90),rgba(29,78,82,.55) 55%,rgba(29,78,82,.12)),url(/img/wc-peninsula.webp) right 50%/cover no-repeat,#1D4E52!important}
 .race{background:linear-gradient(180deg,rgba(29,78,82,.94) 0%,rgba(24,72,75,.86) 60%,rgba(29,78,82,.62) 100%),url(/img/wc-peninsula.webp) center 50%/cover no-repeat,#1D4E52!important}
 .dhead{background:linear-gradient(120deg,rgba(29,78,82,.94),rgba(29,78,82,.55)),url(/img/wc-peninsula.webp) right 50%/cover no-repeat,#1D4E52!important}
-.mvcard,.sstar{background:linear-gradient(160deg,rgba(29,78,82,.95),rgba(24,72,75,.90)),url(/img/wc-peninsula.webp) center bottom/100% auto no-repeat,#1D4E52!important}
+.mvcard,.sstar{background:#1D4E52!important}
 /* Watercolour flow, as on the website: the painting's paper, aqua sky and water, soft gold */
 :root:not([data-theme="dark"]) body{background:radial-gradient(1200px 520px at 85% -120px,rgba(180,221,223,.50),transparent 70%),radial-gradient(900px 420px at -10% 0,rgba(200,228,229,.38),transparent 70%),var(--bg) fixed}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background:var(--bg)}}
@@ -2714,7 +2738,7 @@ const isDue=c=>c.follow&&c.follow<=today()&&c.status!=="Closed"&&c.status!=="Los
 const SAFE_ERR=[];function safe(name,fn){try{return fn()||""}catch(e){console.error("section "+name,e);SAFE_ERR.push(name+": "+(e&&e.message||e));try{if(isAdmin)return `<div class="notice" style="font-size:13px">Couldn't show “${esc(name)}”: ${esc(String(e&&e.message||e).slice(0,140))}</div>`}catch(x){}return""}}
 function renderDash(){if(!isTeam()){renderShowroom();{const h=$("#dash").firstElementChild;if(h)h.insertAdjacentHTML("afterend",c3dCard()+(window.__bldHTML||"")+bestHTML())}if(myProps.length)$("#dash").insertAdjacentHTML("afterbegin",propertyHTML());return}clearInterval(heroT);if(isCEO()){$("#dash").innerHTML=ceoHome();{const f=$("#dash").firstElementChild;if(f)f.insertAdjacentHTML("afterend",apprBanner()+teamSquaresHTML()+myRemindersHTML())}return}renderTeamDash();
   // Home stays clean: the nicest homes, then the team competition; only what needs action today around them.
-  $("#dash").innerHTML=[["New from the team",newsHTML],["Your day",teamHero],["Worth of inventory",worthHTML],["Guide",c3dCard],["Approvals",apprBanner],["Viewings",viewGoalHTML],["Best homes",bestHTML],["Reminders",myRemindersHTML],["Requests",leadsHTML],["Tasks",myTasksHTML],["Notifications",pushSlot]].map(([n,f])=>safe(n,f)).join("")}
+  $("#dash").innerHTML=[["New from the team",newsHTML],["Your day",teamHero],["Team inquiries",inquiriesHTML],["Worth of inventory",worthHTML],["Guide",c3dCard],["Approvals",apprBanner],["Viewings",viewGoalHTML],["Best homes",bestHTML],["Reminders",myRemindersHTML],["Requests",leadsHTML],["Tasks",myTasksHTML],["Notifications",pushSlot]].map(([n,f])=>safe(n,f)).join("")}
 /* The team competition on Home: one square per agent, simple. */
 function teamSquaresHTML(){if(!perf||!perf.agents)return"";const g=perf.goal,s0=wkStart(0),mk=myKey();
   const L=perf.agents.filter(a=>AGENTS[a.key]).map(a=>({a,p:paceOf(a.online||0,g),wk:(a.addedDates||[]).filter(t=>inWk(t,s0)).length+(a.onlineDates||[]).filter(t=>inWk(t,s0)).length})).sort((x,y)=>(y.a.online||0)-(x.a.online||0)||y.wk-x.wk||(y.a.listings||0)-(x.a.listings||0));
@@ -3441,7 +3465,7 @@ async function enterVisitor(){VISITOR=true;uid=null;profile=null;isAdmin=false;m
   await loadTop();try{await loadDealMkt()}catch(e){}
   $("#signout").hidden=true;startApp();unlock();regArm(90000);
   // A team link (e.g. a reminder's /app/#units) on a phone that isn't signed in: sign in first, then it opens.
-  if(/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){clearTimeout(regT);setAuthGate("signin");$("#gate-msg").textContent="Sign in to open your unit numbers."}}
+  if(/^#(units|fill|photos|missing|approvals|reminders|requests|inquiries)$/.test(location.hash)){clearTimeout(regT);setAuthGate("signin");$("#gate-msg").textContent="Sign in to open your unit numbers."}}
 const ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}};
 function regBusy(){return["#book","#wiz","#lightbox","#newu","#present"].some(k=>{const e=$(k);return e&&!e.hidden&&getComputedStyle(e).display!=="none"})||!$("#gate").hidden}
 function regArm(ms){clearTimeout(regT);if(!VISITOR)return;regT=setTimeout(()=>regAuto("time"),ms)}
@@ -3527,7 +3551,7 @@ async function loadAll(first){
       else if(owner&&owner!==uid){mine=[];clients=[];starred=new Set();persist()}
       else if(mine.length||clients.length||starred.size)persist();
       store.set("orla.localOwner",uid)}
-    migrateOvr();if(!isTeam()){await loadTop();await loadMyProperty()}await loadDealMkt();if(isTeam()){await loadGuide();await loadUnitTypes();await loadListings();await loadPerf(true);await loadLeads();await loadTasks();await loadReminders();await loadCheers();await loadMyMissing();if(isAdmin||isCEO()){loadWeekly();loadVisitorsBrief()}setTimeout(()=>{try{if(!$("#view-dash").hidden)renderDash()}catch(e){}},1200);setTimeout(leadPollStart,1500);if(isCEO()){setTimeout(remCheck,2500);setInterval(()=>{if(document.visibilityState==="visible")remCheck()},120000)}if(location.hash)setTimeout(()=>goHash(location.hash),900);await loadNewUnits();setTimeout(newuModal,400);if(isCEO())await loadOverview();else loadInvites();chatStart();if(!$("#view-team").hidden)renderTeam();updateAcct();welcomeTop()}}
+    migrateOvr();if(!isTeam()){await loadTop();await loadMyProperty()}await loadDealMkt();if(isTeam()){await loadGuide();await loadUnitTypes();await loadListings();await loadPerf(true);await loadLeads();await loadTasks();await loadInq();await loadReminders();await loadCheers();await loadMyMissing();if(isAdmin||isCEO()){loadWeekly();loadVisitorsBrief()}setTimeout(()=>{try{if(!$("#view-dash").hidden)renderDash()}catch(e){}},1200);setTimeout(leadPollStart,1500);if(isCEO()){setTimeout(remCheck,2500);setInterval(()=>{if(document.visibilityState==="visible")remCheck()},120000)}if(location.hash)setTimeout(()=>goHash(location.hash),900);await loadNewUnits();setTimeout(newuModal,400);if(isCEO())await loadOverview();else loadInvites();chatStart();if(!$("#view-team").hidden)renderTeam();updateAcct();welcomeTop()}}
   catch(e){if(e.status===401||e.status===403){location.reload();return}
     if(first){OFFERS=store.get("orla.cache.offers",[]);applySettings(store.get("orla.cache.settings",{}))}
     if(first||!loadAll.warned){loadAll.warned=true;toast("Offline: showing what's saved on this device")}}
@@ -3566,7 +3590,7 @@ async function enterServer(u){if(entering)return;entering=true;
     $("#signout").hidden=false;startApp();if(isAdmin)loadUsers();
     clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}},120000);
     if(!enterServer.vis){enterServer.vis=true;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&uid){loadAll();if(isAdmin)loadUsers()}})}
-    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(!isTeam()&&ROLE!=="admin"&&!seen&&!ssGet("orla.easy")&&!/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
+    if(store.get("orla.pin",null)&&!sessionOpen())setGate("pin");else{unlock();let seen=null;try{seen=sessionStorage.getItem("orla.wiz")}catch(e){}if(!isTeam()&&ROLE!=="admin"&&!seen&&!ssGet("orla.easy")&&!/^#(units|fill|photos|missing|approvals|reminders|requests|inquiries)$/.test(location.hash)){let tries=0;const ow=()=>{const n=$("#newu");if((n&&!n.hidden)||(NEWU_PENDING&&isTeam()&&tries++<10)){setTimeout(ow,700);return}openWizard()};setTimeout(ow,500)}}
   }finally{entering=false}}
 // A unit link opened by someone who isn't logged in: agents can log in and land on the same unit with every detail.
 // Opening one unit from a link: clear the list filters (an agent's own buildings, type, deal) so that unit stays selected.
@@ -5064,6 +5088,63 @@ document.addEventListener("click",async e=>{const d=e.target.closest("[data-task
   if(ed){const t=tasks.find(z=>z.id===+ed.dataset.taskEdit);if(!t)return;$("#tk-id").value=t.id;$("#tk-title").value=t.title;$("#tk-due").value=t.due||"";$("#tk-notes").value=t.notes||"";$("#tk-save").textContent="Save changes";$("#tk-title").focus();return}
   if(!d&&!x)return;try{if(d)await api("team/tasks/done",{id:+d.dataset.taskDone,done:d.dataset.v==="1"});if(x){if(!confirm("Delete this task?"))return;await api("team/tasks/delete",{id:+x.dataset.taskDel})}
     await loadTasks();if(!$("#view-review").hidden)reviewRender();else renderDash();if(d&&d.dataset.v==="1")toast("Task done")}catch(z){toast(z.message)}});
+/* ---------------- Team inquiries (Talal, 5 Dec 2026) ----------------
+   An agent posts a serious client inquiry; everyone on the team sees it on Home and can send a similar home they have.
+   Team only. A home sent to a teammate shows the floor band, not the unit number. */
+let INQ=[];
+async function loadInq(){if(!SRV||!isTeam())return;try{INQ=(await api("team/inquiries")).inquiries||[]}catch(e){INQ=[]}}
+const INQ_BEDS=["Studio","1 bed","2 beds","3 beds","4+ beds"];
+const inqBeds=s=>{const i=INQ_BEDS.indexOf(s);return i<0?null:i};
+const inqWhat=i=>[i.beds||"Any size",i.deal==="rent"?"to rent":"to buy",i.budget?"up to AED "+fmt(i.budget)+(i.deal==="rent"?" a year":""):"",i.buildings?String(i.buildings).split(",").filter(Boolean).map(b=>BLD[b]||"").filter(Boolean).join(", "):""].filter(Boolean).join(" · ");
+const inqAgo=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<2?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+function inqRow(i){const a=AGENTS[i.agent]||{},first=String(i.name||a.name||"").split(" ")[0],open=i.status==="open",n=(i.replies||[]).length;
+  const reps=i.mine&&n?`<div class="inq-reps"><b>Options from the team</b>${i.replies.map(r=>{const ra=AGENTS[r.agent]||{},o=r.offerId?all().find(x=>x.id===r.offerId||x.listingId===r.offerId):null;
+      return `<div class="inq-rep"><img src="${esc(agentPhotoOf(r.agent,r.by))}" alt=""><div><b>${esc(String(r.by||"").split(" ")[0])}</b> · ${esc(inqAgo(r.at))}<span>${esc(r.home||"A home")}</span>${r.note?`<small>${esc(r.note)}</small>`:""}</div><span class="inq-ra">${o?`<button class="btn sm" data-inq-open="${esc(o.id)}">Open</button>`:""}${ra.phone?`<a class="btn sm" href="${esc(waTo(ra.phone,"Hi "+String(r.by||"").split(" ")[0]+", about the home you sent for my inquiry ("+inqWhat(i)+"): "))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp</a>`:""}</span></div>`}).join("")}</div>`:"";
+  const acts=!open?`<span class="pill">Closed</span>${i.mine||isAdmin?`<button class="btn sm" data-inq-reopen="${i.id}">Open again</button>`:""}`
+    :i.mine?`<button class="btn sm" data-inq-close="${i.id}">${ic("check")}Found it, close</button><button class="btn sm ghost" data-inq-del="${i.id}">Delete</button>`
+    :`${isCEO()?"":`<button class="btn sm primary" data-inq-offer="${i.id}">${ic("home")}Send an option</button>`}${a.phone?`<a class="btn sm" href="${esc(waTo(a.phone,"Hi "+first+", about your inquiry ("+inqWhat(i)+"): "))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp ${esc(first)}</a>`:""}${isAdmin?`<button class="btn sm ghost" data-inq-del="${i.id}">Delete</button>`:""}`;
+  return `<div class="inq${open?"":" closed"}"><div class="inq-h"><img src="${esc(agentPhotoOf(i.agent,i.name))}" alt=""><div><b>${esc(i.mine?"Your inquiry":first)}</b><small>${esc(inqAgo(i.at))}${n&&!i.mine?" · "+n+" option"+(n>1?"s":"")+" sent":""}</small></div></div>
+    <p class="inq-w">${esc(inqWhat(i))}</p>${i.note?`<p class="inq-n">${esc(i.note)}</p>`:""}${reps}<div class="inq-a">${acts}</div></div>`}
+function inquiriesHTML(){if(!SRV||!isTeam())return"";const open=INQ.filter(i=>i.status==="open"),others=open.filter(i=>!i.mine).length;
+  return `<details class="panel fold" id="inquiries"${window.__inqOpen?" open":""} ontoggle="window.__inqOpen=this.open"><summary><h2>${ic("search")}Team inquiries${open.length?` <span class="count num">${open.length}</span>`:""}</h2><span class="fold-n">${open.length?open.length+" open"+(others?" · "+others+" from the team":""):"None open"}<i class="fold-tap">Tap to see</i></span></summary>
+    <p class="lede">A serious client looking for something you don't have? Post it here. The team sees it and sends you similar homes.</p>
+    ${isCEO()?"":`<button class="btn primary" data-inq-new>${ic("plus")}New inquiry</button>`}
+    <div class="stack" style="margin-top:12px">${INQ.map(inqRow).join("")||'<div class="empty">No inquiries yet.</div>'}</div></details>`}
+function inqSheet(html){let el=$("#inqsheet");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="inqsheet" role="dialog" aria-modal="true" aria-labelledby="inq-t"><div class="mvcard"></div></div>');el=$("#inqsheet");el.addEventListener("click",ev=>{if(ev.target===el||ev.target.closest("[data-inq-x]"))el.hidden=true})}
+  el.querySelector(".mvcard").innerHTML=`<button class="pcx" data-inq-x aria-label="Close">${ic("x")}</button>`+html;el.hidden=false;return el}
+function inqNewForm(){const el=inqSheet(`<p class="kick">Team inquiries</p><h2 id="inq-t" style="margin:2px 0 10px">New inquiry</h2>
+  <form id="inq-f" class="lvf"><label>The client wants to<select id="inq-deal"><option value="sale">Buy</option><option value="rent">Rent</option></select></label>
+    <label>Bedrooms<select id="inq-beds"><option value="">Any</option>${INQ_BEDS.map(b=>`<option>${b}</option>`).join("")}</select></label>
+    <fieldset class="inq-bl"><legend>Buildings (leave empty for any)</legend>${[1,2,3,4,5].map(b=>`<label class="tog"><input type="checkbox" value="${b}"> ${esc(BLD[b])}</label>`).join("")}</fieldset>
+    <label>Budget in AED${" "}<small>(optional)</small><input id="inq-budget" inputmode="numeric" placeholder="e.g. 2,500,000"></label>
+    <label>What else matters<textarea id="inq-note" rows="3" maxlength="600" placeholder="e.g. Cash buyer, canal view, high floor, move in January"></textarea></label>
+    <button class="btn primary" type="submit">${ic("share")}Post to the team</button></form>`);
+  el.querySelector("#inq-f").addEventListener("submit",async ev=>{ev.preventDefault();const b=ev.target.querySelector("button[type=submit]");b.disabled=true;
+    try{await api("team/inquiries",{deal:$("#inq-deal").value,beds:$("#inq-beds").value,buildings:[...el.querySelectorAll(".inq-bl input:checked")].map(x=>x.value).join(","),budget:$("#inq-budget").value,note:$("#inq-note").value});
+      el.hidden=true;await loadInq();window.__inqOpen=true;renderDash();toast("Posted. The team can see it now")}catch(x){toast(x.message);b.disabled=false}})}
+// A home's fit for the inquiry: same deal, bedrooms, building, and within the budget (10% over still shows).
+function inqScore(o,i){let s=0;const p=i.deal==="rent"?+o.rent:+o.price,bd=inqBeds(i.beds);
+  if(o.deal===i.deal||o.deal==="both")s+=4;else return -1;if(bd!=null&&(bd===4?+o.beds>=4:+o.beds===bd))s+=3;if(i.buildings&&String(i.buildings).split(",").includes(String(o.b)))s+=2;if(i.budget&&p&&p<=i.budget*1.1)s+=2;return s}
+function inqOfferForm(id){const i=INQ.find(x=>x.id===id);if(!i)return;const k=myKey(),a=AGENTS[i.agent]||{},first=String(i.name||a.name||"").split(" ")[0];
+  const mine=all().filter(o=>(o.agent===k||(o.mine&&o.own!==false))&&!isDone(o)).map(o=>[o,inqScore(o,i)]).filter(x=>x[1]>=0).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+  const price=o=>(o.deal==="rent"?aed(o.rent)+" a year":aed(o.price));
+  const el=inqSheet(`<p class="kick">Send an option to ${esc(first)}</p><h2 id="inq-t" style="margin:2px 0 6px">${esc(inqWhat(i))}</h2>${i.note?`<p class="lede">${esc(i.note)}</p>`:""}
+    ${mine.length?`<form id="inq-of" class="lvf"><label>Your home<select id="inq-o">${mine.map(o=>`<option value="${esc(o.id)}">${esc(unitName(o,false)+" · "+price(o))}</option>`).join("")}</select></label>
+    <label>Note for ${esc(first)} <small>(optional)</small><textarea id="inq-on" rows="2" maxlength="400" placeholder="e.g. Owner is flexible on the price"></textarea></label>
+    <button class="btn primary" type="submit">${ic("share")}Send to ${esc(first)}</button></form><div id="inq-done"></div>`:`<div class="empty">You have no ${i.deal==="rent"?"rentals":"homes for sale"} listed yet. You can still WhatsApp ${esc(first)}.</div>${a.phone?`<a class="btn" href="${esc(waTo(a.phone,"Hi "+first+", about your inquiry ("+inqWhat(i)+"): "))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp ${esc(first)}</a>`:""}`}`);
+  const f=el.querySelector("#inq-of");if(!f)return;f.addEventListener("submit",async ev=>{ev.preventDefault();const b=f.querySelector("button[type=submit]");b.disabled=true;
+    const o=all().find(x=>x.id===$("#inq-o").value);if(!o){b.disabled=false;return}const note=$("#inq-on").value.trim(),home=unitName(o,false)+" · "+price(o);
+    try{await api("team/inquiries/reply",{id,offerId:o.listingId||o.id,home,note});
+      const msg=`Hi ${first}, for your inquiry (${inqWhat(i)}) I have this one: ${home}${note?"\n"+note:""}\n\n${homeLink(o)}`;
+      f.hidden=true;$("#inq-done").innerHTML=`<p class="lede">${ic("check")} Sent. ${esc(first)} sees it in Team inquiries${a.phone?" and you can also tell them on WhatsApp":""}.</p>${a.phone?`<a class="btn primary" href="${esc(waTo(a.phone,msg))}" target="_blank" rel="noopener">${ic("chat")}WhatsApp ${esc(first)}</a>`:""}`;
+      await loadInq();renderDash()}catch(x){toast(x.message);b.disabled=false}})}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-inq-new],[data-inq-offer],[data-inq-close],[data-inq-reopen],[data-inq-del],[data-inq-open]");if(!t)return;
+  if(t.matches("[data-inq-new]"))return inqNewForm();if(t.matches("[data-inq-offer]"))return inqOfferForm(+t.dataset.inqOffer);
+  if(t.matches("[data-inq-open]")){const el=$("#inqsheet");if(el)el.hidden=true;const id=t.dataset.inqOpen;state.sel=id;store.set("orla.sel",id);show("offers");try{renderList();renderDetail()}catch(x){}return}
+  try{if(t.dataset.inqDel){if(!confirm("Delete this inquiry?"))return;await api("team/inquiries/close",{id:+t.dataset.inqDel,delete:true})}
+    else await api("team/inquiries/close",{id:+(t.dataset.inqClose||t.dataset.inqReopen),open:!!t.dataset.inqReopen});
+    await loadInq();renderDash();if(t.dataset.inqClose)toast("Closed. Well done!")}catch(x){toast(x.message)}});
+setInterval(()=>{if(SRV&&uid&&isTeam()&&document.visibilityState==="visible"&&!$("#view-dash").hidden)loadInq().then(()=>{if(!document.querySelector("#inqsheet:not([hidden])")&&!document.activeElement?.closest?.("#dash form"))renderDash()})},120000);
 // How complete each unit is registered: what's missing.
 function unitGaps(o,isListing){const g=[],has=v=>v!=null&&v!==""&&v!=="On request"&&v!=="—";
   if(!has(o.unit))g.push("unit no.");if(!has(o.owner))g.push("owner");if(!has(o.ownerPhone))g.push("owner phone");
@@ -5607,7 +5688,7 @@ document.addEventListener("change",async e=>{const s=e.target.closest("[data-um-
 
 // Links inside the app: /app/#units (your unit numbers to fill), #approvals, #reminders, #requests.
 function goHash(h){h=String(h||"").replace(/^.*#/,"#");if(!h||h==="#")return;
-  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#photos":isAdmin?["team","#phb"]:["mine","#mu-photos"],"#missing":isAdmin||isCEO()?["team","#tmiss"]:["mine","#mu-todo"],"#approvals":[isAdmin||isCEO()?"appr":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"]}[h];if(!T)return;
+  const T={"#units":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#fill":isAdmin?["team","#umiss"]:["mine","#mu-todo"],"#photos":isAdmin?["team","#phb"]:["mine","#mu-photos"],"#missing":isAdmin||isCEO()?["team","#tmiss"]:["mine","#mu-todo"],"#approvals":[isAdmin||isCEO()?"appr":"mine","#approvals"],"#reminders":["dash","#reminders"],"#wins":["dash","#wins"],"#requests":["dash","#requests"],"#inquiries":["dash","#inquiries"]}[h];if(!T)return;
   if(h==="#units"&&!isAdmin&&!UMY.length){loadMyMissing().then(()=>{renderDash();setTimeout(()=>{const el=$("#umy");if(el){window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash")}},300)});}
   show(T[0]);const go=n=>{const el=$(T[1]);if(el){const fd=el.closest("details.tfold");if(fd&&!fd.open)fd.open=true;if(el.tagName==="DETAILS")el.open=true;window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-80));el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1800)}else if(n<8)setTimeout(()=>go(n+1),400)};setTimeout(()=>go(0),350)}
 addEventListener("hashchange",()=>{if(uid)goHash(location.hash)});
@@ -6191,7 +6272,7 @@ function newuCard(x){const nm=firstName(x.by.name||"")||"A teammate",typ=typeOf(
     <div class="actions">${o?`<button class="btn sm primary" data-nu-open="${esc(o.id)}">Open</button>`:""}${!x.mine&&a.phone?`<a class="btn sm" href="${esc(waTo(a.phone,`Hi ${nm}, I saw your new ${typ.toLowerCase()} in ${BLD[x.b]||"the Peninsula"} on the website. I may have a client for it.`))}" target="_blank" rel="noopener">${ic("chat")}Message ${esc(nm)}</a>`:""}</div></div></div>`}
 function newuStrip(){const l=NEWU.filter(x=>!x.mine).slice(0,6);if(!l.length)return"";
   return `<div class="panel nustrip"><h3>${ic("spark")}New on the team this week</h3><div class="nulist">${l.map(newuCard).join("")}</div></div>`}
-const teamLinkVisit=/^#(units|fill|photos|missing|approvals|reminders|requests)$/.test(location.hash);
+const teamLinkVisit=/^#(units|fill|photos|missing|approvals|reminders|requests|inquiries)$/.test(location.hash);
 function newuModal(){if(!isTeam()||!NEWU.length||teamLinkVisit){NEWU_PENDING=false;return}{const wz=$("#wiz"),so=$("#so"),bk=$("#book"),la=$("#leadal");if([wz,so,bk,la].some(x=>x&&!x.hidden)){setTimeout(newuModal,1200);return}}const k="orla.newSeen."+(uid||""),seen=Date.parse(store.get(k,""))||Date.now()-3*864e5;
   const fresh=NEWU.filter(x=>!x.mine&&Date.parse(x.at)>seen);NEWU_PENDING=false;if(!fresh.length)return;
   let el=$("#newu");if(!el){document.body.insertAdjacentHTML("beforeend",'<div id="newu" role="dialog" aria-modal="true" aria-label="New on the team"><div class="pccard"></div></div>');el=$("#newu");
