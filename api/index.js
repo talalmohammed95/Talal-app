@@ -8,7 +8,7 @@ import { mailEnabled, sendMail, trySendMail } from "../lib/mail.js";
 import { SETTINGS } from "../lib/seed.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { assist, assistOffline, aiEnabled, clientReport } from "../lib/assistant.js";
-import { importContacts, contactStats, searchContacts, claimWarning, phoneKey, cleanPhone } from "../lib/contacts.js";
+import { importContacts, contactStats, searchContacts, claimWarning, phoneKey, cleanPhone, unitKey } from "../lib/contacts.js";
 import { importDeals, dealStats, marketReport } from "../lib/deals.js";
 import { readBrochure, guideRows } from "../lib/guide.js";
 import { vapidKeys, subscribe, unsubscribe, notifyLead, pushTo } from "../lib/notify.js";
@@ -333,6 +333,23 @@ async function notifyAdminsReview(l, data, appUrlStr) {
   try { await pushTo(rows.map(x => x.id), { title: `Price approval: ${r.by}`, body: `${B}${data.unit ? " · unit " + data.unit : ""} · ${r.pct}% above market\n${PRICE_CATS[r.cat]}: ${r.reason.slice(0, 140)}`, url: "/app/#approvals", tag: "pr-" + l }); } catch (e) { console.error("review push", e); }
 }
 
+// The same unit (building + unit number) already listed by another agent: their listing or a built-in offer.
+const BNAME = ["", "Peninsula One", "Peninsula Two", "Peninsula Three", "Peninsula Four", "Peninsula Five"];
+const dupKey = d => (parseInt(d.b, 10) || "") + ":" + unitKey(d.unit);
+async function findDuplicate(user, data) {
+  const uk = unitKey(data.unit), b = parseInt(data.b, 10) || null;
+  if (!uk) return null;
+  const same = r => unitKey(r.unit) === uk && (!b || !(parseInt(r.b, 10) || null) || parseInt(r.b, 10) === b);
+  const { rows: L } = await q(`select l.id, l.created_at as at, l.data->>'unit' as unit, l.data->>'b' as b, l.data->>'deal' as deal, u.name from listings l join users u on u.id = l.user_id
+    where l.user_id <> $1 and coalesce(l.data->>'unit', '') <> '' and coalesce(l.data#>>'{dupReview,status}', '') <> 'rejected'`, [user.id]);
+  const { rows: O } = await q(`select id, updated_at as at, data->>'unit' as unit, data->>'b' as b, data->>'deal' as deal, data->>'agent' as agent from offers
+    where coalesce(data->>'fromListing', '') = '' and coalesce(data->>'unit', '') <> '' and coalesce(data->>'agent', '') <> '' and data->>'agent' <> $1`, [user.agent_key || ""]);
+  const { rows: U } = await q("select name, agent_key from users where coalesce(agent_key, '') <> ''");
+  const names = Object.fromEntries(U.map(u => [u.agent_key, u.name]));
+  const hit = L.filter(same).concat(O.filter(same).map(r => ({ ...r, name: names[r.agent] || r.agent }))).sort((x, y) => new Date(x.at) - new Date(y.at))[0];
+  return hit ? { id: String(hit.id), name: String(hit.name || "another agent").split(" ")[0], since: new Date(hit.at).toISOString(), deal: hit.deal || "" } : null;
+}
+
 // A 3D model or 360° tour link: only the viewers the app opens inside a page (Sketchfab, Matterport, Kuula, YouTube).
 function cleanTour(u) {
   try { const x = new URL(String(u || "").trim()); return x.protocol === "https:" && /^(www\.)?(sketchfab\.com|my\.matterport\.com|kuula\.co|youtube\.com|m\.youtube\.com|youtu\.be)$/.test(x.hostname) ? x.href.slice(0, 300) : undefined; } catch (e) { return undefined; }
@@ -340,6 +357,8 @@ function cleanTour(u) {
 async function shareListing(listingId, email) {
   const { rows: [l] } = await q("select l.data, u.agent_key from listings l join users u on u.id = l.user_id where l.id = $1", [listingId]);
   if (!l || !l.data.sharedOffer) return;
+  // A duplicate unit waiting for the admin (or turned down) stays off the website and the team offers.
+  if (l.data.dupReview && l.data.dupReview.status !== "approved") { await q("delete from offers where id = $1 and data->>'fromListing' = $2", [l.data.sharedOffer, listingId]); return; }
   const d = l.data, beds = Math.max(0, Math.min(4, parseInt(d.beds, 10) || 0)), price = Number(d.price) || null;
   const LAYOUTS = { simplex: "simplex", duplex: "duplex", loft: "duplex loft", semipenthouse: "semi-penthouse" }, layout = LAYOUTS[d.layout] ? d.layout : undefined;
   const offer = {
@@ -549,8 +568,25 @@ const routes = {
         let rid = (id.replace(/-rent\d*$/, "") + "-rent").slice(0, 64), n = 2;
         while ((await q("select 1 from listings where id = $1", [rid])).rows.length) rid = (id.slice(0, 58) + "-rent" + n++).slice(0, 64);
         rentCopy = { id: rid, data: { ...data, deal: "rent", price: rent } };
-        for (const k of ["sharedOffer", "priceReview", "online", "onlineAt", "ownerUserId", "remindAt", "remindNote"]) delete rentCopy.data[k];
+        for (const k of ["sharedOffer", "priceReview", "dupReview", "online", "onlineAt", "ownerUserId", "remindAt", "remindNote"]) delete rentCopy.data[k];
         if (data.sharedOffer) rentCopy.share = { to: data.shareTo === "all" ? "all" : "team", note: data.shareNote || "" };
+      }
+    }
+    // Duplicate unit: already listed by another agent. The agent sees who has it and can ask the admin to approve it.
+    // Only the server sets dupReview; a changed unit or building is checked again.
+    const prevDup = prev && prev.data.dupReview;
+    delete data.dupReview;
+    let newDup = null;
+    if (prevDup && prevDup.key === dupKey(data)) data.dupReview = prevDup;
+    else if (!seesAll(c.user)) {
+      const dup = await findDuplicate(c.user, data);
+      if (dup) {
+        const when = new Date(dup.since).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+        const B = BNAME[+data.b] || "Peninsula";
+        if (!c.body.dupRequest || typeof c.body.dupRequest !== "object")
+          fail(409, `Unit ${str(data.unit, 30)} in ${B} is already listed by ${dup.name} (since ${when}).`, "duplicate");
+        data.dupReview = { status: "pending", key: dupKey(data), at: new Date().toISOString(), by: str(c.user.name || c.user.email, 100), reason: str(c.body.dupRequest.reason, 500), with: dup };
+        newDup = data.dupReview;
       }
     }
     // A unit is always listed under the agent who saves it; only the admin (or the CEO) can list it under someone else.
@@ -575,6 +611,10 @@ const routes = {
     } else await q("update listings set data = $2, updated_at = now() where id = $1", [id, data]);
     if (data.sharedOffer) await shareListing(id, c.user.email);
     if (newlyPending) await notifyAdminsReview(id, data, appUrl(c.req));
+    if (newDup) {
+      const { rows } = await q("select id from users where status = 'active' and role in ('admin','ceo')");
+      try { await pushTo(rows.map(x => x.id), { title: `Duplicate listing: ${newDup.by}`, body: `${BNAME[+data.b] || "Peninsula"} · unit ${str(data.unit, 30)} is already with ${newDup.with.name}${newDup.reason ? "\n" + newDup.reason.slice(0, 140) : ""}`, url: "/app/#approvals", tag: "dup-" + id }); } catch (e) { console.error("dup push", e); }
+    }
     if (data.unit) { try { await autoFill(); } catch (e) { console.error("auto-fill", e.message); } }
     // Congratulations: a new unit, or a unit that just went online on every platform.
     const nPh = d => Array.isArray(d && d.photos) ? d.photos.length : 0;
@@ -585,14 +625,14 @@ const routes = {
     if (rentCopy) {
       // Saved as the same person, so the rent listing belongs to the same agent (the admin's copy stays under the listing's owner).
       const owner = prev ? prev.user_id : c.user.id;
-      if (owner === c.user.id) await routes["PUT data/listings"]({ ...c, body: { id: rentCopy.id, data: rentCopy.data } });
+      if (owner === c.user.id) await routes["PUT data/listings"]({ ...c, body: { id: rentCopy.id, data: rentCopy.data, dupRequest: c.body.dupRequest } });
       else {
         await q("insert into listings (id, user_id, data) values ($1, $2, $3)", [rentCopy.id, owner, rentCopy.data]);
       }
       if (rentCopy.share) await routes["POST data/listings/share"]({ ...c, body: { id: rentCopy.id, to: rentCopy.share.to, note: rentCopy.share.note } });
       split = rentCopy.id;
     }
-    return { ok: true, split, warning: await claimWarning(c.user, data), review: data.priceReview ? data.priceReview.status : null };
+    return { ok: true, split, warning: await claimWarning(c.user, data), review: data.priceReview ? data.priceReview.status : null, dup: data.dupReview ? data.dupReview.status : null };
   },
 
   // An agent shares their own unit as an offer: with the floor, never the unit number or the owner.
@@ -624,6 +664,22 @@ const routes = {
     try { if (!ok) await priceDropPlan([l.user_id], c.user, data, id); } catch (e) { console.error("plan", e); }
     try { await pushTo([l.user_id], { title: ok ? "Price approved ✓" : "Price not approved", body: `${B}${data.unit ? " · unit " + data.unit : ""}${note ? "\n" + note : ok ? "\nIt can go online now." : "\nLower the price to within 7% of the market, or add more reasons."}`, url: "/app/#approvals", tag: "prd-" + id }); } catch (e) {}
     return { ok: true, status: data.priceReview.status };
+  },
+
+  // The admin (or the CEO) approves or turns down a unit that another agent already has. The agent is told either way.
+  "POST team/dup-review": async c => {
+    requireStaff(c);
+    if (!seesAll(c.user)) fail(403, "Only the admin approves duplicate listings.", "not_allowed");
+    const id = str(c.body.id, 64), ok = c.body.decision === "approve", note = str(c.body.note, 500);
+    const { rows: [l] } = await q("select user_id, data from listings where id = $1", [id]);
+    if (!l || !l.data.dupReview) fail(404, "Nothing to review for this listing.");
+    const data = { ...l.data, dupReview: { ...l.data.dupReview, status: ok ? "approved" : "rejected", decidedAt: new Date().toISOString(), decidedBy: str(c.user.name || c.user.email, 100), note } };
+    await q("update listings set data = $2, updated_at = now() where id = $1", [id, data]);
+    if (data.sharedOffer) await shareListing(id, c.user.email);
+    const B = BNAME[+data.b] || "Peninsula";
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `${ok ? "Approved" : "Turned down"} duplicate listing ${id} (${B} unit ${str(data.unit, 30)}, already with ${data.dupReview.with && data.dupReview.with.name})`]);
+    try { await pushTo([l.user_id], { title: ok ? "Duplicate approved ✓" : "Duplicate not approved", body: `${B}${data.unit ? " · unit " + data.unit : ""}${note ? "\n" + note : ok ? "\nYou can share it now." : "\nIt stays with " + (data.dupReview.with && data.dupReview.with.name) + "."}`, url: "/app/#approvals", tag: "dupd-" + id }); } catch (e) {}
+    return { ok: true, status: data.dupReview.status };
   },
 
   "POST data/listings/share": async c => {

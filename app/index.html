@@ -2143,7 +2143,7 @@ function fillUnit(o){if(!isTeam()||!o||!o.unit)return o;const g=guideOf(o.b,o.to
   if(!known(x.floor)||/^(low|mid|high)/i.test(x.floor))x.floor=ordN(g.floor);
   if(!known(x.view)&&g.view)x.view=g.view;if(!x.size&&g.size)x.size=g.size;if(!x.balcony&&g.balcony)x.balcony=g.balcony;
   if(g.img&&(g.src||(g.doc&&g.page)))x.gplan={doc:g.doc,page:g.page,src:g.src,c:g.type||"",mark:g.mark||null};if(g.type)x.gtype=g.type;return x}
-function mineToOffer(m){return{notes:m.notes||undefined,video:m.video||undefined,priceReview:m.priceReview||undefined,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:undefined,tour:m.tour||undefined,plan:m.plan||undefined,id:m.id,b:+m.b,tower:m.tower||"",layout:m.layout||"",beds:+m.beds,deal:m.deal,title:(m.unit?"Unit "+m.unit+" · ":"")+typeOf(m),price:m.deal!=="rent"?+m.price:undefined,rent:m.deal==="rent"?+m.price:m.deal==="both"?+m.rent||undefined:undefined,
+function mineToOffer(m){return{notes:m.notes||undefined,video:m.video||undefined,priceReview:m.priceReview||undefined,dupReview:m.dupReview||undefined,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:undefined,tour:m.tour||undefined,plan:m.plan||undefined,id:m.id,b:+m.b,tower:m.tower||"",layout:m.layout||"",beds:+m.beds,deal:m.deal,title:(m.unit?"Unit "+m.unit+" · ":"")+typeOf(m),price:m.deal!=="rent"?+m.price:undefined,rent:m.deal==="rent"?+m.price:m.deal==="both"?+m.rent||undefined:undefined,
   size:m.size?+m.size:null,floor:m.floor||"",view:m.view||"",furn:m.furn,status:m.status,agent:m.agent,hl:m.notes||"",pubHl:String(m.adText||"").split(/\n\s*\n/)[0].slice(0,300),mine:true,future:!!m.future,unit:m.unit||null,owner:m.owner,ownerPhone:m.phone,date:m.date,by:m._by||null,own:m._own!==false,shared:m.sharedOffer||null,shareTo:m.shareTo,shareNote:m.shareNote,src:SRV?(m._by?"Added by "+(m._by.name||m._by.email):"Added by you"):"Added on this device"}}
 // A unit an agent has shared shows once, as its shared offer.
 // all() is called dozens of times in one redraw: it's worked out once and reused until the redraw ends (the next task).
@@ -2151,7 +2151,7 @@ let ALLC=null;const all=()=>{if(ALLC)return ALLC;ALLC=allFresh();queueMicrotask(
 const allFresh=()=>{const live=new Set(OFFERS.map(o=>o.id));
   // A shared listing shows once, as its offer; for whoever can see the listing (its agent, the admin) the offer keeps the unit number, owner and plan.
   const sh={};mine.concat(teamListings).forEach(m=>{if(m.sharedOffer)sh[m.sharedOffer]=m});
-  const offers=OFFERS.map(o=>{const m=sh[o.id];return m?Object.assign({},o,{unit:m.unit||o.unit,owner:m.owner||o.owner,ownerPhone:m.phone||o.ownerPhone,plan:o.plan||m.plan,tour:o.tour||m.tour,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:o.photos,tower:o.tower||m.tower,listingId:m.id,priceReview:m.priceReview}):o});
+  const offers=OFFERS.map(o=>{const m=sh[o.id];return m?Object.assign({},o,{unit:m.unit||o.unit,owner:m.owner||o.owner,ownerPhone:m.phone||o.ownerPhone,plan:o.plan||m.plan,tour:o.tour||m.tour,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:o.photos,tower:o.tower||m.tower,listingId:m.id,priceReview:m.priceReview,dupReview:m.dupReview}):o});
   return offers.concat(mine.concat(teamListings).filter(m=>!(m.sharedOffer&&live.has(m.sharedOffer))).map(mineToOffer)).map(fillUnit).map(enrich)};
 function refGet(){let k=ssGet("orla.ref");if(!k){try{const r=JSON.parse(localStorage.getItem("orla.ref")||"null");if(r&&r.k&&Date.now()-r.at<30*864e5)k=r.k}catch(e){}}return k||""}
 function refSet(k){if(!/^[a-z0-9_-]{2,30}$/i.test(k||""))return;try{sessionStorage.setItem("orla.ref",k)}catch(e){}try{localStorage.setItem("orla.ref",JSON.stringify({k,at:Date.now()}))}catch(e){}}
@@ -2170,6 +2170,7 @@ function priceLine(o){
   if(o.deal==="both")return rentFirst(o)?{big:fromW(o)+aed(o.rent),sub:"per year · or buy "+aed(o.price)}:{big:fromW(o)+aed(o.price),sub:"or rent "+aed(o.rent)+" / yr"};
   return{big:fromW(o)+aed(o.price),sub:o.size?"AED "+fmt(o.price/o.size)+" / sq ft":"for sale"};
 }
+const DUP_PILL={pending:["pending","Duplicate: waiting for approval"],rejected:["st done","Duplicate not approved"]};
 const PR_PILL={pending:["pending","Waiting for price approval"],rejected:["st done","Price not approved"],approved:["ok","Price approved"]};
 function pills(o){
   let h="";
@@ -2182,6 +2183,7 @@ function pills(o){
   if(o.x&&o.x.reduced)h+='<span class="pill reduced">Price reduced</span>';
   if(o.x&&o.x.value==='below')h+='<span class="pill below">Below market</span>';
   if(o.check)h+='<span class="pill check">Check price</span>';
+  if(isTeam()&&o.dupReview&&DUP_PILL[o.dupReview.status])h+=`<span class="pill ${DUP_PILL[o.dupReview.status][0]}">${DUP_PILL[o.dupReview.status][1]}</span>`;
   if(isTeam()&&o.priceReview&&PR_PILL[o.priceReview.status])h+=`<span class="pill ${PR_PILL[o.priceReview.status][0]}">${PR_PILL[o.priceReview.status][1]}</span>`;
   if(isTeam()&&!o.priceReview&&o.x&&o.x.ref!=null&&o.x.ref>PRICE_WARN&&!isDone(o))h+=`<span class="pill ${o.x.ref>PRICE_MAX?"overprice":"highprice"}">${o.x.ref>PRICE_MAX?"Over 10% limit":"7%+ above market"}</span>`;
   return h;
@@ -2207,6 +2209,7 @@ const pubTitle=o=>{const t=String(o.title||"").replace(/\bunit\s*[#no.]*\s*[A-Z]
 const floorTxt=o=>{if(!isTeam())return o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]||"":"";if(!known(o.floor))return"";const f=String(o.floor);return /floor|podium/i.test(f)?f:f+" floor"};
 const shortView=v=>{v=String(v||"").replace(/\s*view$/i,"");return v.length>34?v.slice(0,32).replace(/[ ,&]+\w*$/,"")+"…":v};
 function ocTags(o){const t=[],x=o.x||{};
+  if(isTeam()&&o.dupReview&&DUP_PILL[o.dupReview.status])t.push(DUP_PILL[o.dupReview.status]);
   if(isTeam()&&o.priceReview&&PR_PILL[o.priceReview.status])t.push([PR_PILL[o.priceReview.status][0],PR_PILL[o.priceReview.status][1]]);
   else if(isTeam()&&x.ref!=null&&x.ref>PRICE_WARN&&!isDone(o))t.push([x.ref>PRICE_MAX?"overprice":"highprice",x.ref>PRICE_MAX?"Over 10% above market":"7%+ above market"]);
   if(o.avail&&o.avail!=="Available")t.push(["st"+(isDone(o)?" done":""),o.avail]);
@@ -2700,7 +2703,7 @@ $("#mine-form").addEventListener("submit",async e=>{e.preventDefault();
      else{const a=await priceApproval(mineToOffer(m),chk);if(!a)return;m.priceReview={needed:true,cat:a.cat,reason:a.reason,pct:Math.round(chk.ref*1000)/10,market:Math.round(chk.market||0)}}}
    else m.priceReview=undefined}
   const wasOnline=(()=>{const pv=mine.concat(teamListings).find(x=>x.id===m.id);return !!(pv&&isOnline(pv,goalOf()))})(),nowOnline=!!isOnline(m,goalOf());
-  if(SRV){const prev=mine.concat(teamListings).find(x=>x.id===m.id)||{};const{id,...data}=Object.assign({},prev,m);delete data._by;delete data._own;let r;try{r=await api("data/listings",{id,data},"PUT")}catch(x){toast(x.message);return}await loadListings();if(r&&r.warning){resetMineForm();renderAll();setTimeout(()=>toast(r.warning),50);return}}
+  if(SRV){const prev=mine.concat(teamListings).find(x=>x.id===m.id)||{};const{id,...data}=Object.assign({},prev,m);delete data._by;delete data._own;let r;try{r=await api("data/listings",{id,data},"PUT")}catch(x){if(x.code==="duplicate"){dupSheet(x.message,id,data);return}toast(x.message);return}await loadListings();if(r&&r.warning){resetMineForm();renderAll();setTimeout(()=>toast(r.warning),50);return}}
   else{const i=mine.findIndex(x=>x.id===m.id);if(i>=0)mine[i]=m;else mine.push(m);persist()}
   const was=!!g("#m-id");resetMineForm();muClose();MU_FOCUS=m.id;renderAll();setTimeout(()=>{const t=document.querySelector(`[data-mu="${CSS.escape(m.id)}"]`)||$("#mu-todo");if(t&&$("#view-mine").offsetParent){t.scrollIntoView({block:"center"});t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),2500)}},400);const splitMsg=m.deal==="both"&&m.rent?"Saved as 2 listings: one for sale and one for rent":"";toast(m.priceReview&&!isAdmin&&!(m.priceReview.status==="approved")?"Sent to Talal for price approval. It goes online once he approves.":splitMsg||(was?"Listing updated":"Listing saved"));if(SRV&&m.phone)setTimeout(()=>ownerInvitePrompt(m.id),300);
   if(nowOnline&&!wasOnline)motivate("online");else if(!was)motivate("saved");
@@ -5009,10 +5012,11 @@ async function mrPdf(id){toast("Preparing the market report…");const R=await a
   pdf.setFontSize(8);pdf.setTextColor(140);pdf.text(pdf.splitTextToSize("Sources: DXB Interact (DLD registered deals) imported by Orla Properties; listed prices from the Orla offers database. Figures are a guide for the negotiation, not a valuation.",W-2*M),M,812);
   await shareFile(pdf.output("blob"),`Market-report-${bld.replace(/\s+/g,"-")}-${typ.replace(/\s+/g,"-")}.pdf`,"Market report")}
 /* ---------------- Approvals: their own tab for the admin and the CEO ---------------- */
-function apprPending(){if(!(isAdmin||isCEO()))return[];const P=mine.concat(teamListings).filter(m=>m.priceReview&&m.priceReview.status==="pending").map(m=>({id:m.id,at:m.priceReview.at}));
+function apprPending(){if(!(isAdmin||isCEO()))return[];const P=mine.concat(teamListings).filter(m=>m.priceReview&&m.priceReview.status==="pending").map(m=>({id:m.id,at:m.priceReview.at}))
+    .concat(mine.concat(teamListings).filter(m=>m.dupReview&&m.dupReview.status==="pending").map(m=>({id:"dup:"+m.id,at:m.dupReview.at})));
   const O=OFFERS.filter(o=>!o.fromListing&&o.priceReview&&o.priceReview.status==="pending").map(o=>({id:o.id,at:o.priceReview.at}));return P.concat(O)}
 function apprBadge(){const n=apprPending().length;document.querySelectorAll("[data-appr-n]").forEach(b=>{b.hidden=!n;b.textContent=n})}
-function apprBanner(){const n=apprPending().length;if(!n)return"";return `<button class="panel apprban" type="button" data-goto-appr>${ic("shield")}<div><b>${n} price approval${n>1?"s":""} waiting for you</b><span>Open Approvals to review the photos, the market check and decide.</span></div>${ic("arrowr")}</button>`}
+function apprBanner(){const n=apprPending().length;if(!n)return"";return `<button class="panel apprban" type="button" data-goto-appr>${ic("shield")}<div><b>${n} approval${n>1?"s":""} waiting for you</b><span>Open Approvals to review the photos, the market check and decide.</span></div>${ic("arrowr")}</button>`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-goto-appr]"))show("appr")});
 function renderAppr(){const el=$("#apprv");if(!el)return;apprBadge();
   const done=mine.concat(teamListings).filter(m=>m.priceReview&&m.priceReview.status!=="pending"&&m.priceReview.decidedAt).map(m=>({o:enrich(mineToOffer(m)),r:m.priceReview,by:(m._by&&m._by.name)||""}))
@@ -5020,10 +5024,28 @@ function renderAppr(){const el=$("#apprv");if(!el)return;apprBadge();
     .filter(x=>Date.now()-Date.parse(x.r.decidedAt)<45*864e5).sort((a,b)=>String(b.r.decidedAt).localeCompare(String(a.r.decidedAt))).slice(0,20);
   const list=approvalsHTML();
   el.innerHTML=`<p class="lede apprhead">Open each one to see the photos, the floor plan and the market check, then approve or not.</p>
-    ${list||`<div class="panel apprnone">${ic("check")}<b>Nothing waiting.</b><span>New price approvals appear here, with a notification on your phone.</span></div>`}
+    ${list||`<div class="panel apprnone">${ic("check")}<b>Nothing waiting.</b><span>New price and duplicate-listing approvals appear here, with a notification on your phone.</span></div>`}
     ${done.length?`<div class="panel"><h3>Decided in the last 45 days · ${done.length}</h3><div class="stack">${done.map(x=>`<div class="aprd"><b>${unitNameHTML(x.o)}</b><span><span class="pill ${PR_PILL[x.r.status][0]}">${PR_PILL[x.r.status][1]}</span> ${esc(aed(x.o.deal==="rent"?x.o.rent:x.o.price))}${x.r.pct!=null?" · +"+x.r.pct+"%":""} · ${esc(firstName(x.by))} · ${esc(dShort(String(x.r.decidedAt).slice(0,10)))}${x.r.note?" · “"+esc(x.r.note)+"”":""}</span></div>`).join("")}</div></div>`:""}`}
 // The admin's and the CEO's list of prices waiting for a decision.
-function approvalsHTML(){if(!(isAdmin||isCEO()))return"";const P=mine.concat(teamListings).filter(m=>m.priceReview&&m.priceReview.status==="pending").sort((a,b)=>String(a.priceReview.at).localeCompare(String(b.priceReview.at)));
+function approvalsHTML(){return dupApprovalsHTML()+priceApprovalsHTML()}
+// Units an agent listed that another agent already has: the admin (or the CEO) approves or not.
+function dupApprovalsHTML(){if(!(isAdmin||isCEO()))return"";const D=mine.concat(teamListings).filter(m=>m.dupReview&&m.dupReview.status==="pending").sort((a,b)=>String(a.dupReview.at).localeCompare(String(b.dupReview.at)));if(!D.length)return"";
+  return `<div class="panel apprp" id="dupappr"><h3>${ic("users")}Duplicate listings <span class="pill check">${D.length}</span></h3><p class="lede">The same unit is already listed by another agent. It stays off the website until you approve.</p>
+  ${D.map(m=>{const o=enrich(mineToOffer(m)),r=m.dupReview,w=r.with||{};return `<div class="aprow"><button class="aprh" data-review-open="${esc(m.id)}"><img src="${esc(imgSrc(photosOf(o)[0].k,true))}" alt=""><div><b>${unitNameHTML(Object.assign({},o,{unit:m.unit}))} · ${esc((m._by&&firstName(m._by.name))||firstName(r.by||"")||"You")}</b>
+    <span>${o.deal==="rent"?"For rent":"For sale"} · ${aed(o.deal==="rent"?o.rent:o.price)}</span></div></button>
+    <p><b>Already listed by ${esc(w.name||"another agent")}</b>${w.since?" since "+esc(dShort(String(w.since).slice(0,10))):""}${w.deal?" ("+(w.deal==="rent"?"for rent":"for sale")+")":""}.</p>
+    ${r.reason?`<p><b>Why:</b> ${esc(r.reason)}</p>`:`<p class="src">No reason given.</p>`}
+    <div class="pract"><input data-dupnote="${esc(m.id)}" maxlength="500" placeholder="Note to the agent (optional)"><div class="actions"><button class="btn primary" data-dupd="approve" data-id="${esc(m.id)}">${ic("check")}Approve</button><button class="btn" data-dupd="reject" data-id="${esc(m.id)}">${ic("x")}Not approved</button></div></div></div>`}).join("")}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-dupd]");if(!b)return;const id=b.dataset.id,n=document.querySelector(`[data-dupnote="${CSS.escape(id)}"]`);b.disabled=true;
+  try{await api("team/dup-review",{id,decision:b.dataset.dupd,note:n?n.value.trim():""});await loadListings();await loadAll();renderAll();toast(b.dataset.dupd==="approve"?"Approved: the agent can share it now":"Sent back to the agent");if($("#view-appr")&&!$("#view-appr").hidden)renderAppr()}catch(x){toast(x.message);b.disabled=false}});
+// The agent tried to save a unit another agent already has: say who has it, and let them ask Talal to approve.
+function dupSheet(msg,id,data){const el=inqSheet(`<p class="kick">Duplicate unit</p><h2 id="inq-t" style="margin:2px 0 10px">Already listed</h2><p class="lede">${esc(msg)}</p>
+  <p class="lede">You can ask Talal to approve your listing too. Until then it stays off the website.</p>
+  <label class="lvf" style="display:block;margin:10px 0"><small>Why should you list it too? (for example: the owner gave me the mandate)</small><textarea id="dup-why" rows="3" maxlength="500"></textarea></label>
+  <div class="actions"><button class="btn primary" id="dup-send">${ic("check")}Send to Talal for approval</button><button class="btn" data-inq-x>Cancel</button></div>`);
+  el.querySelector("#dup-send").onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;
+    try{await api("data/listings",{id,data,dupRequest:{reason:$("#dup-why").value.trim()}},"PUT");el.hidden=true;await loadListings();resetMineForm();muClose();renderAll();toast("Sent to Talal. It stays off the website until approved.")}catch(x){toast(x.message);b.disabled=false}}}
+function priceApprovalsHTML(){if(!(isAdmin||isCEO()))return"";const P=mine.concat(teamListings).filter(m=>m.priceReview&&m.priceReview.status==="pending").sort((a,b)=>String(a.priceReview.at).localeCompare(String(b.priceReview.at)));
   // Built-in offers the admin moved to approvals (not from an agent's My units).
   const OP=OFFERS.filter(o=>!o.fromListing&&o.priceReview&&o.priceReview.status==="pending").map(o=>all().find(x=>x.id===o.id)||enrich(o));
   if(!P.length&&!OP.length)return"";const opRow=o=>{const r=o.priceReview,pct=r.pct!=null?r.pct:o.x&&o.x.ref!=null?Math.round(o.x.ref*1000)/10:null,mk=r.market||(o.x&&o.x.market)||0,pl=photosOf(o);
@@ -6375,7 +6397,7 @@ try{$("#m-date").valueAsDate=new Date()}catch(e){}
 // The analysis and reports pages are drawn when they're open, or when they're next opened.
 const LAZY={analysis:()=>renderAnalysis(),reports:()=>renderReports()},LAZYDIRTY={};
 function lazyRender(v){const el=document.getElementById("view-"+v);if(el&&!el.hidden){LAZYDIRTY[v]=false;LAZY[v]()}else LAZYDIRTY[v]=true}
-function renderAll(){renderA2hs();try{apprBadge()}catch(e){}fillAgentFilter();renderList();renderShort();renderMine();renderClients();renderDash();lazyRender("analysis");lazyRender("reports");fillPick();renderAdmin()}
+function renderAll(){renderA2hs();try{apprBadge();if($("#view-appr")&&!$("#view-appr").hidden)renderAppr()}catch(e){}fillAgentFilter();renderList();renderShort();renderMine();renderClients();renderDash();lazyRender("analysis");lazyRender("reports");fillPick();renderAdmin()}
 
 /* ---------------- My notes on each home ---------------- */
 // Everyone keeps their own notes on each home. With an account they're saved to it (every device, only they see them);
