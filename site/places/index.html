@@ -16,14 +16,14 @@
 @media (prefers-color-scheme:dark){:root{--bg:#110F0E;--fg:#F3EEE8;--muted:#B5ABA0;--card:#1C1A18;--line:#2E2A27;--ink:#FFB26E;--soft:#3A2614}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:var(--dark);color:var(--onDark);padding:max(28px,env(safe-area-inset-top)) 18px 40px;text-align:center}
-.ey{font:600 11px Montserrat,system-ui,sans-serif;letter-spacing:.2em;color:var(--accent);margin:0}
+.ey{font:600 12.5px Montserrat,system-ui,sans-serif;letter-spacing:.2em;color:var(--accent);margin:0;text-shadow:0 1px 8px rgba(0,0,0,.55),0 0 2px rgba(0,0,0,.35)}
 h1{font:800 clamp(26px,7vw,34px)/1.15 Montserrat,system-ui,sans-serif;margin:10px 0 8px}
 .lead{margin:0 auto;max-width:460px;color:#E9DFD5;font-size:15px}
 main{max-width:640px;margin:0 auto;padding:0 16px 40px}
 .agent{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--shape,12px);padding:14px;margin:-24px auto 10px;box-shadow:0 6px 18px rgba(31,29,27,.08)}
 .agent img{width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);flex:none}
-.agent .k{font:600 11px Montserrat,system-ui;letter-spacing:.12em;color:var(--ink)}.agent .n{font:800 17px Montserrat,system-ui}
-.agent .t{color:var(--fg);font-weight:600;text-decoration:none;font-size:14px}
+.agent .k{font:600 12.5px Montserrat,system-ui;letter-spacing:.12em;color:var(--ink)}.agent .n{font:800 17px Montserrat,system-ui}
+.agent .t{color:var(--fg);font-weight:600;text-decoration:none;font-size:15px;display:inline-block;padding:10px 0;min-height:44px}
 .wa{margin-left:auto;background:var(--accent);color:#1F1D1B;padding:10px 14px;border-radius:var(--shape,12px);font:800 13px Montserrat,system-ui;text-decoration:none;white-space:nowrap}
 h2{font:800 14px Montserrat,system-ui;letter-spacing:.14em;text-transform:uppercase;margin:28px 0 4px;text-align:center}
 .sub{font-size:14px;color:var(--muted);margin:0 0 12px;text-align:center}
@@ -40,6 +40,8 @@ h2{font:800 14px Montserrat,system-ui;letter-spacing:.14em;text-transform:upperc
 .cta{display:block;text-align:center;background:var(--accent);color:#1F1D1B;text-decoration:none;font:800 18px Montserrat,system-ui;padding:16px;border-radius:var(--shape,12px);margin:16px 0}
 .route ol{margin:8px auto 0;padding-left:22px;max-width:440px;font-size:14px;line-height:1.7}
 footer{font-size:12px;color:var(--muted);padding:0 18px 30px;text-align:center}
+
+.hero .ey,header .ey{color:#F1DDA8!important;font-weight:600!important}
 </style>
 
 <style id="wc-flow">/* Same flow as the website: the Peninsula watercolour palette (paper, aqua, soft gold, teal), serif headings, square buttons */
