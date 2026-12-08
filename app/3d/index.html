@@ -53,7 +53,11 @@ const q = new URLSearchParams(location.search);
 const key = (q.get("m") || "").replace(/[^a-z0-9-]/g, "");
 const BLD = { 1: "Peninsula One", 2: "Peninsula Two", 3: "Peninsula Three", 4: "Peninsula Four", 5: "Peninsula Five" };
 const $ = id => document.getElementById(id);
-const name = (q.get("n") || "").replace(/[<>]/g, "").slice(0, 40), phone = (q.get("p") || "").replace(/\D/g, "").slice(0, 15);
+let name = (q.get("n") || "").replace(/[<>]/g, "").slice(0, 40), phone = (q.get("p") || "").replace(/\D/g, "").slice(0, 15);
+const ak = (q.get("a") || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40);
+// From the website the link names the listing agent (a=key): their name and WhatsApp come from the public settings.
+if (ak && !phone) try { const r = await fetch("/api/public/settings"), d = r.ok ? await r.json() : null, a = d && d.settings && d.settings.agents && d.settings.agents[ak];
+  if (a && a.phone) { phone = String(a.phone).replace(/\D/g, ""); name = String(a.name || "").trim().split(" ")[0].replace(/[<>]/g, ""); } } catch (e) {}
 try {
   const m = await import("/plan3d.js?v=3");
   const M = m.modelFor(key);

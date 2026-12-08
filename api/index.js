@@ -6,6 +6,7 @@ import { ensureSchema } from "../lib/schema.js";
 import { hashPassword, checkPassword, newToken, sha256 } from "../lib/auth.js";
 import { mailEnabled, sendMail, trySendMail } from "../lib/mail.js";
 import { SETTINGS } from "../lib/seed.js";
+import { model3d } from "../lib/plan3d-map.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { assist, assistOffline, aiEnabled, clientReport } from "../lib/assistant.js";
 import { importContacts, contactStats, searchContacts, claimWarning, phoneKey, cleanPhone, unitKey } from "../lib/contacts.js";
@@ -119,7 +120,7 @@ function floorFromUnit(d) {
   const n = +digits.slice(0, -2);
   return n > 0 && n < 100 ? { ...d, floor: ORD(n) } : d;
 }
-function forRole(data, user) {
+function forRole(data, user, id) {
   if (seesAll(user)) return data;
   data = floorFromUnit(data);
   if (isStaff(user)) {
@@ -138,6 +139,7 @@ function forRole(data, user) {
   const d = { ...data };
   for (const k of TEAM_ONLY) delete d[k];
   if (typeof d.title === "string") d.title = d.title.replace(/\bunit\s*[#no.]*\s*\d+[a-z]?\b\s*[·,-]?\s*/gi, "").trim();
+  const m3 = model3d(id || "", data); if (m3) d.m3d = m3;
   delete d.plan; d.planOnRequest = true;
   return hideFloor(d);
 }
@@ -146,7 +148,7 @@ const PUBLIC_FIELDS = ["video", "b", "beds", "layout", "deal", "title", "price",
 // Clients see one home per agent, building, bedrooms, layout and deal: the lowest price, shown as a starting price ("from AED X").
 // The others stay with the agent, so the client gets in touch for them. The team and external agents see every home.
 const askPrice = d => d.deal === "rent" ? +d.rent : +d.price;
-const forPublic = data => hideFloor(Object.fromEntries(PUBLIC_FIELDS.filter(k => data[k] !== undefined && k !== "plan").map(k => [k, data[k]])));
+const forPublic = (data, id) => { const m3 = model3d(id || "", data); return hideFloor({ ...Object.fromEntries(PUBLIC_FIELDS.filter(k => data[k] !== undefined && k !== "plan").map(k => [k, data[k]])), ...(m3 ? { m3d: m3 } : {}) }); };
 
 async function currentUser(req) {
   const token = cookies(req)[COOKIE];
@@ -501,7 +503,7 @@ const routes = {
     ]);
     let rows = isStaff(c.user) ? offers.rows : offers.rows.filter(r => !r.data.teamOnly);
     // Every home is listed on its own (Talal, 5 Dec 2026), no "from" grouping.
-    return { offers: rows.map(r => ({ ...r, data: forRole(r.data, c.user) })), settings: settings.rows[0]?.data || {}, state: state.rows[0]?.data || null };
+    return { offers: rows.map(r => ({ ...r, data: forRole(r.data, c.user, r.id) })), settings: settings.rows[0]?.data || {}, state: state.rows[0]?.data || null };
   },
 
   "PUT data/state": async c => {
@@ -1793,7 +1795,7 @@ const routes = {
     if (!o && /^l-/.test(id)) { const { rows: [l] } = await q("select data from listings where id = $1", [id]); if (l && l.data.sharedOffer) ({ rows: [o] } = await q("select id, data from offers where id = $1", [l.data.sharedOffer])); }
     if (!o) fail(404, "This home is no longer listed. Ask your agent for the latest homes.");
     c.cache = "private, max-age=60";
-    return { offer: { id: o.id, ...forPublic(o.data) } };
+    return { offer: { id: o.id, ...forPublic(o.data, o.id) } };
   },
   // The whole inventory as totals only (Talal, 5 Dec 2026): every available home the team has, including team-only homes and
   // agents' own listings, counted once, the same way as the team's "Worth of inventory". No home's details leave the server.
@@ -1817,7 +1819,7 @@ const routes = {
   "GET public/offers": async c => {
     const { rows } = await q("select id, data from offers order by id");
     c.cache = "public, max-age=60, s-maxage=60";
-    return { offers: rows.filter(r => !["Sold", "Rented"].includes(r.data.avail) && !r.data.teamOnly).map(r => ({ id: r.id, ...forPublic(r.data) })) };
+    return { offers: rows.filter(r => !["Sold", "Rented"].includes(r.data.avail) && !r.data.teamOnly).map(r => ({ id: r.id, ...forPublic(r.data, r.id) })) };
   },
 
   // The agents' names and phones and the purchase fees, for visitors browsing without an account.

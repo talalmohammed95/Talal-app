@@ -6447,7 +6447,7 @@ const P3D_MAP=[["plan-p3-1bed-d",null,"plan-p3-1bed-d"],["plan-p2-1bed-ta",null,
   ["p4-l6",/Studio Type A\b/,"p4-studio-a"],["p4-l7-22",/1 Bedroom Type B\b/,"p4-1bed-b"],["p4-l24-47",/1 Bedroom Type B\b/,"p4-1bed-b"],["p4-l24-47",/2 Bedroom Type B\b/,"p4-2bed-b"],
   ["p5-t-typ2",/Studio A3\b/,"p5-studio-a3"],["p5-t-typ1",/2 Bedroom A2\b/,"p5-2bed-a2"]];
 function p3dKey(o){let k=null,c="";if(o.plan&&typeof o.plan==="object"){k=o.plan.u||o.plan.k;c=o.plan.c||""}else{const p=MEDIA.plan&&MEDIA.plan[o.id];if(p){k=p[0];c=p[1]||""}}
-  if(!k)return null;k=String(k).replace(/^.*\//,"").replace(/\.(webp|jpe?g|png)$/i,"").replace(/-s$/,"");
+  if(!k)return o.m3d&&P3D_KEYS[o.m3d]?o.m3d:null;k=String(k).replace(/^.*\//,"").replace(/\.(webp|jpe?g|png)$/i,"").replace(/-s$/,"");
   const r=P3D_MAP.find(([f,re])=>f===k&&(!re||re.test(c)));return r?r[2]:null}
 const p3dPoster=k=>k==="plan-p3-1bed-d"?`url('/img/${k}-s.webp'),url('/img/${k}.webp')`:`url('/img/plan3d/${k}.webp')`;
 function p3dBox(o){const k=p3dKey(o);if(!k)return"";return `<section class="p3d" id="p3d" data-k="${esc(k)}">
