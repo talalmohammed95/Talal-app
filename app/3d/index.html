@@ -60,7 +60,7 @@ const ak = (q.get("a") || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40);
 if (ak && !phone) try { const r = await fetch("/api/public/settings"), d = r.ok ? await r.json() : null, a = d && d.settings && d.settings.agents && d.settings.agents[ak];
   if (a && a.phone) { phone = String(a.phone).replace(/\D/g, ""); name = String(a.name || "").trim().split(" ")[0].replace(/[<>]/g, ""); } } catch (e) {}
 try {
-  const m = await import("/plan3d.js?v=3");
+  const m = await import("/plan3d.js?v=4");
   const M = m.modelFor(key);
   if (!M) throw new Error("missing");
   const b = (key.match(/p(\d)/) || [])[1];

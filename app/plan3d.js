@@ -606,7 +606,7 @@ export async function mount(el, key, opts = {}) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(W, Hh);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-  renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
   el.appendChild(renderer.domElement);
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(38, W / Hh, 0.1, 200);
@@ -614,25 +614,45 @@ export async function mount(el, key, opts = {}) {
   controls.enableDamping = true; controls.dampingFactor = .08; controls.maxPolarAngle = Math.PI * .47; controls.minDistance = 4; controls.maxDistance = 26;
   controls.enablePan = false; controls.target.set(0, .4, 0);
 
-  // Lights: warm sun from the view side, soft sky fill
-  scene.add(new T.HemisphereLight(0xfff6e6, 0xc9b79a, dark ? 1.4 : 1.7));
-  const sun = new T.DirectionalLight(0xffe7c4, 2.4); sun.position.set(-6, 12, -9); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); sun.shadow.bias = -.0004; sun.shadow.radius = 4;
+  // Light like a real room: soft light bouncing from every side (image-based), a gentle sky fill,
+  // and warm afternoon sun coming in through the glass facade, so the windows are where the light is.
+  try { const { RoomEnvironment } = await import(V + "RoomEnvironment.js"); const pm = new T.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = dark ? .3 : .36; pm.dispose(); } catch (e) {}
+  scene.add(new T.HemisphereLight(0xfff4e2, 0xb9a689, dark ? .75 : .85));
+  const fm = FAC.length ? FAC[0] : null, fdx = fm ? X((fm[0][0] + fm[1][0]) / 2) : -1, fdz = fm ? Z((fm[0][1] + fm[1][1]) / 2) : -1, fl = Math.hypot(fdx, fdz) || 1;
+  const sun = new T.DirectionalLight(0xffe2b8, 2.6); sun.position.set(fdx / fl * 9 + 2.5, 8.5, fdz / fl * 9 - 1.5); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 }); sun.shadow.bias = -.0003; sun.shadow.normalBias = .02; sun.shadow.radius = 6;
   scene.add(sun);
 
   // Materials in the Peninsula palette
   const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .82, metalness: 0, ...o });
-  const tex = (draw, rep) => { const c = document.createElement("canvas"); c.width = c.height = 256; draw(c.getContext("2d")); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
-  const wood = tex(g => { g.fillStyle = "#d9bf98"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 8; i++) { g.fillStyle = `hsl(34,${38 + (i * 7) % 12}%,${68 + (i * 5) % 9}%)`; g.fillRect(0, i * 32, 256, 31); g.fillStyle = "rgba(120,85,50,.10)"; for (let j = 0; j < 14; j++) g.fillRect(((i * 97 + j * 53) % 256), i * 32 + 3 + (j % 26), 40 + j * 3, 1); } g.fillStyle = "rgba(90,60,30,.18)"; for (let i = 0; i < 8; i++) { g.fillRect(0, i * 32 + 31, 256, 1); g.fillRect((i * 83) % 256, i * 32, 1, 32); } }, 1.2);
-  const tile = tex(g => { g.fillStyle = "#ece6dc"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(150,140,125,.45)"; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, 256); g.stroke(); g.beginPath(); g.moveTo(0, i * 64); g.lineTo(256, i * 64); g.stroke(); } }, 2);
-  const deck = tex(g => { g.fillStyle = "#b9a58a"; g.fillRect(0, 0, 256, 256); g.fillStyle = "rgba(70,50,30,.25)"; for (let i = 0; i < 16; i++) g.fillRect(0, i * 16 + 14, 256, 2); }, 1.5);
+  // Seeded random so every home looks the same each time it opens
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const tex = (draw, rep, size = 512) => { const c = document.createElement("canvas"); c.width = c.height = size; draw(c.getContext("2d"), size); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+  // Oak planks: staggered ends, each plank its own tone, fine grain lines
+  const wood = tex((g, n) => { const rows = 8, h = n / rows; for (let i = 0; i < rows; i++) { let x = -rnd() * n * .6; while (x < n) { const L = n * (.7 + rnd() * .6), l = 62 + rnd() * 6, sat = 36 + rnd() * 9;
+        g.fillStyle = `hsl(${30 + rnd() * 6},${sat}%,${l}%)`; g.fillRect(x, i * h, L, h);
+        for (let j = 0; j < 22; j++) { g.strokeStyle = `rgba(110,75,40,${.03 + rnd() * .05})`; g.lineWidth = .6 + rnd(); const y = i * h + 2 + rnd() * (h - 4); g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + L * .3, y + (rnd() - .5) * 4, x + L * .7, y + (rnd() - .5) * 4, x + L, y + (rnd() - .5) * 3); g.stroke(); }
+        if (rnd() < .3) { g.fillStyle = "rgba(100,65,35,.18)"; g.beginPath(); g.ellipse(x + rnd() * L, i * h + h / 2, 6 + rnd() * 6, 2 + rnd() * 2, 0, 0, 7); g.fill(); }
+        g.fillStyle = "rgba(80,55,30,.22)"; g.fillRect(x, i * h, 1, h); x += L; } g.fillStyle = "rgba(80,55,30,.2)"; g.fillRect(0, i * h + h - 1, n, 1); } }, .75);
+  // Large porcelain tiles with a soft stone vein
+  const tile = tex((g, n) => { g.fillStyle = "#e9e3d8"; g.fillRect(0, 0, n, n); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${150 + rnd() * 60},${140 + rnd() * 50},${125 + rnd() * 40},.05)`; g.fillRect(rnd() * n, rnd() * n, 2 + rnd() * 6, 2 + rnd() * 6); }
+      g.strokeStyle = "rgba(170,160,145,.25)"; g.lineWidth = 1.5; for (let v = 0; v < 3; v++) { g.beginPath(); let x = rnd() * n, y = 0; g.moveTo(x, y); while (y < n) { x += (rnd() - .5) * 30; y += 20 + rnd() * 30; g.lineTo(x, y); } g.stroke(); }
+      g.strokeStyle = "rgba(140,128,110,.55)"; g.lineWidth = 2; for (let i = 0; i <= 2; i++) { g.beginPath(); g.moveTo(i * n / 2, 0); g.lineTo(i * n / 2, n); g.stroke(); g.beginPath(); g.moveTo(0, i * n / 2); g.lineTo(n, i * n / 2); g.stroke(); } }, 1.2);
+  const deck = tex((g, n) => { for (let i = 0; i < 12; i++) { g.fillStyle = `hsl(28,${22 + rnd() * 10}%,${52 + rnd() * 8}%)`; g.fillRect(0, i * n / 12, n, n / 12); g.fillStyle = "rgba(60,40,20,.35)"; g.fillRect(0, (i + 1) * n / 12 - 3, n, 3); } }, 1.5);
+  // Soft plaster and woven fabric: barely visible, but they stop surfaces looking like plastic
+  const noise = (base, amt, dots) => tex((g, n) => { g.fillStyle = base; g.fillRect(0, 0, n, n); for (let i = 0; i < dots; i++) { const v = rnd() < .5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${amt * rnd()})`; g.fillRect(rnd() * n, rnd() * n, 1 + rnd() * 1.5, 1 + rnd() * 1.5); } }, 2, 256);
+  const plaster = noise("#f4eee4", .022, 5000), weave = tex((g, n) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, n, n); for (let i = 0; i < n; i += 2) { g.fillStyle = `rgba(0,0,0,${.03 + rnd() * .04})`; g.fillRect(i, 0, 1, n); g.fillRect(0, i, n, 1); } }, 6, 128);
   const M_ = {
-    wood: mat(0xffffff, { map: wood, roughness: .7 }), tile: mat(0xffffff, { map: tile, roughness: .5 }), deck: mat(0xffffff, { map: deck }),
-    wall: mat(0xf6f0e6, { roughness: .95 }), wallTop: mat(0x1d4e52), shell: mat(0xe9e1d3, { roughness: .95 }),
+    wood: mat(0xffffff, { map: wood, roughness: .55, envMapIntensity: .6 }), tile: mat(0xffffff, { map: tile, roughness: .28, envMapIntensity: .8 }), deck: mat(0xffffff, { map: deck, roughness: .9 }),
+    wall: mat(0xffffff, { map: plaster, roughness: .96 }), wallTop: mat(0x1d4e52), shell: mat(0xf1ebe1, { map: plaster, roughness: .96 }),
+    ceil: mat(0xfbf8f2, { roughness: 1 }), curtain: mat(0xf7f2ea, { map: weave, roughness: 1, transparent: true, opacity: .82, side: T.DoubleSide }),
+    lamp: new T.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 1.6, roughness: .6 }), soil: mat(0x4a3a2c),
+    leaf: mat(0x5f7d4e, { roughness: .7 }), leaf2: mat(0x7a9660, { roughness: .7 }), leaf3: mat(0x46653c, { roughness: .7 }),
     glass: new T.MeshPhysicalMaterial({ color: 0xbfe0de, transparent: true, opacity: .28, roughness: .05, metalness: 0, transmission: 0, depthWrite: false, side: T.DoubleSide }),
     frame: mat(0x3a4446, { roughness: .4, metalness: .6 }),
-    teal: mat(0x1d4e52), tealSoft: mat(0x2f6a6e), sand: mat(0xe8dcc6), cream: mat(0xfbf7ef), gold: mat(0xa8854f, { roughness: .35, metalness: .7 }),
-    dark: mat(0x2a2f30, { roughness: .4 }), stone: mat(0xf1ece4, { roughness: .35 }), oak: mat(0xc49a6c, { roughness: .6 }), linen: mat(0xf4efe6), rug: mat(0xd8cbb3, { roughness: 1 }),
+    teal: mat(0x1d4e52, { map: weave, roughness: .95 }), tealSoft: mat(0x2f6a6e, { map: weave, roughness: .95 }), sand: mat(0xe8dcc6, { map: weave, roughness: .95 }), cream: mat(0xfbf7ef, { roughness: .6 }), gold: mat(0xa8854f, { roughness: .35, metalness: .7 }),
+    dark: mat(0x2a2f30, { roughness: .4 }), stone: mat(0xf1ece4, { roughness: .35 }), oak: mat(0xc49a6c, { roughness: .6 }), linen: mat(0xf4efe6, { map: weave, roughness: 1 }), rug: mat(0xd8cbb3, { map: weave, roughness: 1 }),
     chrome: mat(0xd5d8d8, { roughness: .2, metalness: .9 }), screen: mat(0x0e1415, { roughness: .2, metalness: .3 }), plant: mat(0x5f7d4e),
   };
 
@@ -724,7 +744,52 @@ export async function mount(el, key, opts = {}) {
     }
   });
   // A plant by the window and one on the balcony
-  (M.plants || []).forEach(([x, y]) => { add(new T.CylinderGeometry(.14, .11, .35, 20), M_.cream, X(x + 20), .175, Z(y + 20)); add(new T.IcosahedronGeometry(.32, 1), M_.plant, X(x + 20), .7, Z(y + 20)); });
+  (M.plants || []).forEach(([x, y]) => { const px = X(x + 20), pz = Z(y + 20);
+    add(new T.CylinderGeometry(.16, .12, .38, 24), M_.cream, px, .19, pz); add(new T.CylinderGeometry(.145, .145, .02, 20), M_.soil, px, .37, pz, { cast: false });
+    // A full, uneven plant: a few clusters of leaves in three greens
+    const L = [M_.leaf, M_.leaf2, M_.leaf3]; for (let i = 0; i < 9; i++) { const a = rnd() * 6.28, r = .05 + rnd() * .17, hh = .55 + rnd() * .55, sz = .11 + rnd() * .12;
+      const m = add(new T.IcosahedronGeometry(sz, 1), L[i % 3], px + Math.cos(a) * r, hh, pz + Math.sin(a) * r); m.scale.set(1, .75 + rnd() * .5, 1); m.rotation.set(rnd(), rnd(), rnd()); }
+    add(new T.CylinderGeometry(.012, .016, .55, 6), M_.oak, px, .62, pz); });
+
+  // Rugs under the coffee tables, a pendant light over each dining table
+  M.furniture.filter(f => f.k === "coffee").forEach(f => { const w = Math.max(f.w, f.d) * s * 2.4, d = Math.min(f.w, f.d) * s * 2.6, wide = f.w >= f.d;
+    add(new T.BoxGeometry(wide ? w : d, .012, wide ? d : w), M_.rug, X(f.x + f.w / 2), .006, Z(f.y + f.d / 2), { cast: false }); });
+  M.furniture.filter(f => f.k === "dining").forEach(f => { const px = X(f.x), pz = Z(f.y);
+    add(new T.CylinderGeometry(.004, .004, H - 1.75, 4), M_.dark, px, 1.75 + (H - 1.75) / 2, pz, { cast: false });
+    const sh = add(new T.CylinderGeometry(.09, .24, .2, 32, 1, true), M_.gold, px, 1.68, pz, { cast: false }); sh.material = M_.gold;
+    add(new T.SphereGeometry(.07, 16, 12), M_.lamp, px, 1.62, pz, { cast: false });
+    const pl = new T.PointLight(0xffd29a, dark ? 1.8 : 1.0, 3.2, 2); pl.position.set(px, 1.55, pz); root.add(pl); });
+
+  // Sheer curtains gathered at each end of the glass facade
+  FAC.forEach(([a, b]) => { const x1 = X(a[0]), z1 = Z(a[1]), x2 = X(b[0]), z2 = Z(b[1]), L = Math.hypot(x2 - x1, z2 - z1); if (L < 1.2) return;
+    const ux = (x2 - x1) / L, uz = (z2 - z1) / L, nx = -uz, nz = ux, ry = -Math.atan2(z2 - z1, x2 - x1);
+    // push the curtain just inside the room (towards the shell centre)
+    const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2, inward = (nx * -mx + nz * -mz) > 0 ? 1 : -1;
+    [[.0, .35], [L - .35, .35]].forEach(([o, w]) => { const g = new T.Group(); g.position.set(x1 + ux * (o + w / 2) + nx * inward * .12, 0, z1 + uz * (o + w / 2) + nz * inward * .12); g.rotation.y = ry; root.add(g);
+      for (let i = 0; i < 5; i++) add(new T.CylinderGeometry(.045, .05, H - .1, 10, 1, true), M_.curtain, -w / 2 + w * (i + .5) / 5, (H - .1) / 2, (i % 2 ? .03 : -.02), { parent: g, cast: false }); }); });
+
+  // Ceiling with downlights: only for "Walk in", so the dollhouse stays open from above
+  const ceiling = slab(M.shell, M_.ceil, H, .06); ceiling.castShadow = true; ceiling.visible = false;
+  const downs = new T.Group(); root.add(downs); downs.visible = false;
+  M.rooms.filter(r => !r.out).forEach(r => { const c = r.poly.reduce((a, p) => [a[0] + p[0] / r.poly.length, a[1] + p[1] / r.poly.length], [0, 0]);
+    const d = new T.Mesh(new T.CylinderGeometry(.07, .07, .01, 20), M_.lamp); d.position.set(X(c[0]), H - .005, Z(c[1])); downs.add(d); });
+
+  // What you see through the windows when you walk in: soft sky, the canal and the Business Bay skyline
+  const sky = (() => { const c = document.createElement("canvas"); c.width = 2048; c.height = 512; const g = c.getContext("2d");
+    const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, "#b9d6e3"); gr.addColorStop(.55, "#e9eee8"); gr.addColorStop(.62, "#f3e6cf"); gr.addColorStop(.63, "#8fb7b3"); gr.addColorStop(1, "#5d8f8c"); g.fillStyle = gr; g.fillRect(0, 0, 2048, 512);
+    for (let layer = 0; layer < 2; layer++) { let x = 0; while (x < 2048) { const w = 18 + rnd() * 46, h = (layer ? 40 : 70) + rnd() * (layer ? 60 : 120); g.fillStyle = layer ? `rgba(150,170,180,${.55 + rnd() * .2})` : `rgba(185,198,204,${.5 + rnd() * .2})`; g.fillRect(x, 320 - h, w, h); x += w + rnd() * 14; } }
+    g.fillStyle = "rgba(140,160,172,.85)"; g.fillRect(1200, 90, 10, 230); g.beginPath(); g.moveTo(1196, 160); g.lineTo(1205, 40); g.lineTo(1214, 160); g.fill(); // a slim tower on the skyline
+    g.fillStyle = "rgba(255,255,255,.22)"; for (let i = 0; i < 60; i++) g.fillRect(rnd() * 2048, 330 + rnd() * 170, 30 + rnd() * 80, 2);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+  const outside = new T.Mesh(new T.CylinderGeometry(45, 45, 32, 64, 1, true), new T.MeshBasicMaterial({ map: sky, side: T.BackSide, toneMapped: false, fog: false }));
+  outside.position.y = 2.8; outside.visible = false; scene.add(outside);
+
+  // A soft shadow under the home so it sits on the page instead of floating
+  { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), gr = g.createRadialGradient(128, 128, 20, 128, 128, 128);
+    gr.addColorStop(0, "rgba(40,35,25,.32)"); gr.addColorStop(1, "rgba(40,35,25,0)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    const sp = Math.max(...xs) - Math.min(...xs), sq = Math.max(...ys) - Math.min(...ys);
+    const blob = new T.Mesh(new T.PlaneGeometry(sp * s * 1.45, sq * s * 1.45), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }));
+    blob.rotation.x = -Math.PI / 2; blob.position.y = -.13; root.add(blob); }
 
   // Room labels as HTML tags that follow the model
   const tags = [];
@@ -742,7 +807,10 @@ export async function mount(el, key, opts = {}) {
   const go = (k, instant) => { const [p, t] = views[k]; if (instant || reduce) { camera.position.set(...p); controls.target.set(...t); controls.update(); return; }
     const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = new T.Vector3(...p), t1 = new T.Vector3(...t), st = performance.now();
     anim = now => { const k2 = Math.min(1, (now - st) / 900), e = 1 - Math.pow(1 - k2, 3); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(t0, t1, e); if (k2 >= 1) anim = null; }; };
-  go("doll", true);
+  const setMode = k => { const e = k === "eye"; ceiling.visible = downs.visible = outside.visible = e; tags.forEach(({ t }) => t.hidden = e); };
+  go("doll", true); setMode("doll");
+  // Open with a slow, gentle glide down to the dollhouse view
+  if (!reduce && !opts.still) { const [p] = views.doll; camera.position.set(p[0] * 1.5, p[1] * 1.7, p[2] * 1.5); controls.update(); go("doll"); }
   controls.minDistance = 0.5;
   controls.autoRotate = !reduce && !opts.still; controls.autoRotateSpeed = .6;
   controls.addEventListener("start", () => { controls.autoRotate = false; });
@@ -756,7 +824,7 @@ export async function mount(el, key, opts = {}) {
   const ro = new ResizeObserver(() => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }); ro.observe(el);
 
   return {
-    view(k) { controls.autoRotate = false; camera.fov = k === "eye" ? 64 : 38; camera.updateProjectionMatrix(); go(k); if (k === "eye") { controls.minDistance = .1; controls.maxPolarAngle = Math.PI * .62; } else { controls.minDistance = 4; controls.maxPolarAngle = Math.PI * .47; } },
+    view(k) { controls.autoRotate = false; setMode(k); camera.fov = k === "eye" ? 64 : 38; camera.updateProjectionMatrix(); go(k); if (k === "eye") { controls.minDistance = .1; controls.maxPolarAngle = Math.PI * .62; } else { controls.minDistance = 4; controls.maxPolarAngle = Math.PI * .47; } },
     dispose() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); renderer.dispose(); scene.traverse(o => { o.geometry?.dispose?.(); }); el.innerHTML = ""; },
     sqm: Math.round(M.interiorM2), title: M.title,
   };

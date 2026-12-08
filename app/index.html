@@ -6464,7 +6464,7 @@ function wireP3d(o){if(P3D){try{P3D.dispose()}catch(e){}P3D=null}document.body.c
   let busy=false;
   const open=async()=>{if(busy||P3D)return;busy=true;go.disabled=true;go.innerHTML='<span class="p3d-spin"></span>Building the 3D model…';const old=stage.querySelector(".p3d-err");if(old)old.remove();
     try{const t=document.createElement("canvas");if(!t.getContext("webgl2"))throw new Error("This browser can't show 3D (WebGL 2 is off). Update iOS or turn on WebGL in Settings › Safari › Advanced.");
-      const m=await import("/plan3d.js?v=3");const holder=document.createElement("div");holder.style.cssText="position:absolute;inset:0";stage.appendChild(holder);
+      const m=await import("/plan3d.js?v=4");const holder=document.createElement("div");holder.style.cssText="position:absolute;inset:0";stage.appendChild(holder);
       P3D=await m.mount(holder,box.dataset.k,{dark:document.documentElement.dataset.theme==="dark"});
       [...stage.children].forEach(c=>{if(c!==holder)c.remove()});stage.classList.add("live");box.classList.add("on");vs.hidden=false;fs.hidden=false}
     catch(e){console.error(e);busy=false;go.disabled=false;go.innerHTML=ic("building")+"Try again";stage.querySelectorAll(":scope>div:not(.p3d-poster):not(.p3d-err)").forEach(d=>d.remove());
@@ -7291,5 +7291,11 @@ html:not(#_) body #mu-body{background:transparent!important;border:0!important;b
  const go=()=>{const t=document.getElementById("team");if(!t)return;new MutationObserver(()=>{clearTimeout(go.t);go.t=setTimeout(mark,30)}).observe(t,{childList:true,subtree:true});mark()};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
 </script>
+<style id="steady-top">
+/* Steady top bar on iPhone (Talal's screen recording, 8 Dec 2026): no rubber-band bounce dragging the page and the bar down,
+   and the bar pinned to the very top, filling the status bar area, so nothing shows through a gap above it. */
+html,body{overscroll-behavior-y:none}
+header.top{top:0!important;padding-top:env(safe-area-inset-top,0px)!important}
+</style>
 </body>
 </html>
