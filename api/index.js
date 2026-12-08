@@ -6,7 +6,7 @@ import { ensureSchema } from "../lib/schema.js";
 import { hashPassword, checkPassword, newToken, sha256 } from "../lib/auth.js";
 import { mailEnabled, sendMail, trySendMail } from "../lib/mail.js";
 import { SETTINGS } from "../lib/seed.js";
-import { model3d } from "../lib/plan3d-map.js";
+import { with3d } from "../lib/plan3d-map.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { assist, assistOffline, aiEnabled, clientReport } from "../lib/assistant.js";
 import { importContacts, contactStats, searchContacts, claimWarning, phoneKey, cleanPhone, unitKey } from "../lib/contacts.js";
@@ -121,6 +121,8 @@ function floorFromUnit(d) {
   return n > 0 && n < 100 ? { ...d, floor: ORD(n) } : d;
 }
 function forRole(data, user, id) {
+  // Every role gets the home's 3D layout (worked out from its plan, type or size) before anything is hidden.
+  data = with3d(id || "", data, { ...data });
   if (seesAll(user)) return data;
   data = floorFromUnit(data);
   if (isStaff(user)) {
@@ -139,7 +141,6 @@ function forRole(data, user, id) {
   const d = { ...data };
   for (const k of TEAM_ONLY) delete d[k];
   if (typeof d.title === "string") d.title = d.title.replace(/\bunit\s*[#no.]*\s*\d+[a-z]?\b\s*[·,-]?\s*/gi, "").trim();
-  const m3 = model3d(id || "", data); if (m3) d.m3d = m3;
   delete d.plan; d.planOnRequest = true;
   return hideFloor(d);
 }
@@ -148,7 +149,7 @@ const PUBLIC_FIELDS = ["video", "b", "beds", "layout", "deal", "title", "price",
 // Clients see one home per agent, building, bedrooms, layout and deal: the lowest price, shown as a starting price ("from AED X").
 // The others stay with the agent, so the client gets in touch for them. The team and external agents see every home.
 const askPrice = d => d.deal === "rent" ? +d.rent : +d.price;
-const forPublic = (data, id) => { const m3 = model3d(id || "", data); return hideFloor({ ...Object.fromEntries(PUBLIC_FIELDS.filter(k => data[k] !== undefined && k !== "plan").map(k => [k, data[k]])), ...(m3 ? { m3d: m3 } : {}) }); };
+const forPublic = (data, id) => hideFloor(with3d(id || "", data, Object.fromEntries(PUBLIC_FIELDS.filter(k => data[k] !== undefined && k !== "plan").map(k => [k, data[k]]))));
 
 async function currentUser(req) {
   const token = cookies(req)[COOKIE];

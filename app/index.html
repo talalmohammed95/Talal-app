@@ -2304,7 +2304,7 @@ const offerLine=o=>`${o.deal==="rent"?"Rental":"Sales"} Offer for ${(typeOf(o)||
 const VIEW_LINE="Let me know if you would like to view the apartment.";
 // The 3D tour link for clients: a public page that shows only the layout (no unit number, no floor), with the agent's WhatsApp.
 function p3dLink(o,ak){const k=p3dKey(o);if(!k)return"";const a=ak&&AGENTS[ak]?AGENTS[ak]:(isTeam()&&myKey()&&AGENTS[myKey()]?AGENTS[myKey()]:agentOf(o)),p=String(a.phone||"").replace(/\D/g,"");
-  return location.origin+"/3d/?m="+encodeURIComponent(k)+(p?"&n="+encodeURIComponent(firstName(a.name||""))+"&p="+p:"")}
+  return location.origin+"/3d/?m="+encodeURIComponent(k)+(p3dTyp(o)?"&t=1":"")+(p?"&n="+encodeURIComponent(firstName(a.name||""))+"&p="+p:"")}
 const p3dLine=(o,ak)=>{const l=p3dLink(o,ak);return l?"\nSee it in 3D: "+l:""};
 function offerText(o){return `${offerLine(o)}\n\n${homeLink(o)}${p3dLine(o)}\n\n${VIEW_LINE}`}
 let lastViewed="";
@@ -6440,18 +6440,20 @@ function wireNote(o){if(MYN.flush)MYN.flush();MYN.flush=null;
 }
 addEventListener("pagehide",()=>{if(MYN.flush)MYN.flush()});
 /* ===== 3D view of the layout, built from the floor plan ===== */
-const P3D_KEYS={"plan-p3-1bed-d":"1 bedroom · Type D","p1-2bed-th":"2 bedroom · Type TH","p2-2bed-te":"2 bedroom · Type TE","p2-1bed-ta":"1 bedroom · Type TA","p3-studio-a":"Studio · Type A","p3-1bed-e2":"1 bedroom · Type E2","p3-2bed-b1":"2 bedroom · Type B1","p4-studio-a":"Studio · Type A","p4-1bed-b":"1 bedroom · Type B","p4-2bed-b":"2 bedroom · Type B","p5-studio-a3":"Studio · Type A3","p5-2bed-a2":"2 bedroom · Type A2"};let P3D=null;
+const P3D_KEYS={"plan-p3-1bed-d":"1 bedroom · Type D","p1-2bed-th":"2 bedroom · Type TH","p2-2bed-te":"2 bedroom · Type TE","p2-1bed-ta":"1 bedroom · Type TA","p2-studio-tc":"Studio · Type TC","p3-studio-a":"Studio · Type A","p3-1bed-e2":"1 bedroom · Type E2","p3-2bed-b1":"2 bedroom · Type B1","p3-2bed-a":"2 bedroom · Type A","p4-studio-a":"Studio · Type A","p4-1bed-b":"1 bedroom · Type B","p4-2bed-b":"2 bedroom · Type B","p5-studio-a3":"Studio · Type A3","p5-2bed-a2":"2 bedroom · Type A2"};let P3D=null;
 // Which 3D model a floor plan shows: [plan image, layout in the plan caption (or null for any), model].
-const P3D_MAP=[["plan-p3-1bed-d",null,"plan-p3-1bed-d"],["plan-p2-1bed-ta",null,"p2-1bed-ta"],["p2-ta",null,"p2-1bed-ta"],["p2-te",null,"p2-2bed-te"],["p1-th-308",null,"p1-2bed-th"],
-  ["p3-l4-24",/Studio Type A\b/,"p3-studio-a"],["p3-l26-48",/Studio Type A\b/,"p3-studio-a"],["p3-l4-24",/1 Bedroom Type E2\b/,"p3-1bed-e2"],["p3-l26-48",/1 Bedroom Type E2\b/,"p3-1bed-e2"],["p3-l26-48",/2 Bedroom Type B1\b/,"p3-2bed-b1"],
+const P3D_MAP=[["plan-p3-1bed-d",null,"plan-p3-1bed-d"],["plan-p2-1bed-ta",null,"p2-1bed-ta"],["p2-ta",null,"p2-1bed-ta"],["p2-te",null,"p2-2bed-te"],["p2-tc",null,"p2-studio-tc"],["p1-th-308",null,"p1-2bed-th"],
+  ["p3-l4-24",/Studio Type A\b/,"p3-studio-a"],["p3-l26-48",/Studio Type A\b/,"p3-studio-a"],["p3-l4-24",/1 Bedroom Type E2\b/,"p3-1bed-e2"],["p3-l26-48",/1 Bedroom Type E2\b/,"p3-1bed-e2"],["p3-l26-48",/2 Bedroom Type B1\b/,"p3-2bed-b1"],["p3-l4-24",/2 Bedroom Type A\b/,"p3-2bed-a"],
   ["p4-l6",/Studio Type A\b/,"p4-studio-a"],["p4-l7-22",/1 Bedroom Type B\b/,"p4-1bed-b"],["p4-l24-47",/1 Bedroom Type B\b/,"p4-1bed-b"],["p4-l24-47",/2 Bedroom Type B\b/,"p4-2bed-b"],
   ["p5-t-typ2",/Studio A3\b/,"p5-studio-a3"],["p5-t-typ1",/2 Bedroom A2\b/,"p5-2bed-a2"]];
 function p3dKey(o){let k=null,c="";if(o.plan&&typeof o.plan==="object"){k=o.plan.u||o.plan.k;c=o.plan.c||""}else{const p=MEDIA.plan&&MEDIA.plan[o.id];if(p){k=p[0];c=p[1]||""}}
-  if(!k)return o.m3d&&P3D_KEYS[o.m3d]?o.m3d:null;k=String(k).replace(/^.*\//,"").replace(/\.(webp|jpe?g|png)$/i,"").replace(/-s$/,"");
-  const r=P3D_MAP.find(([f,re])=>f===k&&(!re||re.test(c)));return r?r[2]:null}
+  const m=o.m3d&&P3D_KEYS[o.m3d]?o.m3d:null;if(!k)return m;k=String(k).replace(/^.*\//,"").replace(/\.(webp|jpe?g|png)$/i,"").replace(/-s$/,"");
+  const r=P3D_MAP.find(([f,re])=>f===k&&(!re||re.test(c)));return r?r[2]:m}
+// A layout matched by size, not by the home's own plan or type: shown as "a typical layout".
+const p3dTyp=o=>!!o.m3dTypical&&p3dKey(o)===o.m3d;
 const p3dPoster=k=>k==="plan-p3-1bed-d"?`url('/img/${k}-s.webp'),url('/img/${k}.webp')`:`url('/img/plan3d/${k}.webp')`;
 function p3dBox(o){const k=p3dKey(o);if(!k)return"";return `<section class="p3d" id="p3d" data-k="${esc(k)}">
-  <div class="p3d-h"><div><h4>${ic("building")}3D view</h4><p>${esc(P3D_KEYS[k])} · built from the floor plan. Drag to turn, pinch or scroll to zoom.</p></div>
+  <div class="p3d-h"><div><h4>${ic("building")}3D view</h4><p>${p3dTyp(o)?`Typical ${esc(P3D_KEYS[k])} layout of this size in ${esc(BLD[o.b]||"the building")}. The home itself may differ slightly.`:`${esc(P3D_KEYS[k])} · built from the floor plan.`} Drag to turn, pinch or scroll to zoom.</p></div>
   <button class="iconbtn p3d-fs" id="p3d-fs" title="Full screen" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   <div class="p3d-stage" id="p3d-stage"><div class="p3d-poster" style="background-image:${p3dPoster(k)}"></div>
     <button class="btn primary p3d-go" id="p3d-go">${ic("building")}Open 3D view</button></div>

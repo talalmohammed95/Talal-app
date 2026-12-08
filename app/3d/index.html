@@ -54,6 +54,7 @@ const key = (q.get("m") || "").replace(/[^a-z0-9-]/g, "");
 const BLD = { 1: "Peninsula One", 2: "Peninsula Two", 3: "Peninsula Three", 4: "Peninsula Four", 5: "Peninsula Five" };
 const $ = id => document.getElementById(id);
 let name = (q.get("n") || "").replace(/[<>]/g, "").slice(0, 40), phone = (q.get("p") || "").replace(/\D/g, "").slice(0, 15);
+const typical = q.get("t") === "1";
 const ak = (q.get("a") || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40);
 // From the website the link names the listing agent (a=key): their name and WhatsApp come from the public settings.
 if (ak && !phone) try { const r = await fetch("/api/public/settings"), d = r.ok ? await r.json() : null, a = d && d.settings && d.settings.agents && d.settings.agents[ak];
@@ -65,7 +66,10 @@ try {
   const b = (key.match(/p(\d)/) || [])[1];
   const t = (BLD[b] ? BLD[b] + " · " : "") + M.title;
   $("t").textContent = t; document.title = t + " · 3D tour";
-  $("sub").textContent = "About " + Math.round(M.interiorM2) + " m² inside. Drag to turn, pinch or scroll to zoom.";
+  $("sub").textContent = typical
+    ? "A typical layout for a home of this size in " + (BLD[b] || "the building") + ". The home itself may differ slightly. Drag to turn, pinch or scroll to zoom."
+    : "About " + Math.round(M.interiorM2) + " m² inside. Drag to turn, pinch or scroll to zoom.";
+  if (typical) $("t").textContent = t + " (typical layout)";
   if (phone.length >= 9) {
     const a = $("wa"); a.hidden = false; $("wa-t").textContent = name ? "WhatsApp " + name : "Ask about this home";
     a.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello" + (name ? " " + name : "") + ", I saw the 3D tour of the " + t + ". Can we arrange a viewing?");
