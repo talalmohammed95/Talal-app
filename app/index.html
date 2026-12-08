@@ -717,6 +717,7 @@ table.utable .pr{color:var(--accent-ink);font-weight:700;white-space:nowrap}
 .so-top span{font-size:13px;font-weight:700;letter-spacing:3px;color:#1D4E52}.so-top em{font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:2px;color:#fff;background:#1D4E52;padding:7px 13px;border-radius:4px}
 .so-for{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 36px;background:#FCF6EE;font-size:14px;color:#1D4E52;flex:none}.so-for b{font-weight:800}.so-for span{font-size:11.5px;color:#5E6B6A}
 .so-hero{width:794px;height:198px;object-fit:cover;display:block;flex:none}.so-heroW{position:relative;flex:none}.so-tag{position:absolute;left:36px;bottom:12px;background:rgba(29,78,82,.88);color:#fff;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px}.so-tag.r{background:rgba(253,248,240,.92);color:#86683A}
+.so-3d{position:absolute;right:36px;bottom:12px;display:inline-flex;align-items:center;gap:7px;background:#B8862E;color:#fff!important;font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:9px 14px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .so-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 36px 14px}
 .so-title{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}.so-k{font-size:11px;font-weight:700;letter-spacing:2px;color:#4F5E5C}
 .so-title h1{margin:2px 0 0;font-size:28px;font-weight:800;line-height:1.05;color:#1D4E52}.so-title p{margin:3px 0 0;font-size:12.5px;color:#4F5E5C}
@@ -2300,7 +2301,11 @@ function kv(k,v,cls=""){return `<div class="kv ${cls}"><span>${esc(k)}</span><sp
 // Client messages, one simple style: "Sales Offer for 1 bedroom at Peninsula Four Tower A." + link + one line.
 const offerLine=o=>`${o.deal==="rent"?"Rental":"Sales"} Offer for ${(typeOf(o)||"home").toLowerCase()} at ${BLD[o.b]||"the Peninsula"}${o.tower&&hasTowers(o.b)?" Tower "+o.tower:""}.`;
 const VIEW_LINE="Let me know if you would like to view the apartment.";
-function offerText(o){return `${offerLine(o)}\n\n${homeLink(o)}\n\n${VIEW_LINE}`}
+// The 3D tour link for clients: a public page that shows only the layout (no unit number, no floor), with the agent's WhatsApp.
+function p3dLink(o,ak){const k=p3dKey(o);if(!k)return"";const a=ak&&AGENTS[ak]?AGENTS[ak]:(isTeam()&&myKey()&&AGENTS[myKey()]?AGENTS[myKey()]:agentOf(o)),p=String(a.phone||"").replace(/\D/g,"");
+  return location.origin+"/3d/?m="+encodeURIComponent(k)+(p?"&n="+encodeURIComponent(firstName(a.name||""))+"&p="+p:"")}
+const p3dLine=(o,ak)=>{const l=p3dLink(o,ak);return l?"\nSee it in 3D: "+l:""};
+function offerText(o){return `${offerLine(o)}\n\n${homeLink(o)}${p3dLine(o)}\n\n${VIEW_LINE}`}
 let lastViewed="";
 /* ---------------- 3D models and 360° tours ---------------- */
 // Only these viewers are opened inside the page: Sketchfab (3D models), Matterport and Kuula (360° tours), YouTube (360° videos).
@@ -4438,7 +4443,7 @@ function soPage(o,opt){const x=o.x||{},a=opt.agent&&AGENTS[opt.agent]?Object.ass
   return `<div class="so-page">
     <div class="so-top"><img class="so-orla" src="/img/orla-logo-wm.webp" crossorigin="anonymous" alt="Orla Properties"><span>${esc(BLDFULL[o.b].toUpperCase())} · BUSINESS BAY</span><em>${o.deal==="rent"?"FOR RENT":o.deal==="both"?"FOR SALE OR RENT":"FOR SALE"}</em></div>
     ${opt.client?`<div class="so-for"><span class="pf">Prepared for <b>${esc(opt.client)}</b></span><span>${esc(date)} · Ref ${esc(o.id.toUpperCase())}</span></div>`:`<div class="so-for"><span>${esc(date)} · Ref ${esc(o.id.toUpperCase())}</span></div>`}
-    <div class="so-heroW"><img class="so-hero" src="${esc(imgSrc(photos[0].k))}" crossorigin="anonymous" alt=""><span class="so-tag${photos[0].t==="r"?" r":""}">${photos[0].t==="r"?"Developer render":"Real photo"}</span></div>
+    <div class="so-heroW"><img class="so-hero" src="${esc(imgSrc(photos[0].k))}" crossorigin="anonymous" alt=""><span class="so-tag${photos[0].t==="r"?" r":""}">${photos[0].t==="r"?"Developer render":"Real photo"}</span>${p3dLink(o,opt.agent)?`<a class="so-3d" href="${esc(p3dLink(o,opt.agent))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>View this home in 3D</a>`:""}</div>
     <div class="so-body">
       <div class="so-title"><div><span class="so-k">${esc(o.hlTitle||"SPECIAL "+(o.deal==="rent"?"RENTAL":"SALE")+" OFFER")}</span><h1>${unitNameHTML(o,false)}</h1><p>${esc(pubTitle(o))}</p></div>
         <div class="so-price"><b>${esc(sale?aed(o.price):aed(o.rent))}</b><span>${sale?(o.size?"AED "+fmt(o.price/o.size)+" / sq ft":""):"per year"}${o.deal==="both"?" · or rent "+esc(aed(o.rent))+" / yr":""}</span></div></div>
@@ -4468,7 +4473,7 @@ function soDraw(full){const S=soState,c=$("#so .so-card"),offers=S.ids.map(id=>s
     <div class="so-prev" id="so-prev"></div>`;
   $("#so-prev").innerHTML=offers.map(o=>`<div class="so-scale">${soPage(o,S.opt)}</div>`).join("");
   const wa=$('#so [data-so="wa"]');const nm=S.opt.client?S.opt.client:"",a=AGENTS[S.opt.agent]||{};
-  wa.href="https://wa.me/?text="+encodeURIComponent((nm?"Dear "+nm+",\n\n":"")+offers.map(o=>offerLine(o)+"\n"+homeLink(o)).join("\n\n")+"\n\n"+VIEW_LINE);
+  wa.href="https://wa.me/?text="+encodeURIComponent((nm?"Dear "+nm+",\n\n":"")+offers.map(o=>offerLine(o)+"\n"+homeLink(o)+p3dLine(o,S.opt.agent)).join("\n\n")+"\n\n"+VIEW_LINE);
   soFit()}
 function soTighten(pg){const body=pg.querySelector(".so-body");const steps=["t1","t2","t3"];for(const s of steps){if(body.scrollHeight<=body.clientHeight+1)break;pg.classList.add(s)}}
 function soFit(){const p=$("#so-prev");if(!p)return;p.querySelectorAll(".so-page").forEach(soTighten);const w=p.clientWidth-4,s=Math.min(1,w/794);p.querySelectorAll(".so-scale").forEach(x=>{x.style.width=794*s+"px";x.style.height=1123*s+"px";x.firstElementChild.style.transform=`scale(${s})`})}
@@ -4480,10 +4485,11 @@ const soFile=(ext)=>{const offers=soState.ids.map(id=>soAll().find(o=>o.id===id)
 async function soCanvases(){await soLibs();const S=soState,offers=S.ids.map(id=>soAll().find(o=>o.id===id)).filter(Boolean),stage=$("#so-stage"),out=[];
   for(const o of offers){stage.innerHTML=soPage(o,S.opt);const pg=stage.firstElementChild;soTighten(pg);
     await Promise.all([...pg.querySelectorAll("img")].map(i=>i.complete&&i.naturalWidth?0:new Promise(r=>{i.onload=i.onerror=r})));try{await document.fonts.ready}catch(e){}
-    out.push(await html2canvas(pg,{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,width:794,height:1123,windowWidth:1200}))}
+    const lk=[...pg.querySelectorAll("a.so-3d")].map(a=>{const r=a.getBoundingClientRect(),p=pg.getBoundingClientRect();return {x:r.left-p.left,y:r.top-p.top,w:r.width,h:r.height,url:a.href}});
+    const cv=await html2canvas(pg,{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,width:794,height:1123,windowWidth:1200});cv.links=lk;out.push(cv)}
   stage.innerHTML="";return out}
 async function soPdfBlob(){const cs=await soCanvases(),{jsPDF}=window.jspdf,pdf=new jsPDF({unit:"px",format:[794,1123],orientation:"portrait",hotfixes:["px_scaling"]});
-  cs.forEach((c,i)=>{if(i)pdf.addPage([794,1123],"portrait");pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,794,1123)});return pdf.output("blob")}
+  cs.forEach((c,i)=>{if(i)pdf.addPage([794,1123],"portrait");pdf.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,794,1123);(c.links||[]).forEach(l=>pdf.link(l.x,l.y,l.w,l.h,{url:l.url}))});return pdf.output("blob")}
 async function soClick(e){if(e.target.id==="so"){closeSO();return}const b=e.target.closest("[data-so]");if(!b)return;const a=b.dataset.so;if(a==="close"){closeSO();return}if(a==="wa")return;
   const st=$("#so-status");b.disabled=true;st.textContent="Making the PDF…";
   try{if(a==="img"){const cs=await soCanvases();for(const [i,c] of cs.entries()){const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.92));await shareFile(blob,soFile("jpg").replace(".jpg",cs.length>1?"-"+(i+1)+".jpg":".jpg"),"Sales offer")}}
