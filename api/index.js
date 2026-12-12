@@ -91,12 +91,16 @@ const publicUser = u => ({ id: u.id, email: u.email, name: u.name, role: u.role,
 
 // Roles: admin and agent (the Orla team) see everything. Brokers (agents at other agencies) and clients
 // never receive unit numbers, owner details or internal notes: they're removed here, on the server.
-const ROLES = ["agent", "ceo", "broker", "client"];
+const ROLES = ["agent", "ceo", "broker", "client", "partner"];
 const SIGNUP_ROLES = ["agent", "broker", "client"]; // the CEO account is made by the admin only
-const ROLE_NAME = { admin: "Admin", agent: "Peninsula Stars team agent", broker: "External agent", client: "Buyer or tenant" };
+const ROLE_NAME = { admin: "Admin", agent: "Peninsula Stars team agent", broker: "External agent", client: "Buyer or tenant", partner: "Holiday home partner" };
 const isTeam = u => u && (u.role === "admin" || u.role === "agent");
 // The CEO sees what the team sees (team offers, floors, performance, chat) but no unit numbers or owners, and changes nothing.
 const isStaff = u => isTeam(u) || (u && u.role === "ceo");
+// A holiday home company working with the team (Talal, 12 Dec 2026): sees the team's homes like an agent does, but never a unit
+// number, owner, internal note or exact floor, and adds their own stock (My units). Their homes go to the team, not the website.
+const isPartner = u => !!u && u.role === "partner";
+const UNIT_RE = /\bunit\s*[#no.]*\s*[A-Z]?\d+[a-z]?\b\s*[·,-]?\s*/gi;
 // The admin and the CEO see every unit number, owner, listing, contact and request. Only the admin changes settings and accounts.
 const seesAll = u => !!u && (u.role === "admin" || u.role === "ceo");
 const TEAM_ONLY = ["tower", "unit", "owner", "ownerPhone", "ownerNote", "notes", "check", "internal"];
@@ -138,9 +142,19 @@ function forRole(data, user, id) {
     // Other agents see the floor band only (low, mid, high), like clients: the exact floor stays with the listing agent.
     return hideFloor(d);
   }
+  if (isPartner(user)) {
+    // The partner's own homes come back as they entered them; everyone else's without the unit, owner, notes or exact floor.
+    if (data.partnerUser && data.partnerUser === user.id) return data;
+    const d = { ...data };
+    if (d.unit || OWNER.some(k => d[k])) d.ownerHidden = true;
+    for (const k of [...TEAM_ONLY, "priceReview", "dupReview", "inv"]) delete d[k];
+    if (d.plan && typeof d.plan === "object" && d.plan.mark) { d.plan = { ...d.plan }; delete d.plan.mark; }
+    for (const k of ["title", "hl"]) if (typeof d[k] === "string") d[k] = d[k].replace(UNIT_RE, "").trim();
+    return hideFloor(d);
+  }
   const d = { ...data };
   for (const k of TEAM_ONLY) delete d[k];
-  if (typeof d.title === "string") d.title = d.title.replace(/\bunit\s*[#no.]*\s*\d+[a-z]?\b\s*[·,-]?\s*/gi, "").trim();
+  for (const k of ["title", "hl"]) if (typeof d[k] === "string") d[k] = d[k].replace(UNIT_RE, "").trim();
   delete d.plan; d.planOnRequest = true;
   return hideFloor(d);
 }
@@ -149,7 +163,11 @@ const PUBLIC_FIELDS = ["video", "b", "beds", "layout", "deal", "title", "price",
 // Clients see one home per agent, building, bedrooms, layout and deal: the lowest price, shown as a starting price ("from AED X").
 // The others stay with the agent, so the client gets in touch for them. The team and external agents see every home.
 const askPrice = d => d.deal === "rent" ? +d.rent : +d.price;
-const forPublic = (data, id) => hideFloor(with3d(id || "", data, Object.fromEntries(PUBLIC_FIELDS.filter(k => data[k] !== undefined && k !== "plan").map(k => [k, data[k]]))));
+const forPublic = (data, id) => {
+  const d = hideFloor(with3d(id || "", data, Object.fromEntries(PUBLIC_FIELDS.filter(k => data[k] !== undefined && k !== "plan").map(k => [k, data[k]]))));
+  for (const k of ["title", "hl"]) if (typeof d[k] === "string") d[k] = d[k].replace(UNIT_RE, "").trim();
+  return d;
+};
 
 async function currentUser(req) {
   const token = cookies(req)[COOKIE];
@@ -358,7 +376,7 @@ function cleanTour(u) {
   try { const x = new URL(String(u || "").trim()); return x.protocol === "https:" && /^(www\.)?(sketchfab\.com|my\.matterport\.com|kuula\.co|youtube\.com|m\.youtube\.com|youtu\.be)$/.test(x.hostname) ? x.href.slice(0, 300) : undefined; } catch (e) { return undefined; }
 }
 async function shareListing(listingId, email) {
-  const { rows: [l] } = await q("select l.data, u.agent_key from listings l join users u on u.id = l.user_id where l.id = $1", [listingId]);
+  const { rows: [l] } = await q("select l.data, l.user_id, u.agent_key, u.role, u.company, u.name from listings l join users u on u.id = l.user_id where l.id = $1", [listingId]);
   if (!l || !l.data.sharedOffer) return;
   // A duplicate unit waiting for the admin (or turned down) stays off the website and the team offers.
   if (l.data.dupReview && l.data.dupReview.status !== "approved") { await q("delete from offers where id = $1 and data->>'fromListing' = $2", [l.data.sharedOffer, listingId]); return; }
@@ -366,15 +384,21 @@ async function shareListing(listingId, email) {
   const LAYOUTS = { simplex: "simplex", duplex: "duplex", loft: "duplex loft", semipenthouse: "semi-penthouse" }, layout = LAYOUTS[d.layout] ? d.layout : undefined;
   const offer = {
     b: Math.max(1, Math.min(5, parseInt(d.b, 10) || 3)), beds, deal: d.deal === "rent" ? "rent" : d.deal === "both" ? "both" : "sale",
-    title: `${["Studio", "1 bed", "2 bed", "3 bed", "4 bed"][beds]}${layout ? " " + LAYOUTS[layout] : ""}, ${str(d.floor, 40)}${/floor/i.test(d.floor || "") ? "" : " floor"}`, layout,
+    title: `${["Studio", "1 bed", "2 bed", "3 bed", "4 bed"][beds]}${layout ? " " + LAYOUTS[layout] : ""}${d.floor ? `, ${str(d.floor, 40)}${/floor/i.test(d.floor) ? "" : " floor"}` : ""}`, layout,
     price: d.deal === "rent" ? null : price, rent: d.deal === "rent" ? price : d.deal === "both" ? Number(String(d.rent || "").replace(/[^0-9.]/g, "")) || null : null, size: Number(d.size) || null,
     floor: str(d.floor, 40), view: str(d.view, 80) || "On request", furn: str(d.furn, 40) || "—", baths: "—",
     status: SHARE_STATUS[d.status] || "Ready", avail: "Available", agent: str(d.agent, 40) || l.agent_key || "",
     hl: str(d.shareNote, 500), video: VIDEO_URL_RE.test(String(d.video || "")) ? d.video : undefined, teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent", notes: str(d.notes, 600) || undefined
   };
   // The agent's own photos (uploaded in My units) go with the shared offer.
-  const ph = Array.isArray(d.photos) ? d.photos.filter(p => p && /^(\/api\/media\?id=[A-Za-z0-9-]{1,64}|\/img\/u\d{3,5}-[a-z-]{2,30}\.webp)$/.test(String(p.u || ""))).slice(0, 30).map(p => ({ u: p.u, c: str(p.c, 80), t: "p" })) : [];
+  const ph = Array.isArray(d.photos) ? d.photos.filter(p => p && /^(\/api\/media\?id=[A-Za-z0-9-]{1,64}|\/img\/u[0-9][0-9a-z]{1,5}-[a-z-]{2,30}\.webp)$/.test(String(p.u || ""))).slice(0, 30).map(p => ({ u: p.u, c: str(p.c, 80), t: "p" })) : [];
   if (ph.length) offer.photos = ph;
+  // A home from the holiday home partner: the team's contact for it is the admin; the partner's name goes with it.
+  if (l.role === "partner") {
+    const { rows: [adm] } = await q("select agent_key from users where role = 'admin' and coalesce(agent_key, '') <> '' order by created_at limit 1");
+    Object.assign(offer, { agent: (adm && adm.agent_key) || "talal", partner: str(l.company || l.name, 120) || "Holiday home partner", partnerUser: l.user_id, src: "From " + (str(l.company || l.name, 120) || "the holiday home partner"), notes: undefined });
+    if (d.deal === "both") offer.deal = "both";
+  }
   if (d.priceReview && d.priceReview.status !== "approved") { offer.teamOnly = true; offer.pricePending = true; } else offer.pricePending = undefined;
   const { rows: [prev] } = await q("select data from offers where id = $1", [d.sharedOffer]);
   await q(`insert into offers (id, data, updated_at) values ($1, $2, now())
@@ -502,7 +526,7 @@ const routes = {
       q("select data from settings where id = 'app'"),
       q("select data from user_state where user_id = $1", [c.user.id])
     ]);
-    let rows = isStaff(c.user) ? offers.rows : offers.rows.filter(r => !r.data.teamOnly);
+    let rows = isStaff(c.user) || isPartner(c.user) ? offers.rows : offers.rows.filter(r => !r.data.teamOnly);
     // Every home is listed on its own (Talal, 5 Dec 2026), no "from" grouping.
     return { offers: rows.map(r => ({ ...r, data: forRole(r.data, c.user, r.id) })), settings: settings.rows[0]?.data || {}, state: state.rows[0]?.data || null };
   },
@@ -518,7 +542,7 @@ const routes = {
 
   // An agent's own units. Each agent reads only their own; the admin reads everyone's.
   "GET data/listings": async c => {
-    requireStaff(c);
+    requireActive(c); if (!isStaff(c.user) && !isPartner(c.user)) fail(403, "Only the Peninsula Stars team can do this.", "not_team");
     const admin = seesAll(c.user);
     const { rows } = await q(
       `select l.id, l.user_id, l.data, l.created_at, l.updated_at, u.name, u.email, u.agent_key
@@ -554,13 +578,33 @@ const routes = {
   },
 
   "PUT data/listings": async c => {
-    requireTeam(c);
+    requireActive(c); if (!isTeam(c.user) && !isPartner(c.user)) fail(403, "Only the Peninsula Stars team can do this.", "not_team");
     const id = str(c.body.id, 64), data = c.body.data;
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) fail(400, "Invalid listing id.");
     if (!data || typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > 20000) fail(400, "Invalid listing.");
     const { rows: [prev] } = await q("select user_id, data from listings where id = $1", [id]);
     if (prev && prev.user_id !== c.user.id && c.user.role !== "admin") fail(403, "This listing belongs to another agent.");
     if (typeof data.phone === "string") data.phone = cleanPhone(data.phone);
+    // The holiday home partner's stock: saved as they enter it and shared with the team straight away (never with the unit
+    // number or owner). It stays off the website until the admin shares it with everyone. No price check, goals or cheers.
+    if (isPartner(c.user)) {
+      for (const k of ["dupReview", "priceReview", "online", "onlineAt", "ownerUserId", "future", "remindAt", "remindNote"]) delete data[k];
+      if (!["sale", "rent", "both"].includes(data.deal)) data.deal = "rent";
+      Object.assign(data, { partner: true, agent: "", shareTo: prev && prev.data.shareTo === "all" ? "all" : "team", shareNote: str(data.shareNote ?? (prev && prev.data.shareNote), 500), sharedOffer: "s-" + id.slice(0, 60) });
+      if (!prev) {
+        const { rows: [n] } = await q("select count(*)::int as n from listings where user_id = $1", [c.user.id]);
+        if (n.n >= 1000) fail(400, "You've reached 1,000 homes. Delete old ones first.");
+        await q("insert into listings (id, user_id, data) values ($1, $2, $3)", [id, c.user.id, data]);
+      } else await q("update listings set data = $2, updated_at = now() where id = $1", [id, data]);
+      await shareListing(id, c.user.email);
+      if (!prev) {
+        const B = BNAME[+data.b] || "Peninsula", who = c.user.company || c.user.name || "The holiday home partner";
+        await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `${who} added a home: ${B}${data.unit ? " unit " + str(data.unit, 30) : ""}`]);
+        const { rows } = await q("select id from users where status = 'active' and role in ('admin','ceo')");
+        try { await pushTo(rows.map(x => x.id), { title: `New home from ${who}`, body: `${B} · ${["Studio", "1 bed", "2 bed", "3 bed", "4 bed"][Math.max(0, Math.min(4, parseInt(data.beds, 10) || 0))]}${data.unit ? " · unit " + str(data.unit, 30) : ""}`, url: "/app/#mine", tag: "pt-" + id }); } catch (e) { console.error("partner push", e); }
+      }
+      return { ok: true, split: null, warning: null, review: null, dup: null };
+    }
     // Sale & rent: one listing for sale and a separate one for rent (Talal, 3 Dec 2026). This listing keeps the sale,
     // and a copy with the same details, photos and owner becomes the rent listing (shared the same way, if shared).
     let rentCopy = null;
@@ -819,9 +863,11 @@ const routes = {
       await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Sent ${prev.name} a new invitation for their property`]);
       return { email: prev.email, password: pw, phone: prev.phone || phone, login: prev.email.endsWith("@mobile.peninsula") ? (prev.phone || phone) : prev.email, existing: true, url: appUrl(c.req) + "/app/" };
     }
-    const role = c.body.role === "broker" ? "broker" : "client", company = str(c.body.company, 120);
+    const role = c.body.role === "broker" ? "broker" : c.body.role === "partner" ? "partner" : "client", company = str(c.body.company, 120);
+    if (role === "partner" && c.user.role !== "admin") fail(403, "Only the admin can add a holiday home partner.", "not_admin");
     if (!name) fail(400, "Enter their full name.", "no_name");
     if (role === "broker" && !company) fail(400, "Enter the name of their agency.", "no_company");
+    if (role === "partner" && !company) fail(400, "Enter the name of their holiday home company.", "no_company");
     if (phone && phone.replace(/[^0-9]/g, "").length < 7) fail(400, "Check the mobile number.", "bad_phone");
     await limit("invite:" + c.user.id, 40, 86400);
     const ABC = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -834,7 +880,7 @@ const routes = {
       if (e.code === "23505") fail(409, "This email already has an account. Ask the admin for a new password link if they forgot it.", "exists");
       throw e;
     }
-    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Invited ${name} (${email}) as ${role === "broker" ? "an external agent" : "a client"}`]);
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Invited ${name} (${email}) as ${role === "broker" ? "an external agent" : role === "partner" ? "a holiday home partner" : "a client"}`]);
     return { email, password, phone, login: email.endsWith("@mobile.peninsula") ? phone : email, url: appUrl(c.req) + "/app/" };
   },
   "GET team/invites": async c => {
@@ -1656,7 +1702,7 @@ const routes = {
   },
 
   "POST data/listings/delete": async c => {
-    requireTeam(c);
+    requireActive(c); if (!isTeam(c.user) && !isPartner(c.user)) fail(403, "Only the Peninsula Stars team can do this.", "not_team");
     const { rows: [gone] } = await q("select data from listings where id = $1 and (user_id = $2 or $3)", [str(c.body.id, 64), c.user.id, c.user.role === "admin"]);
     if (gone && gone.data.sharedOffer) await q("delete from offers where id = $1 and data->>'fromListing' = $2", [gone.data.sharedOffer, str(c.body.id, 64)]);
     const { rowCount } = await q("delete from listings where id = $1 and (user_id = $2 or $3)", [str(c.body.id, 64), c.user.id, c.user.role === "admin"]);
@@ -1964,7 +2010,7 @@ const routes = {
 
   // Photos and floor plans: the admin uploads them already resized in the browser.
   "POST admin/media": async c => {
-    requireTeam(c);
+    requireActive(c); if (!isTeam(c.user) && !isPartner(c.user)) fail(403, "Only the Peninsula Stars team can do this.", "not_team");
     await limit("media:" + c.user.id, 200, 3600);
     const mime = String(c.body.mime || "");
     if (!["image/webp", "image/jpeg", "image/png"].includes(mime)) fail(400, "Use a JPEG, PNG or WebP image.");
