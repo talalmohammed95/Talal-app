@@ -388,7 +388,7 @@ async function shareListing(listingId, email) {
     price: d.deal === "rent" ? null : price, rent: d.deal === "rent" ? price : d.deal === "both" ? Number(String(d.rent || "").replace(/[^0-9.]/g, "")) || null : null, size: Number(d.size) || null,
     floor: str(d.floor, 40), view: str(d.view, 80) || "On request", furn: str(d.furn, 40) || "—", baths: "—",
     status: SHARE_STATUS[d.status] || "Ready", avail: "Available", agent: str(d.agent, 40) || l.agent_key || "",
-    hl: str(d.shareNote, 500), video: VIDEO_URL_RE.test(String(d.video || "")) ? d.video : undefined, teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent", notes: str(d.notes, 600) || undefined
+    hl: str(d.shareNote, 500), video: VIDEO_URL_RE.test(String(d.video || "")) || /^\/video\/p[1-5]-[a-z0-9-]{2,30}\.mp4$/.test(String(d.video || "")) ? d.video : undefined, teamOnly: d.shareTo !== "all", fromListing: listingId, tour: cleanTour(d.tour), tower: +d.b === 4 && ["A", "B"].includes(d.tower) ? d.tower : undefined, src: "Shared by the listing agent", notes: str(d.notes, 600) || undefined
   };
   // The agent's own photos (uploaded in My units) go with the shared offer.
   const ph = Array.isArray(d.photos) ? d.photos.filter(p => p && /^(\/api\/media\?id=[A-Za-z0-9-]{1,64}|\/img\/u[0-9][0-9a-z]{1,5}-[a-z-]{2,30}\.webp)$/.test(String(p.u || ""))).slice(0, 30).map(p => ({ u: p.u, c: str(p.c, 80), t: "p" })) : [];
