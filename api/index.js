@@ -1780,18 +1780,20 @@ const routes = {
   // Talal reminds an agent about one home: real photos within 72 hours, or it comes off the website until they're added.
   "POST admin/photo-remind": async c => {
     requireAdmin(c);
-    const id = str(c.body.id, 64);
-    const { rows: [o] } = await q("select data from offers where id = $1", [id]);
-    if (!o) fail(404, "Home not found.");
+    // One home (id) or all of an agent's homes at once (ids).
+    const ids = [...new Set((Array.isArray(c.body.ids) ? c.body.ids : [c.body.id]).map(x => str(x, 64)).filter(Boolean))].slice(0, 500);
+    const { rows: found } = await q("select id, data from offers where id = any($1)", [ids]);
+    if (!found.length) fail(404, "Home not found.");
+    const o = found[0];
     const { rows: [r] } = await q("select data from settings where id = 'photorem'");
     const units = { ...((r && r.data && r.data.units) || {}) };
-    if (c.body.action === "cancel") delete units[id];
-    else {
-      const hours = Math.max(1, Math.min(240, parseInt(c.body.hours, 10) || 72));
-      if (!units[id] || c.body.restart) units[id] = { start: new Date().toISOString(), end: new Date(Date.now() + hours * 3600e3).toISOString(), hours, by: c.user.email };
+    const hours = Math.max(1, Math.min(240, parseInt(c.body.hours, 10) || 72));
+    for (const { id } of found) {
+      if (c.body.action === "cancel") delete units[id];
+      else if (!units[id] || c.body.restart) units[id] = { start: new Date().toISOString(), end: new Date(Date.now() + hours * 3600e3).toISOString(), hours, by: c.user.email };
     }
     await q(`insert into settings (id, data, updated_at) values ('photorem', $1, now()) on conflict (id) do update set data = excluded.data, updated_at = now()`, [{ units }]);
-    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, (c.body.action === "cancel" ? "Cancelled the photos reminder for " : "Sent a 72-hour photos reminder for ") + str(o.data.title, 120)]);
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, (c.body.action === "cancel" ? "Cancelled the photos reminder for " : "Sent a 72-hour photos reminder for ") + (found.length > 1 ? found.length + " homes" : str(o.data.title, 120))]);
     return { units };
   },
 
