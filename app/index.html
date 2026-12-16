@@ -2164,11 +2164,13 @@ function mineToOffer(m){return{notes:m.notes||undefined,video:m.video||undefined
 // A unit an agent has shared shows once, as its shared offer.
 // all() is called dozens of times in one redraw: it's worked out once and reused until the redraw ends (the next task).
 let ALLC=null;const all=()=>{if(ALLC)return ALLC;ALLC=allFresh();queueMicrotask(()=>{ALLC=null});return ALLC};
+// Another agent's listing, seen by an agent (not the admin or the CEO): read-only, like a teammate's offer.
+const peerL=m=>m&&m._own===false&&!(isAdmin||isCEO());
 const allFresh=()=>{const live=new Set(OFFERS.map(o=>o.id));
   // A shared listing shows once, as its offer; for whoever can see the listing (its agent, the admin) the offer keeps the unit number, owner and plan.
-  const sh={};mine.concat(teamListings).forEach(m=>{if(m.sharedOffer)sh[m.sharedOffer]=m});
+  const sh={};mine.concat(teamListings).filter(m=>!peerL(m)).forEach(m=>{if(m.sharedOffer)sh[m.sharedOffer]=m});
   const offers=OFFERS.map(o=>{const m=sh[o.id];return m?Object.assign({},o,{unit:m.unit||o.unit,owner:m.owner||o.owner,ownerPhone:m.phone||o.ownerPhone,plan:o.plan||m.plan,tour:o.tour||m.tour,photos:Array.isArray(m.photos)&&m.photos.length?m.photos:o.photos,tower:o.tower||m.tower,listingId:m.id,priceReview:m.priceReview,dupReview:m.dupReview}):o});
-  return offers.concat(mine.concat(teamListings).filter(m=>!(m.sharedOffer&&live.has(m.sharedOffer))).map(mineToOffer)).map(fillUnit).map(enrich)};
+  return offers.concat(mine.concat(teamListings).filter(m=>!(m.sharedOffer&&live.has(m.sharedOffer))).map(m=>{const o=mineToOffer(m);return peerL(m)?Object.assign(o,{mine:false,own:false,teamUnit:true,peer:true,unit:null,owner:undefined,ownerPhone:undefined,hl:m.shareNote||"",src:"Listed by "+((AGENTS[m.agent]||{}).name||(m._by&&m._by.name)||"a teammate")}):o})).map(fillUnit).map(enrich)};
 function refGet(){let k=ssGet("orla.ref");if(!k){try{const r=JSON.parse(localStorage.getItem("orla.ref")||"null");if(r&&r.k&&Date.now()-r.at<30*864e5)k=r.k}catch(e){}}return k||""}
 function refSet(k){if(!/^[a-z0-9_-]{2,30}$/i.test(k||""))return;try{sessionStorage.setItem("orla.ref",k)}catch(e){}try{localStorage.setItem("orla.ref",JSON.stringify({k,at:Date.now()}))}catch(e){}}
 const refKey=()=>{try{if(!(VISITOR||ROLE==="client"))return""}catch(e){return""}const k=refGet();return k&&AGENTS[k]?k:""};

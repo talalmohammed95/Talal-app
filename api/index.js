@@ -124,6 +124,18 @@ function floorFromUnit(d) {
   const n = +digits.slice(0, -2);
   return n > 0 && n < 100 ? { ...d, floor: ORD(n) } : d;
 }
+// Another agent's listing, as a teammate sees it: what the home is, never who owns it or which unit it is.
+const PEER_KEYS = ["b", "beds", "deal", "view", "floor", "furn", "size", "price", "rent", "status", "layout", "tower", "photos", "video", "tour", "plan",
+  "cheques", "availableFrom", "agent", "shareNote", "date", "online", "sharedOffer", "shareTo", "future", "avail", "baths", "parking", "balcony", "adTitle", "adText"];
+function peerListing(data) {
+  const src = floorFromUnit(data || {}), d = {};
+  for (const k of PEER_KEYS) if (src[k] !== undefined) d[k] = src[k];
+  if (src.unit || OWNER.some(k => src[k]) || src.phone) d.ownerHidden = true;
+  if (d.plan && typeof d.plan === "object") { d.plan = { ...d.plan }; delete d.plan.mark; }
+  for (const k of ["shareNote", "adTitle", "adText"]) if (typeof d[k] === "string") d[k] = d[k].replace(UNIT_RE, "").replace(/\+?\d[\d\s-]{7,}\d/g, "").trim();
+  if (Array.isArray(d.photos)) d.photos = d.photos.map(p => p && typeof p === "object" ? { u: p.u, c: typeof p.c === "string" ? p.c.replace(UNIT_RE, "").trim() : p.c, t: p.t } : p);
+  return hideFloor(d);
+}
 function forRole(data, user, id) {
   // Every role gets the home's 3D layout (worked out from its plan, type or size) before anything is hidden.
   data = with3d(id || "", data, { ...data });
@@ -561,13 +573,18 @@ const routes = {
   // An agent's own units. Each agent reads only their own; the admin reads everyone's.
   "GET data/listings": async c => {
     requireActive(c); if (!isStaff(c.user) && !isPartner(c.user)) fail(403, "Only the Peninsula Stars team can do this.", "not_team");
-    const admin = seesAll(c.user);
+    const admin = seesAll(c.user), agent = !admin && isStaff(c.user);
+    // Agents see the whole team's stock like Talal does (Talal, 16 Dec 2026): their own listings in full, every other agent's
+    // listing read-only, without the unit number, the owner, private notes or the exact floor (the floor band only).
     const { rows } = await q(
-      `select l.id, l.user_id, l.data, l.created_at, l.updated_at, u.name, u.email, u.agent_key
+      `select l.id, l.user_id, l.data, l.created_at, l.updated_at, u.name, u.email, u.agent_key, u.role
        from listings l join users u on u.id = l.user_id
-       ${admin ? "" : "where l.user_id = $1"} order by l.created_at`, admin ? [] : [c.user.id]);
-    return { listings: rows.map(r => ({ id: r.id, data: r.data, createdAt: r.created_at, updatedAt: r.updated_at, own: r.user_id === c.user.id,
-      by: { id: r.user_id, name: r.name, email: r.email, agentKey: r.agent_key } })) };
+       ${admin || agent ? "" : "where l.user_id = $1"} order by l.created_at`, admin || agent ? [] : [c.user.id]);
+    return { listings: rows.filter(r => admin || r.user_id === c.user.id || r.role !== "partner").map(r => {
+      const own = r.user_id === c.user.id;
+      return { id: r.id, data: admin || own ? r.data : peerListing(r.data), createdAt: r.created_at, updatedAt: r.updated_at, own,
+        by: { id: r.user_id, name: r.name, email: admin || own ? r.email : undefined, agentKey: r.agent_key } };
+    }) };
   },
 
   // Units the team added in the last days, for the "new on the team" alert. Teammates see the home and the floor band,
