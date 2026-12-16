@@ -172,11 +172,17 @@ const forPublic = (data, id) => {
 // The 48-hour real-photos deadline (Talal, 16 Dec 2026): the homes on the website without real photos when Talal starts it.
 // Once it ends, those still without real photos stay off the website until the agent adds them (nothing is deleted).
 const hasRealPh = d => Array.isArray(d.photos) && d.photos.some(p => p && (p.t || "p") === "p" && !/brochure/i.test(String(p.c || "")));
+// Plus the reminders Talal sends home by home (72 hours each): { offerId: { start, end, by } }.
 async function photoRule() {
-  const { rows: [r] } = await q("select data from settings where id = 'photodl'");
-  return r && r.data && r.data.end && Array.isArray(r.data.ids) ? r.data : null;
+  const { rows } = await q("select id, data from settings where id in ('photodl', 'photorem')");
+  const b = rows.find(r => r.id === "photodl"), u = rows.find(r => r.id === "photorem");
+  return { bulk: b && b.data && b.data.end && Array.isArray(b.data.ids) ? b.data : null, units: (u && u.data && u.data.units) || {} };
 }
-const offForPhotos = (rule, id, d) => !!(rule && Date.parse(rule.end) <= Date.now() && rule.ids.includes(id) && !hasRealPh(d));
+const offForPhotos = (rule, id, d) => {
+  if (!rule || hasRealPh(d)) return false;
+  const now = Date.now(), u = rule.units[id];
+  return !!((rule.bulk && Date.parse(rule.bulk.end) <= now && rule.bulk.ids.includes(id)) || (u && Date.parse(u.end) <= now));
+};
 
 async function currentUser(req) {
   const token = cookies(req)[COOKIE];
@@ -540,7 +546,7 @@ const routes = {
     // The team sees which homes are off the website for want of real photos.
     if (isStaff(c.user)) rows = rows.map(r => offForPhotos(rule, r.id, r.data) ? { ...r, data: { ...r.data, offPhotos: true } } : r);
     // Every home is listed on its own (Talal, 5 Dec 2026), no "from" grouping.
-    return { offers: rows.map(r => ({ ...r, data: forRole(r.data, c.user, r.id) })), settings: settings.rows[0]?.data || {}, state: state.rows[0]?.data || null, photoDeadline: isStaff(c.user) ? rule : undefined };
+    return { offers: rows.map(r => ({ ...r, data: forRole(r.data, c.user, r.id) })), settings: settings.rows[0]?.data || {}, state: state.rows[0]?.data || null, photoDeadline: isStaff(c.user) ? rule.bulk : undefined, photoUnits: isStaff(c.user) ? rule.units : undefined };
   },
 
   "PUT data/state": async c => {
@@ -1769,6 +1775,24 @@ const routes = {
     await q(`insert into settings (id, data, updated_at) values ('photodl', $1, now()) on conflict (id) do update set data = excluded.data, updated_at = now()`, [rule]);
     await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Started the ${hours}-hour photos deadline for ${ids.length} homes`]);
     return { rule };
+  },
+
+  // Talal reminds an agent about one home: real photos within 72 hours, or it comes off the website until they're added.
+  "POST admin/photo-remind": async c => {
+    requireAdmin(c);
+    const id = str(c.body.id, 64);
+    const { rows: [o] } = await q("select data from offers where id = $1", [id]);
+    if (!o) fail(404, "Home not found.");
+    const { rows: [r] } = await q("select data from settings where id = 'photorem'");
+    const units = { ...((r && r.data && r.data.units) || {}) };
+    if (c.body.action === "cancel") delete units[id];
+    else {
+      const hours = Math.max(1, Math.min(240, parseInt(c.body.hours, 10) || 72));
+      if (!units[id] || c.body.restart) units[id] = { start: new Date().toISOString(), end: new Date(Date.now() + hours * 3600e3).toISOString(), hours, by: c.user.email };
+    }
+    await q(`insert into settings (id, data, updated_at) values ('photorem', $1, now()) on conflict (id) do update set data = excluded.data, updated_at = now()`, [{ units }]);
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, (c.body.action === "cancel" ? "Cancelled the photos reminder for " : "Sent a 72-hour photos reminder for ") + str(o.data.title, 120)]);
+    return { units };
   },
 
   "POST admin/offers/delete": async c => {
