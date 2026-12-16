@@ -169,6 +169,15 @@ const forPublic = (data, id) => {
   return d;
 };
 
+// The 48-hour real-photos deadline (Talal, 16 Dec 2026): the homes on the website without real photos when Talal starts it.
+// Once it ends, those still without real photos stay off the website until the agent adds them (nothing is deleted).
+const hasRealPh = d => Array.isArray(d.photos) && d.photos.some(p => p && (p.t || "p") === "p" && !/brochure/i.test(String(p.c || "")));
+async function photoRule() {
+  const { rows: [r] } = await q("select data from settings where id = 'photodl'");
+  return r && r.data && r.data.end && Array.isArray(r.data.ids) ? r.data : null;
+}
+const offForPhotos = (rule, id, d) => !!(rule && Date.parse(rule.end) <= Date.now() && rule.ids.includes(id) && !hasRealPh(d));
+
 async function currentUser(req) {
   const token = cookies(req)[COOKIE];
   if (!token) return null;
@@ -526,9 +535,12 @@ const routes = {
       q("select data from settings where id = 'app'"),
       q("select data from user_state where user_id = $1", [c.user.id])
     ]);
-    let rows = isStaff(c.user) || isPartner(c.user) ? offers.rows : offers.rows.filter(r => !r.data.teamOnly);
+    const rule = await photoRule();
+    let rows = isStaff(c.user) || isPartner(c.user) ? offers.rows : offers.rows.filter(r => !r.data.teamOnly && !offForPhotos(rule, r.id, r.data));
+    // The team sees which homes are off the website for want of real photos.
+    if (isStaff(c.user)) rows = rows.map(r => offForPhotos(rule, r.id, r.data) ? { ...r, data: { ...r.data, offPhotos: true } } : r);
     // Every home is listed on its own (Talal, 5 Dec 2026), no "from" grouping.
-    return { offers: rows.map(r => ({ ...r, data: forRole(r.data, c.user, r.id) })), settings: settings.rows[0]?.data || {}, state: state.rows[0]?.data || null };
+    return { offers: rows.map(r => ({ ...r, data: forRole(r.data, c.user, r.id) })), settings: settings.rows[0]?.data || {}, state: state.rows[0]?.data || null, photoDeadline: isStaff(c.user) ? rule : undefined };
   },
 
   "PUT data/state": async c => {
@@ -1746,6 +1758,19 @@ const routes = {
     return { ok: true };
   },
 
+  // Talal starts (or stops) the 48-hour deadline for real photos. ids: the homes on the website without real photos right now.
+  "POST admin/photo-deadline": async c => {
+    requireAdmin(c);
+    if (c.body.action === "stop") { await q("delete from settings where id = 'photodl'"); await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, "Stopped the 48-hour photos deadline"]); return { rule: null }; }
+    const ids = Array.isArray(c.body.ids) ? [...new Set(c.body.ids.map(x => str(x, 64)).filter(Boolean))].slice(0, 2000) : [];
+    if (!ids.length) fail(400, "Every home on the website already has real photos.");
+    const hours = Math.max(1, Math.min(240, parseInt(c.body.hours, 10) || 48));
+    const rule = { start: new Date().toISOString(), end: new Date(Date.now() + hours * 3600e3).toISOString(), hours, ids, by: c.user.email };
+    await q(`insert into settings (id, data, updated_at) values ('photodl', $1, now()) on conflict (id) do update set data = excluded.data, updated_at = now()`, [rule]);
+    await q("insert into activity (by_user, by_email, text) values ($1, $2, $3)", [c.user.id, c.user.email, `Started the ${hours}-hour photos deadline for ${ids.length} homes`]);
+    return { rule };
+  },
+
   "POST admin/offers/delete": async c => {
     requireAdmin(c);
     const id = str(c.body.id, 64);
@@ -1864,9 +1889,9 @@ const routes = {
     return { sale: Math.round(sale), rent: Math.round(rent), homes };
   },
   "GET public/offers": async c => {
-    const { rows } = await q("select id, data from offers order by id");
+    const [{ rows }, rule] = await Promise.all([q("select id, data from offers order by id"), photoRule()]);
     c.cache = "public, max-age=60, s-maxage=60";
-    return { offers: rows.filter(r => !["Sold", "Rented"].includes(r.data.avail) && !r.data.teamOnly).map(r => ({ id: r.id, ...forPublic(r.data, r.id) })) };
+    return { offers: rows.filter(r => !["Sold", "Rented"].includes(r.data.avail) && !r.data.teamOnly && !offForPhotos(rule, r.id, r.data)).map(r => ({ id: r.id, ...forPublic(r.data, r.id) })) };
   },
 
   // The agents' names and phones and the purchase fees, for visitors browsing without an account.
@@ -1901,7 +1926,7 @@ const routes = {
     }
     let pub = null;
     if (offerId) { const { rows: [o] } = await q("select data from offers where id = $1", [offerId]); pub = o ? o.data : null; }
-    const onWebsite = !!(pub && !pub.teamOnly && !["Sold", "Rented"].includes(pub.avail));
+    const onWebsite = !!(pub && !pub.teamOnly && !["Sold", "Rented"].includes(pub.avail)) && !offForPhotos(await photoRule(), offerId, pub);
     const goal = await teamGoal(), on = (d.online && typeof d.online === "object" ? d.online : (pub && pub.online) || {});
     const [{ rows: [v] }, { rows: [ld] }, { rows: [st] }] = await Promise.all([
       offerId ? q("select count(*)::int as n, count(distinct vid)::int as people from visits where offer_id = $1", [offerId]) : Promise.resolve({ rows: [{ n: 0, people: 0 }] }),
