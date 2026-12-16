@@ -580,7 +580,7 @@ const routes = {
       `select l.id, l.user_id, l.data, l.created_at, l.updated_at, u.name, u.email, u.agent_key, u.role
        from listings l join users u on u.id = l.user_id
        ${admin || agent ? "" : "where l.user_id = $1"} order by l.created_at`, admin || agent ? [] : [c.user.id]);
-    return { listings: rows.filter(r => admin || r.user_id === c.user.id || r.role !== "partner").map(r => {
+    return { listings: rows.map(r => {
       const own = r.user_id === c.user.id;
       return { id: r.id, data: admin || own ? r.data : peerListing(r.data), createdAt: r.created_at, updatedAt: r.updated_at, own,
         by: { id: r.user_id, name: r.name, email: admin || own ? r.email : undefined, agentKey: r.agent_key } };

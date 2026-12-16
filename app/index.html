@@ -2285,7 +2285,7 @@ const focusLabel=f=>f.map(x=>x==="duplex"?"duplexes":"P"+x).join(", ").replace(/
 function offerGroup(o){const k=myKey();if((o.mine&&o.own)||(k&&o.agent===k))return 0;if(o.teamUnit||o.fromListing||o.mine)return 1;return 2}
 /* Offers open on the agent's own building: a welcome card with their stock there, and the list filtered to it. */
 function focusDefault(){if(!isTeam()||window.__unitLink||new URLSearchParams(location.search).get("home"))return;const f=myFocus();if(!f.length)return;let done=null;try{done=sessionStorage.getItem("orla.focusOpen")}catch(e){}if(done)return;
-  try{sessionStorage.setItem("orla.focusOpen","1")}catch(e){}const b=f.find(x=>x!=="duplex");if(b&&!state.q){state.bld=String(b);if(state.type==="duplex")state.type="";syncFilters();setTimeout(()=>{try{renderList()}catch(e){}},0)}
+  try{sessionStorage.setItem("orla.focusOpen","1")}catch(e){}const b=f.find(x=>x!=="duplex");if(b&&!state.q&&state.bld){state.bld="";syncFilters();setTimeout(()=>{try{renderList()}catch(e){}},0)}
   try{const l=filtered(),cur=l.find(o=>o.id===state.sel);if(l.length&&(!cur||offerGroup(cur)!==0)){state.sel=l[0].id;store.set("orla.sel",l[0].id)}}catch(e){}}
 function focusHeroHTML(){if(!isTeam())return"";const f=myFocus();if(!f.length)return"";const A=all().filter(o=>!isDone(o)),mk=myKey();
   const inF=(o,x)=>x==="duplex"?(o.layout==="duplex"||o.layout==="loft"):+o.b===+x;
