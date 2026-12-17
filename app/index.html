@@ -5997,8 +5997,8 @@ function repCard(c){const r=c.r,k=REPS.push({r,client:c.client||""})-1,rent=r.de
     ${r.note?`<p class="src">${esc(r.note)}</p>`:""}<div class="actions"><button class="btn primary sm" data-rep="${k}">${ic("download")}Download the PDF</button></div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rep]");if(!b)return;const R=REPS[+b.dataset.rep];if(R){b.disabled=true;repPdf(R.r,R.client).catch(x=>toast(x.message)).finally(()=>b.disabled=false)}});
 // From the Offers page: the current filters (sale or rent, type, building) make the report.
-function repBtnSync(){const b=$("#rep-btn");if(b)b.hidden=!(SRV&&isTeam());const x=$("#sheet-btn");if(x)x.hidden=!(isAdmin||isCEO())}
-/* Listings sheet: one row per home, the layout Talal uses (building, unit, beds, price, type, view, size, avg rent). Admin and CEO only, as it shows unit numbers. */
+function repBtnSync(){const b=$("#rep-btn");if(b)b.hidden=!(SRV&&isTeam());const x=$("#sheet-btn");if(x)x.hidden=!(isAdmin||isCEO()||(SRV&&isTeam()&&!PARTNER))}
+/* Listings sheet: one row per home, the layout Talal uses (building, unit, beds, price, type, view, size, avg rent). Team agents get it too: all() already hides other agents' unit numbers and exact floors from them. */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
 function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
   for(const [name,txt] of files){const n=enc.encode(name),d=enc.encode(txt),c=CRC(d),h=new DataView(new ArrayBuffer(30));
@@ -6021,7 +6021,7 @@ function xlsxBlob(rows,widths){const x=v=>String(v??"").replace(/[&<>"]/g,c=>({"
 function sheetRows(){const mln=n=>n<1e6?Math.round(n/1000)+"k":(n/1e6).toFixed(3).replace(/\.?0+$/,"")+"mln",k=n=>Math.round(n/1000)+"k";
   const bedTxt=o=>o.beds===0?"Studio":o.beds!=null&&o.beds!==""?o.beds+"bhk":"";
   const mktRent=o=>{const bl=BLD[o.b],bt=o.beds===0?"Studio":o.beds+" Bed";const r=RENT_MKT.find(r=>r[0]===bl&&r[1]===bt);const m=r&&/AED ([\d,]+)/.exec(r[3]);return m?k(+m[1].replace(/,/g,"")):""};
-  const g={};for(const o of all()){if(isDone(o))continue;const key=o.unit?`${o.b}|${o.tower||""}|${o.unit}`:"id|"+o.id;const r=g[key]||(g[key]={b:+o.b||0,tower:o.tower||"",unit:o.unit||"",o,sale:null,rent:null});
+  const g={};for(const o of all()){if(isDone(o))continue;const key=o.unit?`${o.b}|${o.tower||""}|${o.unit}|${o.agent||""}`:"id|"+o.id;const r=g[key]||(g[key]={b:+o.b||0,tower:o.tower||"",unit:o.unit||"",o,sale:null,rent:null});
     if(o.deal!=="rent"&&o.price)r.sale=o.price;if(o.deal!=="sale"&&o.rent)r.rent=o.rent;if(!known(r.o.view)&&known(o.view))r.o=Object.assign({},r.o,{view:o.view});if(!r.o.size&&o.size)r.o=Object.assign({},r.o,{size:o.size})}
   const un=u=>parseInt(String(u).replace(/\D/g,""))||99999;
   const list=Object.values(g).sort((a,b)=>a.b-b.b||String(a.tower).localeCompare(String(b.tower))||un(a.unit)-un(b.unit)||(a.sale||a.rent||0)-(b.sale||b.rent||0));
