@@ -1484,7 +1484,7 @@ html.native .a2ban,html.native #a2hs{display:none!important}
 #medsheet .medc>span{background:rgba(201,164,106,.25);color:#E2C590}
 #medsheet .medc.gold{grid-column:1/-1!important;width:auto!important;background:var(--gold,#A8854F)}
 #medsheet .mvcard p,#medsheet .mvcard small{opacity:1}
-</style>
+#sheet-btn:not([hidden]){display:contents}</style>
 <script src="/config.js"></script>
 <script src="/track.js" defer></script>
 </head>
@@ -1622,7 +1622,7 @@ html.ldr-on .hero .anim,html.ldr-on .m-w>span,html.ldr-on .logo .mark .st{animat
           </details>
           <div class="fchips" id="f-chips"></div>
         </div>
-        <div class="repbar"><p class="summary num" id="summary"></p><button class="btn sm" type="button" id="rep-btn" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Client report (PDF)</button><button class="btn sm" type="button" id="sheet-btn" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Listings sheet (Excel)</button></div>
+        <div class="repbar"><p class="summary num" id="summary"></p><button class="btn sm" type="button" id="rep-btn" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Client report (PDF)</button><span id="sheet-btn" hidden><button class="btn sm" type="button" data-sheet="mine"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>My listings (PDF)</button><button class="btn sm" type="button" data-sheet="team"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Team listings (PDF)</button></span></div>
         <div class="list" id="list"></div>
       </div>
       <div id="detail"></div>
@@ -5998,43 +5998,30 @@ function repCard(c){const r=c.r,k=REPS.push({r,client:c.client||""})-1,rent=r.de
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rep]");if(!b)return;const R=REPS[+b.dataset.rep];if(R){b.disabled=true;repPdf(R.r,R.client).catch(x=>toast(x.message)).finally(()=>b.disabled=false)}});
 // From the Offers page: the current filters (sale or rent, type, building) make the report.
 function repBtnSync(){const b=$("#rep-btn");if(b)b.hidden=!(SRV&&isTeam());const x=$("#sheet-btn");if(x)x.hidden=!(isAdmin||isCEO()||(SRV&&isTeam()&&!PARTNER))}
-/* Listings sheet: one row per home, the layout Talal uses (building, unit, beds, price, type, view, size, avg rent). Team agents get it too: all() already hides other agents' unit numbers and exact floors from them. */
-const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
-function zipStore(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
-  for(const [name,txt] of files){const n=enc.encode(name),d=enc.encode(txt),c=CRC(d),h=new DataView(new ArrayBuffer(30));
-    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,n.length,true);
-    parts.push(new Uint8Array(h.buffer),n,d);const e=new DataView(new ArrayBuffer(46));
-    e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
-    cen.push(new Uint8Array(e.buffer),n);off+=30+n.length+d.length}
-  const cs=cen.reduce((a,b)=>a+b.length,0),z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
-  return new Blob([...parts,...cen,new Uint8Array(z.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
-function xlsxBlob(rows,widths){const x=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const col=i=>String.fromCharCode(65+i);
-  const body=rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,ci)=>v===""||v==null?"":`<c r="${col(ci)}${ri+1}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join("")+"</row>").join("");
-  const cols="<cols>"+widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")+"</cols>";
-  return zipStore([
-   ["[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
-   ["_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-   ["xl/workbook.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Listings" sheetId="1" r:id="rId1"/></sheets></workbook>'],
-   ["xl/_rels/workbook.xml.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
-   ["xl/worksheets/sheet1.xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+cols+'<sheetData>'+body+'</sheetData></worksheet>']])}
-function sheetRows(){const mln=n=>n<1e6?Math.round(n/1000)+"k":(n/1e6).toFixed(3).replace(/\.?0+$/,"")+"mln",k=n=>Math.round(n/1000)+"k";
-  const bedTxt=o=>o.beds===0?"Studio":o.beds!=null&&o.beds!==""?o.beds+"bhk":"";
-  const mktRent=o=>{const bl=BLD[o.b],bt=o.beds===0?"Studio":o.beds+" Bed";const r=RENT_MKT.find(r=>r[0]===bl&&r[1]===bt);const m=r&&/AED ([\d,]+)/.exec(r[3]);return m?k(+m[1].replace(/,/g,"")):""};
-  const g={};for(const o of all()){if(isDone(o))continue;const key=o.unit?`${o.b}|${o.tower||""}|${o.unit}|${o.agent||""}`:"id|"+o.id;const r=g[key]||(g[key]={b:+o.b||0,tower:o.tower||"",unit:o.unit||"",o,sale:null,rent:null});
-    if(o.deal!=="rent"&&o.price)r.sale=o.price;if(o.deal!=="sale"&&o.rent)r.rent=o.rent;if(!known(r.o.view)&&known(o.view))r.o=Object.assign({},r.o,{view:o.view});if(!r.o.size&&o.size)r.o=Object.assign({},r.o,{size:o.size})}
-  const un=u=>parseInt(String(u).replace(/\D/g,""))||99999;
-  const list=Object.values(g).sort((a,b)=>a.b-b.b||String(a.tower).localeCompare(String(b.tower))||un(a.unit)-un(b.unit)||(a.sale||a.rent||0)-(b.sale||b.rent||0));
-  const out=[["","","","Price","Type","View","Size","Avg Rent"]];let last=null;
-  for(const r of list){const grp=r.b+"|"+(hasTowers(r.b)?r.tower:"");if(last!==null&&grp!==last)out.push(["","","","","","","",""]);last=grp;const o=r.o;
-    const txt=[o.view,o.title,o.hl].join(" "),type=/corner/i.test(txt)?"Corner":/straight/i.test(txt)?"Straight":"";
-    const unit=r.unit?(hasTowers(r.b)&&r.tower?r.tower:"")+r.unit:"";
-    const price=r.sale?mln(r.sale):r.rent?k(r.rent)+" rent /yr":"";
-    out.push([BLD[r.b]||"Peninsula",unit,bedTxt(o),price,type,known(o.view)?o.view:"",o.size?fmt(o.size)+"sq.ft":"",mktRent(o)])}
+/* Listings sheet (PDF), the layout Talal uses: building, unit, beds, price, type, view, size. Sale and rent in their own sections, each home at its own price.
+   "Mine" = the homes of the signed-in agent; "Team" = every home on the platform. all() already hides other agents' unit numbers and exact floors from agents. */
+function sheetRows(scope){const me=myKey(),mln=n=>n<1e6?Math.round(n/1000)+"k":(n/1e6).toFixed(3).replace(/\.?0+$/,"")+"mln",k=n=>Math.round(n/1000)+"k /yr";
+  const bedTxt=o=>o.beds===0?"Studio":o.beds!=null&&o.beds!==""?o.beds+"bhk":"",un=u=>parseInt(String(u).replace(/\D/g,""))||99999,seen=new Set(),out={sale:[],rent:[]};
+  for(const o of all()){if(isDone(o))continue;if(scope==="mine"&&(!me||o.agent!==me))continue;
+    for(const deal of ["sale","rent"]){const amt=deal==="sale"?(o.deal!=="rent"&&o.price):(o.deal!=="sale"&&o.rent);if(!amt)continue;
+      const key=o.unit?[deal,o.b,o.tower||"",o.unit,o.agent||"",amt].join("|"):deal+"|"+o.id;if(seen.has(key))continue;seen.add(key);
+      const txt=[o.view,o.title,o.hl].join(" ");
+      out[deal].push({b:+o.b||0,tower:hasTowers(o.b)?o.tower||"":"",unit:o.unit||"",amt,cells:[BLD[o.b]||"Peninsula",o.unit?(hasTowers(o.b)&&o.tower?o.tower:"")+o.unit:"",bedTxt(o),deal==="sale"?mln(amt):k(amt),/corner/i.test(txt)?"Corner":/straight/i.test(txt)?"Straight":"",known(o.view)?o.view:"",o.size?fmt(o.size)+"sq.ft":""]})}}
+  for(const d of ["sale","rent"])out[d].sort((a,b)=>a.b-b.b||String(a.tower).localeCompare(String(b.tower))||un(a.unit)-un(b.unit)||a.amt-b.amt);
   return out}
-document.addEventListener("click",e=>{if(!e.target.closest("#sheet-btn"))return;try{const rows=sheetRows(),b=xlsxBlob(rows,[18,9,8,16,10,30,12,10]),a=document.createElement("a");
-  a.href=URL.createObjectURL(b);a.download="Peninsula Stars listings "+new Date().toISOString().slice(0,10)+".xlsx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
-  toast((rows.filter(r=>r[0]).length-1)+" homes in the sheet")}catch(x){toast(x.message)}});
+async function sheetPdf(scope){const r=sheetRows(scope),n=r.sale.length+r.rent.length;if(!n){toast(scope==="mine"?"You have no homes on the platform yet":"No homes to list");return}
+  await soLibs();const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"}),M=30,W=[92,50,44,70,52,167,60],H=17,X=W.reduce((a,w,i)=>(a.push(a[i]+w),a),[M]);let y=48;
+  const nm=scope==="mine"?((profile&&profile.name)||AGENTS[myKey()]?.name||"My")+"'s listings":"Peninsula Stars · team listings";
+  pdf.setFont("helvetica","bold");pdf.setFontSize(15);pdf.setTextColor(25);pdf.text(nm,M,y);pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.setTextColor(110);
+  pdf.text(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" · "+n+" listing"+(n===1?"":"s")+" · Peninsula Stars",M,y+14);y+=34;
+  const row=(cells,bold)=>{if(y+H>812){pdf.addPage();y=40}pdf.setDrawColor(200);pdf.setLineWidth(.5);
+    for(let i=0;i<W.length;i++){pdf.rect(X[i],y,W[i],H);const t=String(cells[i]||"");if(t){pdf.setFont("helvetica",bold?"bold":"normal");pdf.setFontSize(9);pdf.setTextColor(25);pdf.text(pdf.splitTextToSize(t,W[i]-8)[0],X[i]+4,y+12)}}y+=H};
+  for(const d of ["sale","rent"]){const L=r[d];if(!L.length)continue;if(y+H*4>812){pdf.addPage();y=40}
+    pdf.setFont("helvetica","bold");pdf.setFontSize(11);pdf.setTextColor(25);pdf.text(d==="sale"?`For sale (${L.length})`:`For rent (${L.length})`,M,y+10);y+=18;
+    row(["","","",d==="sale"?"Price":"Rent","Type","View","Size"]);let last=null;
+    for(const h of L){const g=h.b+"|"+h.tower;if(last!==null&&g!==last)row([]);last=g;row(h.cells)}y+=18}
+  pdf.save((scope==="mine"?"My listings ":"Team listings ")+new Date().toISOString().slice(0,10)+".pdf");toast(n+" listing"+(n===1?"":"s")+" in the PDF")}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-sheet]");if(!b)return;b.disabled=true;try{await sheetPdf(b.dataset.sheet)}catch(x){toast(x.message)}finally{b.disabled=false}});
 document.addEventListener("click",async e=>{if(!e.target.closest("#rep-btn"))return;const b=$("#rep-btn");b.disabled=true;
   try{const beds=/^\d$/.test(state.type||"")?+state.type:null,deal=state.deal==="sale"?"sale":"rent";
     const r=await api("team/client-report",{deal,beds,count:10,buildings:state.bld?[+state.bld]:[]});if(!r.count){toast("No homes match these filters");return}await repPdf(r,"")}catch(x){toast(x.message)}finally{b.disabled=false}});
