@@ -6012,8 +6012,10 @@ function sheetRows(scope){const me=myKey(),mln=n=>n<1e6?Math.round(n/1000)+"k":(
 async function sheetPdf(scope){const r=sheetRows(scope),n=r.sale.length+r.rent.length;if(!n){toast(scope==="mine"?"You have no homes on the platform yet":"No homes to list");return}
   await soLibs();const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"}),M=30,W=[92,50,44,70,52,167,60],H=17,X=W.reduce((a,w,i)=>(a.push(a[i]+w),a),[M]);let y=48;
   const nm=scope==="mine"?((profile&&profile.name)||AGENTS[myKey()]?.name||"My")+"'s listings":"Peninsula Stars · team listings";
-  pdf.setFont("helvetica","bold");pdf.setFontSize(15);pdf.setTextColor(25);pdf.text(nm,M,y);pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.setTextColor(110);
-  pdf.text(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" · "+n+" listing"+(n===1?"":"s")+" · Peninsula Stars",M,y+14);y+=34;
+  let lg=null;try{const bl=await (await fetch("/icon-192.png")).blob();lg=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)})}catch(x){}
+  const tx=lg?M+52:M;if(lg)pdf.addImage(lg,"PNG",M,y-22,42,42);
+  pdf.setFont("helvetica","bold");pdf.setFontSize(15);pdf.setTextColor(25);pdf.text(nm,tx,y-2);pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.setTextColor(110);
+  pdf.text(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" · "+n+" listing"+(n===1?"":"s")+" · Peninsula Stars",tx,y+12);y+=40;
   const row=(cells,bold)=>{if(y+H>812){pdf.addPage();y=40}pdf.setDrawColor(200);pdf.setLineWidth(.5);
     for(let i=0;i<W.length;i++){pdf.rect(X[i],y,W[i],H);const t=String(cells[i]||"");if(t){pdf.setFont("helvetica",bold?"bold":"normal");pdf.setFontSize(9);pdf.setTextColor(25);pdf.text(pdf.splitTextToSize(t,W[i]-8)[0],X[i]+4,y+12)}}y+=H};
   for(const d of ["sale","rent"]){const L=r[d];if(!L.length)continue;if(y+H*4>812){pdf.addPage();y=40}
