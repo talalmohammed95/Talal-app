@@ -6001,7 +6001,7 @@ function repBtnSync(){const b=$("#rep-btn");if(b)b.hidden=!(SRV&&isTeam());const
 /* Listings sheet (PDF), the layout Talal uses: building, unit, beds, price, type, view, size. Sale and rent in their own sections, each home at its own price.
    "Mine" = the homes of the signed-in agent; "Team" = every home on the platform. all() already hides other agents' unit numbers and exact floors from agents. */
 function sheetRows(scope,ext){const me=myKey(),mln=n=>n<1e6?Math.round(n/1000)+"k":(n/1e6).toFixed(3).replace(/\.?0+$/,"")+"mln",k=n=>Math.round(n/1000)+"k /yr";
-  const bedTxt=o=>o.beds===0?"Studio":o.beds!=null&&o.beds!==""?o.beds+"bhk":"",un=u=>parseInt(String(u).replace(/\D/g,""))||99999,seen=new Set(),out={sale:[],rent:[]};
+  const bedTxt=o=>{const lay={duplex:"duplex",loft:"duplex loft",simplex:"simplex",semipenthouse:"semi-penthouse"}[o.layout]||"";return o.beds===0||o.beds==="0"?"Studio":o.beds!=null&&o.beds!==""?(o.beds+" bed"+(lay?" "+lay:"")):""},un=u=>parseInt(String(u).replace(/\D/g,""))||99999,seen=new Set(),out={sale:[],rent:[]};
   for(const o of all()){if(isDone(o))continue;if(scope==="mine"&&(!me||o.agent!==me))continue;if(ext&&(o.teamOnly||o.offSite||o.pricePending))continue;
     for(const deal of ["sale","rent"]){const amt=deal==="sale"?(o.deal!=="rent"&&o.price):(o.deal!=="sale"&&o.rent);if(!amt)continue;
       const key=o.unit?[deal,o.b,o.tower||"",o.unit,o.agent||"",amt].join("|"):deal+"|"+o.id;if(seen.has(key))continue;seen.add(key);
@@ -6012,7 +6012,7 @@ function sheetRows(scope,ext){const me=myKey(),mln=n=>n<1e6?Math.round(n/1000)+"
 /* For outside agents: no unit numbers or exact floors, only Low / Mid / High floor (from the floor, else the unit: 609 -> 6). */
 const extBand=o=>{const f=bandF(o.floor);if(f)return f;const d=String(o.unit||"").match(/\d{3,4}/);return d?bandF(String(+d[0].slice(0,-2))):""};
 async function sheetPdf(scope,deal,ext){const r=sheetRows(scope,ext),ds=deal==="all"?["sale","rent"]:[deal],n=ds.reduce((a,d)=>a+r[d].length,0),dw=deal==="sale"?"for sale":deal==="rent"?"for rent":"for sale and rent";if(!n){toast(scope==="mine"?"You have no homes "+dw+" on the platform":"No homes "+dw);return}
-  await soLibs();const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"}),M=30,team=scope==="team",W=team&&!ext?[66,36,34,50,42,106,52,76,73]:ext?[80,52,38,58,42,118,54,93]:[80,42,40,60,42,124,56,91],H=17,X=W.reduce((a,w,i)=>(a.push(a[i]+w),a),[M]);let y=48;
+  await soLibs();const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"}),M=30,team=scope==="team",W=team&&!ext?[62,34,52,48,38,100,50,76,75]:ext?[74,50,56,56,40,110,54,95]:[76,40,56,58,40,118,56,91],H=17,X=W.reduce((a,w,i)=>(a.push(a[i]+w),a),[M]);let y=48;
   const nm=ext?(scope==="mine"?((profile&&profile.name)||AGENTS[myKey()]?.name||"Peninsula Stars")+"'s listings":"Peninsula Stars listings")+" "+dw:(scope==="mine"?((profile&&profile.name)||AGENTS[myKey()]?.name||"My")+"'s listings":"Peninsula Stars · team listings")+" "+dw;
   let lg=null;try{const bl=await (await fetch("/icon-192.png")).blob();lg=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)})}catch(x){}
   const tx=lg?M+52:M;if(lg)pdf.addImage(lg,"PNG",M,y-22,42,42);
