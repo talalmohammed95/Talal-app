@@ -6006,22 +6006,22 @@ function sheetRows(scope){const me=myKey(),mln=n=>n<1e6?Math.round(n/1000)+"k":(
     for(const deal of ["sale","rent"]){const amt=deal==="sale"?(o.deal!=="rent"&&o.price):(o.deal!=="sale"&&o.rent);if(!amt)continue;
       const key=o.unit?[deal,o.b,o.tower||"",o.unit,o.agent||"",amt].join("|"):deal+"|"+o.id;if(seen.has(key))continue;seen.add(key);
       const txt=[o.view,o.title,o.hl].join(" ");
-      out[deal].push({b:+o.b||0,tower:hasTowers(o.b)?o.tower||"":"",unit:o.unit||"",amt,cells:[BLD[o.b]||"Peninsula",o.unit?(hasTowers(o.b)&&o.tower?o.tower:"")+o.unit:"",bedTxt(o),deal==="sale"?mln(amt):k(amt),/corner/i.test(txt)?"Corner":/straight/i.test(txt)?"Straight":"",known(o.view)?o.view:"",o.size?fmt(o.size)+"sq.ft":"",(AGENTS[o.agent]&&AGENTS[o.agent].name)||String(o.src||"").replace(/^Listed by /,"")||""]})}}
+      out[deal].push({b:+o.b||0,tower:hasTowers(o.b)?o.tower||"":"",unit:o.unit||"",amt,cells:[BLD[o.b]||"Peninsula",o.unit?(hasTowers(o.b)&&o.tower?o.tower:"")+o.unit:"",bedTxt(o),deal==="sale"?mln(amt):k(amt),/corner/i.test(txt)?"Corner":/straight/i.test(txt)?"Straight":"",known(o.view)?o.view:"",o.size?fmt(o.size)+"sq.ft":"",known(o.furn||o.furnishing)?String(o.furn||o.furnishing).split(",")[0].trim():"",(AGENTS[o.agent]&&AGENTS[o.agent].name)||String(o.src||"").replace(/^Listed by /,"")||""]})}}
   for(const d of ["sale","rent"])out[d].sort((a,b)=>a.b-b.b||String(a.tower).localeCompare(String(b.tower))||un(a.unit)-un(b.unit)||a.amt-b.amt);
   return out}
 async function sheetPdf(scope,deal){const r=sheetRows(scope),ds=deal==="all"?["sale","rent"]:[deal],n=ds.reduce((a,d)=>a+r[d].length,0),dw=deal==="sale"?"for sale":deal==="rent"?"for rent":"for sale and rent";if(!n){toast(scope==="mine"?"You have no homes "+dw+" on the platform":"No homes "+dw);return}
-  await soLibs();const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"}),M=30,team=scope==="team",W=team?[84,46,40,58,46,126,57,78]:[92,50,44,70,52,167,60],H=17,X=W.reduce((a,w,i)=>(a.push(a[i]+w),a),[M]);let y=48;
+  await soLibs();const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:"pt",format:"a4"}),M=30,team=scope==="team",W=team?[66,36,34,50,42,106,52,76,73]:[80,42,40,60,42,124,56,91],H=17,X=W.reduce((a,w,i)=>(a.push(a[i]+w),a),[M]);let y=48;
   const nm=(scope==="mine"?((profile&&profile.name)||AGENTS[myKey()]?.name||"My")+"'s listings":"Peninsula Stars · team listings")+" "+dw;
   let lg=null;try{const bl=await (await fetch("/icon-192.png")).blob();lg=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(bl)})}catch(x){}
   const tx=lg?M+52:M;if(lg)pdf.addImage(lg,"PNG",M,y-22,42,42);
   pdf.setFont("helvetica","bold");pdf.setFontSize(15);pdf.setTextColor(25);pdf.text(nm,tx,y-2);pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.setTextColor(110);
   pdf.text(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" · "+n+" listing"+(n===1?"":"s")+" · Peninsula Stars",tx,y+12);y+=40;
   const row=(cells,bold)=>{if(y+H>812){pdf.addPage();y=40}pdf.setDrawColor(200);pdf.setLineWidth(.5);
-    for(let i=0;i<W.length;i++){pdf.rect(X[i],y,W[i],H);const t=String(cells[i]||"");if(t){pdf.setFont("helvetica",bold?"bold":"normal");pdf.setFontSize(9);pdf.setTextColor(25);pdf.text(pdf.splitTextToSize(t,W[i]-8)[0],X[i]+4,y+12)}}y+=H};
+    for(let i=0;i<W.length;i++){pdf.rect(X[i],y,W[i],H);const t=String(cells[i]||"");if(t){pdf.setFont("helvetica",bold?"bold":"normal");let fs=team?8.5:9;pdf.setFontSize(fs);while(fs>6.5&&pdf.getTextWidth(t)>W[i]-7){fs-=.5;pdf.setFontSize(fs)}pdf.setTextColor(25);pdf.text(pdf.splitTextToSize(t,W[i]-7)[0],X[i]+3.5,y+12)}}y+=H};
   for(const d of ds){const L=r[d];if(!L.length)continue;if(y+H*4>812){pdf.addPage();y=40}
     pdf.setFont("helvetica","bold");pdf.setFontSize(11);pdf.setTextColor(25);pdf.text(d==="sale"?`For sale (${L.length})`:`For rent (${L.length})`,M,y+10);y+=18;
-    row(["","","",d==="sale"?"Price":"Rent","Type","View","Size"].concat(team?["Agent"]:[]));let last=null;
-    for(const h of L){const g=h.b+"|"+h.tower;if(last!==null&&g!==last)row([]);last=g;row(team?h.cells:h.cells.slice(0,7))}y+=18}
+    row(["","","",d==="sale"?"Price":"Rent","Type","View","Size","Furnishing"].concat(team?["Agent"]:[]));let last=null;
+    for(const h of L){const g=h.b+"|"+h.tower;if(last!==null&&g!==last)row([]);last=g;row(team?h.cells:h.cells.slice(0,8))}y+=18}
   pdf.save((scope==="mine"?"My listings ":"Team listings ")+dw+" "+new Date().toISOString().slice(0,10)+".pdf");toast(n+" listing"+(n===1?"":"s")+" in the PDF")}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-sheet]");if(!b)return;b.disabled=true;try{await sheetPdf(b.dataset.sheet,b.dataset.deal)}catch(x){toast(x.message)}finally{b.disabled=false}});
 document.addEventListener("click",async e=>{if(!e.target.closest("#rep-btn"))return;const b=$("#rep-btn");b.disabled=true;
