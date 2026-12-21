@@ -796,6 +796,12 @@ table.utable .pr{color:var(--accent-ink);font-weight:700;white-space:nowrap}
 body[data-role="ceo"] .tab[data-view="mine"],body[data-role="ceo"] .tab[data-view="clients"],body[data-role="ceo"] .tab[data-view="admin"],body[data-role="ceo"] [data-goto="mine"],body[data-role="ceo"] [data-invite],body[data-role="ceo"] #iv-panel,body[data-role="ceo"] [data-ai-fill],body[data-role="ceo"] [data-ai-new],body[data-role="ceo"] [data-lead-done],body[data-role="ceo"] .shbox,body[data-role="ceo"] [data-tower-set]{display:none!important}
 body:not([data-role="ceo"]):not([data-role="admin"]) .tab[data-view="train"],body:not([data-role="ceo"]):not([data-role="admin"]) .tab[data-view="review"],body:not([data-role="ceo"]):not([data-role="admin"]) .tab[data-view="visitors"],body:not([data-role="ceo"]):not([data-role="admin"]) [data-goto="visitors"],body:not([data-role="ceo"]):not([data-role="admin"]) [data-goto="review"],body:not([data-role="ceo"]):not([data-role="admin"]) [data-goto="train"]{display:none!important}
 body.guest .tab[data-view="chat"]{display:none!important}
+/* Public website (visitors, clients, outside agents): keep it simple. The team keeps every tool. */
+body.guest #ksearch,body.guest #find-btn,body.guest #bn-more,body.guest #mynote,body.guest [data-c3-glb],body.guest #d-present,body.guest #present-short,
+body.guest .suncard .sunviz,body.guest .suncard .sunlinks a,body.guest .suncard .src{display:none!important}
+body.guest .suncard .sunfacts{margin:0}
+body.guest .suncard:has(.sunfacts) .sunh span{display:none}
+
 .chatpanel{display:flex;flex-direction:column;gap:10px;padding:14px}
 .chatthread{display:flex;flex-direction:column;gap:6px;min-height:260px;max-height:calc(100vh - 330px);overflow-y:auto;padding:4px 2px;overscroll-behavior:contain}
 .chday{align-self:center;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
@@ -2475,7 +2481,7 @@ function sunHours(t0,b){let n=0;for(let m=0;m<1440;m+=10){const p=sunAt(t0+m*6e4
 const SUN={};
 function sunCard(o){const f=facingOf(o.view),now=new Date(),dx=new Date(now.getTime()+4*3600e3),st=SUN[o.id]||(SUN[o.id]={m:dx.getUTCMonth(),h:sunAt(now.getTime()).alt>3?dx.getUTCHours():16});
   return `<div class="suncard" data-sun="${esc(o.id)}"><div class="sunh"><b>${ic("sun")}Sun & views</b><span>${f.length?esc(f.map(x=>x.t).join(" · ")):"Sunrise, sunset and the sun's path at the Peninsula"}</span></div><div class="sunbody">${sunInner(o,st,f)}</div>
-    <div class="sunlinks"><a class="btn sm" target="_blank" rel="noopener" href="https://app.shadowmap.org/?lat=${PEN_LOC.lat}&lng=${PEN_LOC.lng}&zoom=17&time=${sunWhen(st)}">${ic("globe")}Sun and shadows in 3D</a><button type="button" class="btn sm" data-c3d>${ic("building")}The community in 3D</button><a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((BLD[o.b]||"The Peninsula")+" Business Bay Dubai")}">${ic("pin")}Map and 360° street view</a></div>
+    <div class="sunlinks"><a class="btn sm" target="_blank" rel="noopener" href="https://app.shadowmap.org/?lat=${PEN_LOC.lat}&lng=${PEN_LOC.lng}&zoom=17&time=${sunWhen(st)}">${ic("globe")}Sun and shadows in 3D</a><button type="button" class="btn sm" data-c3d>${ic("building")}${isTeam()?"The community in 3D":"Explore in 3D"}</button><a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((BLD[o.b]||"The Peninsula")+" Business Bay Dubai")}">${ic("pin")}Map and 360° street view</a></div>
     <p class="src">Worked out from the sun's position over Business Bay${f.length?" and the view in the brochure":""}. Directions are approximate, and neighbouring towers can shade lower floors: the 3D view shows the shadows.</p></div>`}
 function sunWhen(st){const y=new Date().getUTCFullYear();return dxbDay(y,st.m,21)+st.h*3600e3}
 function sunInner(o,st,f){const y=new Date().getUTCFullYear(),t0=dxbDay(y,st.m,21),day=sunDay(t0),at=sunAt(t0+st.h*3600e3),mn=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -3833,8 +3839,8 @@ function renderShowroom(){const A=all().filter(o=>!isDone(o)),first=hello();
       <h2>${first?"Welcome, "+esc(first)+".":"Welcome to the Peninsula."}<br><em>${A.filter(o=>!isDone(o)).length} homes</em> on the water.</h2>
       <p>${broker?"Browse every home we can offer your clients, with photos, floor plans and full costs. Unit numbers are shared by the listing agent when you book a viewing.":"Five waterfront buildings by Select Group, seven minutes from Downtown Dubai. Tell us what you need and we'll pick three homes for you."}</p>
       ${broker?"":(()=>{const L=A.filter(o=>!isDone(o)),PS=window.__pubStats,sv=L.filter(o=>(o.deal==="sale"||o.deal==="both")&&+o.price>0).reduce((t,o)=>t+(+o.price),0),rv=L.filter(o=>(o.deal==="rent"||o.deal==="both")&&+o.rent>0).reduce((t,o)=>t+(+o.rent),0),m=v=>v>=1e9?(v/1e9).toFixed(2)+"B":v>=1e6?(v/1e6).toFixed(1)+"M":Math.round(v/1e3)+"k";
-        return sv||rv?`<div class="sh-worth">${sv?`<div><b>AED ${m(sv)}</b><span>worth of homes for sale</span></div>`:""}${rv?`<div><b>AED ${m(rv)}</b><span>worth of homes for rent, per year</span></div>`:""}<div><b>${L.length}</b><span>homes available now</span></div></div>`:""})()}
-      <div class="sh-cta"><button class="btn primary big" data-find>${ic("star")}${broker?"Find 3 options for a client":"Help me choose a home"}</button><button class="btn big ghost" data-goto="offers">${ic("building")}See all homes</button></div></div>
+        return sv||rv?`<div class="sh-worth">${sv&&isTeam()?`<div><b>AED ${m(sv)}</b><span>worth of homes for sale</span></div>`:""}${rv&&isTeam()?`<div><b>AED ${m(rv)}</b><span>worth of homes for rent, per year</span></div>`:""}<div><b>${L.length}</b><span>homes available now</span></div></div>`:""})()}
+      <div class="sh-cta"><button class="btn primary big" data-find>${ic("star")}${broker?"Find 3 options for a client":"Find my home"}</button><button class="btn big ghost" data-goto="offers">${ic("building")}See all homes</button></div></div>
   </section>
   <section class="spanel"><div class="shead"><div><p class="kick">With real photos</p><h3>Homes you can see inside</h3></div><button class="btn" data-goto="offers">See all ${A.length}${ic("arrowr")}</button></div>
     <div class="hgrid">${feat.map(o=>homeCard(o)).join("")}</div></section>
@@ -7157,7 +7163,7 @@ body.p3d-open{overflow:hidden}
  var m=document.createElement("div");m.id="mbmenu";m.hidden=true;m.setAttribute("role","menu");
  m.innerHTML='<p class="mb-k">Free account: book viewings, save homes and get floor plans.</p>'+
   '<div class="mb-b"><button class="btn" type="button" data-mb="in">Log in</button><button class="btn primary" type="button" data-mb="up">Sign up</button></div><hr>'+
-  '<button class="mb-l" type="button" data-mb="find">'+ico("M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z")+'Help me choose a home</button>'+
+  '<button class="mb-l" type="button" data-mb="find">'+ico("M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z")+'Find my home</button>'+
   '<a class="mb-l" href="/?site=1">'+ico("M3 11l9-7 9 7M5 10v10h14V10")+'Peninsula website</a>';
  document.body.appendChild(m);var sc=document.createElement("div");sc.id="mb-scrim";sc.hidden=true;document.body.appendChild(sc);
  function set(o){m.hidden=!o;sc.hidden=!o;b.setAttribute("aria-expanded",String(o));b.innerHTML=o?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'}
