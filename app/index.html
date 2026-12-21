@@ -6021,7 +6021,7 @@ async function sheetPdf(scope,deal,ext){const r=sheetRows(scope,ext),ds=deal==="
   if(ext){const me=AGENTS[myKey()]||{},who=(profile&&profile.name)||me.name||"",ph=(profile&&profile.phone)||me.phone||"";if(who||ph)pdf.text("Contact: "+[who,ph].filter(Boolean).join(" · "),tx,y+24)}y+=ext?50:40;
   const row=(cells,bold)=>{if(y+H>812){pdf.addPage();y=40}pdf.setDrawColor(200);pdf.setLineWidth(.5);
     for(let i=0;i<W.length;i++){pdf.rect(X[i],y,W[i],H);const t=String(cells[i]||"");if(t){pdf.setFont("helvetica",bold?"bold":"normal");let fs=team&&!ext?8.5:9;pdf.setFontSize(fs);while(fs>6.5&&pdf.getTextWidth(t)>W[i]-7){fs-=.5;pdf.setFontSize(fs)}pdf.setTextColor(25);pdf.text(pdf.splitTextToSize(t,W[i]-7)[0],X[i]+3.5,y+12)}}y+=H};
-  for(const d of ds){const L=r[d];if(!L.length)continue;if(y+H*4>812){pdf.addPage();y=40}
+  let pg=0;for(const d of ds){const L=r[d];if(!L.length)continue;/* sale on the first page, rent starts on its own page */if(pg++||y+H*4>812){pdf.addPage();y=40}
     pdf.setFont("helvetica","bold");pdf.setFontSize(11);pdf.setTextColor(25);pdf.text(d==="sale"?`For sale (${L.length})`:`For rent (${L.length})`,M,y+10);y+=18;
     row(["",ext?"Floor":"","",d==="sale"?"Price":"Rent","Type","View","Size","Furnishing"].concat(team&&!ext?["Agent"]:[]));let last=null;
     for(const h of L){const g=h.b+"|"+h.tower;if(last!==null&&g!==last)row([]);last=g;row(team&&!ext?h.cells:h.cells.slice(0,8))}y+=18}
