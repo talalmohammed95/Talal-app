@@ -800,6 +800,7 @@ body.guest .tab[data-view="chat"]{display:none!important}
 body.guest #ksearch,body.guest #find-btn,body.guest #bn-more,body.guest #mynote,body.guest [data-c3-glb],body.guest #d-present,body.guest #present-short,
 body.guest .suncard .sunviz,body.guest .suncard .sunlinks a,body.guest .suncard .src{display:none!important}
 body.guest .suncard .sunfacts{margin:0}
+body.guest .sh-worth,body.guest .tabmore{display:none!important}
 body.guest .suncard:has(.sunfacts) .sunh span{display:none}
 
 .chatpanel{display:flex;flex-direction:column;gap:10px;padding:14px}
@@ -2597,7 +2598,7 @@ function renderDetail(){
         <div class="wide actions"><button class="btn primary" id="e-save">Save for everyone</button><button class="btn" id="e-full">Edit all details</button></div></div></details>`:""}
       ${isTeam()?"":`<div class="agent"><div class="who"><img class="aph" src="${esc(agentImg(o))}" alt=""><div><b>${esc(a.name)}${topStar(o.agent)}</b><span>Orla Properties L.L.C · BRN 41837</span></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="phone num">${esc(a.phone)}</span>${isTeam()?"":`<a class="btn primary" ${leadAttrs(o,"viewing")}>${ic("chat")}Book a viewing</a>`}<button class="btn" id="d-phone">Copy number</button></div></div>`}
       ${!isTeam()&&topAgent()&&topAgent().key!==o.agent&&topAgent().phone?`<p class="topnote"><span class="topstar" style="margin:0 6px 0 0">★</span>Prefer our top performer? <a href="${esc(waTo(topAgent().phone,"Hello "+topAgent().name.split(" ")[0]+", I'm interested in the "+bedsWord(o.beds).toLowerCase()+" in "+BLD[o.b]+". Can you help me?"))}" target="_blank" rel="noopener">WhatsApp ${esc(topAgent().name.split(" ")[0])}</a></p>`:""}
-      <p class="src">Source: ${esc(o.src)}. Market: DLD-registered deals, ${esc(MKT.asOf)}. Drive times approx.: Dubai Mall 7 min · Business Bay Metro 7 min · DIFC 12 min · DXB 16 min.</p>
+      <p class="src">${o.src&&isTeam()?"Source: "+esc(o.src)+". ":""}Market: DLD-registered deals, ${esc(MKT.asOf)}. Drive times approx.: Dubai Mall 7 min · Business Bay Metro 7 min · DIFC 12 min · DXB 16 min.</p>
     </div></article>`;
   fillCharts(el);wireNote(o);wireP3d(o);
   $("#d-star").onclick=()=>{toggleStar(o.id)};
@@ -2616,15 +2617,16 @@ function toggleStar(id){const add=!starred.has(id);add?starred.add(id):starred.d
 function saveStar(){persist();$("#cnt-short").textContent=starred.size}
 
 /* ---------------- Shortlist ---------------- */
+document.addEventListener("click",e=>{if(e.target.closest("[data-short-all]"))show("offers")});
 function renderShort(){
   const l=all().filter(o=>starred.has(o.id));
   $("#cnt-short").textContent=l.length;
-  $("#shortlist").innerHTML=l.length?l.map(o=>cardHTML(o,false)).join(""):'<div class="empty">No offers yet. Open an offer and tap “Add to shortlist”.</div>';
+  $("#shortlist").innerHTML=l.length?l.map(o=>cardHTML(o,false)).join(""):(isTeam()?'<div class="empty">No offers yet. Open an offer and tap “Add to shortlist”.</div>':'<div class="empty">No homes saved yet. Open a home and tap “Add to shortlist” to keep it here.<br><button class="btn primary" type="button" data-short-all style="margin-top:12px">See all homes</button></div>');$("#clear-short").hidden=!l.length;
   const cl=clients.find(c=>c.id===state.client);
   $("#short-text").value=l.length?"Hi"+(cl?" "+cl.name.split(" ")[0]:"")+", here are the Peninsula options we discussed:\n\n"+l.map(offerText).join("\n\n———\n\n"):"";
   // Clients and external agents: their own saved homes, and one tap to ask the agent about them.
   const me=!isTeam();$("#short-h").textContent=me?"My shortlist":"Client shortlist";
-  $("#short-lede").textContent=me?"The homes you've saved. Compare them full screen, or send the list to your agent to ask about viewings.":"Star offers in the Offers tab to collect them here, then present them full screen or copy one WhatsApp-ready message for your client.";
+  $("#short-lede").textContent=me?"The homes you've saved. Send the list to your agent to ask about viewings.":"Star offers in the Offers tab to collect them here, then present them full screen or copy one WhatsApp-ready message for your client.";
   $("#present-short").textContent=me?"View full screen":"Present to client";$("#copy-short").hidden=me;$("#short-text").hidden=me;
   const ask=$("#short-ask");if(ask){const a=l.length?agentOf(l[0]):null;ask.hidden=!me||!l.length||!a||!a.phone;
     if(a&&a.phone)ask.href=waTo(a.phone,`Hello ${firstName(a.name)}, I'm ${hello()||"interested"} and I'd like to know more about these homes on the Peninsula website:\n\n`+l.map(o=>"• "+typeOf(o)+" in "+BLD[o.b]+" ("+priceTxt(o)+")\n  "+homeLink(o)).join("\n")+"\n\nCan we arrange viewings?")}
@@ -3736,7 +3738,7 @@ const CEO_HIDE=["mine","clients","admin"];
 const canTrain=()=>isAdmin||isCEO();
 const ROLE_LABEL={admin:"Admin",ceo:"CEO",team:"Peninsula Stars team",broker:"External agent",client:"Client"};
 const TEAM_VIEWS=["acts","appr","soon","visitors","review","train","chat","assist","analysis","reports","clients","mine","admin","team","docs"];
-function setRole(r){ROLE=r;document.body.dataset.role=r;document.body.classList.toggle("guest",!isTeam());
+function setRole(r){ROLE=r;document.body.dataset.role=r;document.body.classList.toggle("guest",!isTeam());{const sm=document.querySelector(".appbar .wm small");if(sm)sm.textContent=isTeam()?"Offers · Business Bay":"Business Bay · Dubai Canal"}
   document.querySelectorAll('.tab[data-view="offers"] > span:not(.count)').forEach(s=>s.textContent=isTeam()?"Offers":"Homes");
   const fb=$("#find-btn span");if(fb)fb.textContent=isTeam()?"New request":"Find my home";
   PAGES.oedit=["pen","Edit this home","Change the price, rent, status, photos and details. Everyone sees the change straight away."];PAGES.offers=isTeam()?["building","Offers","Browse, filter, compare and present every unit"]:["building","Homes","Every available home, with photos, floor plans and full costs"];
@@ -5739,9 +5741,9 @@ function best3(deal){const L=all().filter(o=>!isDone(o)&&(o.avail||"Available")=
   for(const c of r){if(out.length===3)break;if(!out.includes(c.o))out.push(c.o)}return out}
 function bestWhy(o,deal){const x=o.x,ref=deal==="rent"?x.vsR:x.vs,m=deal==="rent"?x.mR:x.mS,w=[];
   if(ref!=null&&ref<=-0.02)w.push(isTeam()?`${Math.round(-ref*100)}% under the ${m&&m.src?"registered":"market"} average`:`${Math.round(-ref*100)}% cheaper than similar homes`);
-  if(deal==="sale"&&x.gy&&x.gy>=0.055)w.push((x.gy*100).toFixed(1)+(isTeam()?"% rental yield":"% a year from rent"));
+  if(deal==="sale"&&x.gy&&x.gy>=0.055)w.push((x.gy*100).toFixed(1)+(isTeam()?"% rental yield":"% a year if rented out"));
   if(x.reduced)w.push("Price just reduced");
-  if(known(o.view)&&w.length<2)w.push(o.view+" view");
+  if(known(o.view)&&w.length<2&&isTeam())w.push(o.view+" view");
   if(!w.length)w.push(o.size?fmt(o.size)+" sq ft":"Ready to move in");return w.slice(0,2)}
 function bestCard(o,i,deal){const ph=photosOf(o)[0],a=agentOf(o),team=isTeam(),price=fromW(o)+(deal==="rent"?aed(o.rent)+" a year":aed(o.price));
   const floor=team?(known(o.floor)?o.floor+(/floor/i.test(o.floor)?"":" floor"):""):(o.x&&o.x.band?{low:"Low floor",mid:"Mid floor",high:"High floor"}[o.x.band]||"":"");
