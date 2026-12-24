@@ -2146,13 +2146,16 @@ const planUrl=g=>g.src||(API+"/team/guide/plan?doc="+encodeURIComponent(g.doc)+"
 function unitPlan(b,tower,unit){const g=guideOf(b,tower,unit);return g&&g.img&&g.type?{u:planUrl(g),c:"Floor plan · "+g.type+(g.size?" · "+fmt(g.size)+" sq ft":""),type:g.type,g,mark:g.mark||null}:null}
 // The unit's box on a brochure plan, when this person knows the unit number and the plan shown is the brochure's plan for it.
 function markFor(url,b,tower,unit){if(!isTeam()||!unit||!url)return null;const g=guideOf(b,tower,unit);return g&&g.mark&&g.img&&planUrl(g)===url?g.mark:null}
-const mkAttr=m=>Array.isArray(m)&&m.length===4?` data-mk="${m.map(Number).join(",")}"`:"";
+const mkAttr=m=>Array.isArray(m)&&(m.length===4||(m.length>=6&&m.length%2===0))?` data-mk="${m.map(Number).join(",")}"`:"";
 // Draws the yellow box into a copy of the plan (cached), so it looks the same everywhere: on screen, full screen and when shared.
 const MK=new Map();
 function markedUrl(url,mk){const key=url+"|"+mk;if(MK.has(key))return MK.get(key);
   const pr=new Promise((ok,no)=>{const im=new Image();im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0);
-      const [x0,y0,x1,y1]=mk.split(",").map(Number),L=x0*W,T=y0*H,w=(x1-x0)*W,h=(y1-y0)*H,lw=Math.max(4,Math.round(Math.min(W,H)*0.006));
-      x.fillStyle="rgba(255,214,0,0.28)";x.fillRect(L,T,w,h);x.lineJoin="round";x.strokeStyle="rgba(40,30,0,0.55)";x.lineWidth=lw+4;x.strokeRect(L,T,w,h);x.strokeStyle="#FFD000";x.lineWidth=lw;x.strokeRect(L,T,w,h);
+      // A mark is either a box [x0,y0,x1,y1] or the unit's traced outline [x,y, x,y, ...] (walls and balcony), as fractions of the plan.
+      const n=mk.split(",").map(Number),pts=n.length===4?[[n[0],n[1]],[n[2],n[1]],[n[2],n[3]],[n[0],n[3]]]:n.reduce((a,v,i)=>(i%2?a[a.length-1].push(v*H):a.push([v*W]),a),[]).map(p=>p),lw=Math.max(3,Math.round(Math.min(W,H)*0.004));
+      if(n.length===4)pts.forEach(p=>{p[0]*=W;p[1]*=H});
+      const path=()=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()};
+      x.lineJoin="round";path();x.fillStyle="rgba(255,214,0,0.30)";x.fill();x.strokeStyle="rgba(40,30,0,0.55)";x.lineWidth=lw+3;x.stroke();x.strokeStyle="#FFC400";x.lineWidth=lw;x.stroke();
       c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error("The plan couldn't be marked.")),"image/png")}catch(e){no(e)}};im.onerror=()=>no(new Error("The plan couldn't be loaded."));im.src=url});
   pr.catch(()=>MK.delete(key));MK.set(key,pr);return pr}
 // Every <img data-mk> on the page gets the marked copy; its "open" link too.
@@ -6008,10 +6011,17 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rep]");if(
 function repBtnSync(){const b=$("#rep-btn");if(b)b.hidden=!(SRV&&isTeam());const x=$("#sheet-btn");if(x)x.hidden=!(isAdmin||isCEO()||(SRV&&isTeam()&&!PARTNER))}
 /* Listings sheet (PDF), the layout Talal uses: building, unit, beds, price, type, view, size. Sale and rent in their own sections, each home at its own price.
    "Mine" = the homes of the signed-in agent; "Team" = every home on the platform. all() already hides other agents' unit numbers and exact floors from agents. */
+// Corner or middle, read from the developer's floor plans (stack = last 2 digits of the unit, floor = the digits before).
+// Corner = a unit on a corner of the floor (windows on two sides). Blank when the floor is not on a plan we have.
+const PLAN_CORNERS={1:[[4,35,"02 04 09 11"]],2:[[3,35,"02 04 09 11"]],
+  3:[[3,3,"01 07"],[4,24,"01 11 12 13 19 20"],[26,48,"01 11 12 18"],[49,49,"01 08"]],
+  4:[[2,2,"04 08"],[3,3,"04"],[4,6,"02 07 10 14"],[7,22,"02 07 09 12"],[23,23,"02 05"],[24,47,"02 06 08 10"],[49,51,"*"]],
+  5:[[4,19,"02 03 09 10"],[23,31,"01 02 08 09"],[32,36,"01 02 04 05"]]};
+function planPos(b,unit){const d=String(unit||"").replace(/\D/g,"");if(d.length<3)return "";const f=+d.slice(0,-2),st=d.slice(-2),r=(PLAN_CORNERS[+b]||[]).find(x=>f>=x[0]&&f<=x[1]);if(!r)return "";return r[2]==="*"||r[2].split(" ").includes(st)?"Corner":"Middle"}
 function sheetRows(scope,ext){const me=myKey(),mln=n=>n<1e6?Math.round(n/1000)+"k":(n/1e6).toFixed(3).replace(/\.?0+$/,"")+"mln",k=n=>Math.round(n/1000)+"k /yr";
   const bedTxt=o=>o.beds===0||o.beds==="0"?"Studio":o.beds!=null&&o.beds!==""?o.beds+" bed":"",
     /* Type: Duplex / Simplex from the layout, Corner / Middle only when the listing says so (never guessed). */
-    typeTxt=o=>{const t=[o.position,o.view,o.title,o.hl].join(" "),pos=/corner/i.test(t)?"Corner":/middle|straight/i.test(t)?"Middle":"",lay={duplex:"Duplex",loft:"Duplex loft",simplex:"Simplex",semipenthouse:"Semi-penthouse"}[o.layout]||"";return lay&&pos?pos+" "+lay.toLowerCase():lay||pos},un=u=>parseInt(String(u).replace(/\D/g,""))||99999,seen=new Set(),out={sale:[],rent:[]};
+    typeTxt=o=>{const t=[o.position,o.view,o.title,o.hl].join(" "),pos=/corner/i.test(t)?"Corner":/middle|straight/i.test(t)?"Middle":(o.layout?"":planPos(o.b,o.unit)),lay={duplex:"Duplex",loft:"Duplex loft",simplex:"Simplex",semipenthouse:"Semi-penthouse"}[o.layout]||"";return lay&&pos?pos+" "+lay.toLowerCase():lay||pos},un=u=>parseInt(String(u).replace(/\D/g,""))||99999,seen=new Set(),out={sale:[],rent:[]};
   for(const o of all()){if(isDone(o))continue;if(scope==="mine"&&(!me||o.agent!==me))continue;if(ext&&(o.teamOnly||o.offSite||o.pricePending))continue;
     for(const deal of ["sale","rent"]){const amt=deal==="sale"?(o.deal!=="rent"&&o.price):(o.deal!=="sale"&&o.rent);if(!amt)continue;
       const key=o.unit?[deal,o.b,o.tower||"",o.unit,o.agent||"",amt].join("|"):deal+"|"+o.id;if(seen.has(key))continue;seen.add(key);
